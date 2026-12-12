@@ -1,0 +1,2 @@
+# Keep checkout-only deployment configuration out of Git source downloads.
+/.aii export-ignore

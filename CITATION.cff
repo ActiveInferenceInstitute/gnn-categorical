@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using this metadata."
+type: software
+title: "Categorical GNN: generative models in Generalized Notation Notation as models of coherent theories"
+version: 2026.12.12
+authors:
+  - family-names: Friedman
+    given-names: Daniel Ari
+    orcid: "https://orcid.org/0000-0001-6232-9096"
+    affiliation: Active Inference Institute
+repository-code: "https://github.com/ActiveInferenceInstitute/gnn-categorical"
+license: Apache-2.0
+keywords:
+  - active inference
+  - generative models
+  - Generalized Notation Notation
+  - coherent logic
+  - categorical logic
+references:
+  - type: article
+    title: "Presenting Neural Networks via Coherent Functors"
+    authors:
+      - family-names: Pugh
+        given-names: Matthew
+      - family-names: Grundy
+        given-names: Jo
+      - family-names: Cirstea
+        given-names: Corina
+      - family-names: Harris
+        given-names: Nick
+    year: 2026
+    doi: 10.48550/arXiv.2604.15100

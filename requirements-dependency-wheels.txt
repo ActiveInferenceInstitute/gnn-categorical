@@ -1,0 +1,3 @@
+# Public source snapshots and wheel build settings are recorded in docs/distribution.md.
+fep-formal==2.2.0 --hash=sha256:5eb283da2113575686ce8f3f4c5710141b859048cbebe349412957600e09df04
+generalized-notation-notation==6.0.0 --hash=sha256:662ddeec5da5cc111c4ceadb5e4a6e1e906420c046659fe52e1f91f4115ea208

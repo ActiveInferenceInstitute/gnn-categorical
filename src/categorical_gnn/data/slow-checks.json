@@ -1,0 +1,14 @@
+{
+  "source_sha256": "9c70c6b9fa2876432435503bcb2b5c69b9a25f590ce7ed1e8a39998ff352cdce",
+  "checks": [
+    {
+      "id": "factorized_inversion_slow",
+      "statement": "For a likelihood over two state factors, the inversion translation sends the posterior on joint states to Bayes' rule with the division cleared, and the posterior marginal of each factor to the same rule for the summed joint masses. The translated sequents of the joint theory and of each marginal theory hold in a model exactly when the evidence is invertible, and each marginal value is then the sum of the joint values over the other factor.",
+      "scope": "Two outcomes and two state factors with two states each, tensors A, D_a and D_b, over the integers modulo 3; every stochastic model and each outcome.",
+      "expected": "models 729; cases 1458; invertible and preserved 972; not invertible and failed 486; marginals agreeing 1458",
+      "observed": "models 729; cases 1458; invertible and preserved 972; not invertible and failed 486; marginals agreeing 1458",
+      "passed": true,
+      "tier": "slow"
+    }
+  ]
+}

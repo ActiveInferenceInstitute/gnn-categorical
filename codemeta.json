@@ -1,0 +1,22 @@
+{
+  "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
+  "@type": "SoftwareSourceCode",
+  "name": "categorical-gnn",
+  "description": "Generative models in Generalized Notation Notation as models of coherent theories",
+  "version": "2026.12.12",
+  "license": "https://spdx.org/licenses/Apache-2.0",
+  "codeRepository": "https://github.com/ActiveInferenceInstitute/gnn-categorical",
+  "programmingLanguage": "Python",
+  "runtimePlatform": "Python 3.14",
+  "author": [
+    {
+      "@type": "Person",
+      "givenName": "Daniel Ari",
+      "familyName": "Friedman",
+      "@id": "https://orcid.org/0000-0001-6232-9096",
+      "affiliation": {"@type": "Organization", "name": "Active Inference Institute"}
+    }
+  ],
+  "keywords": ["active inference", "generative models", "coherent logic", "categorical logic"],
+  "referencePublication": "https://doi.org/10.48550/arXiv.2604.15100"
+}

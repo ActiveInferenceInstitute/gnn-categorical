@@ -1,0 +1,1069 @@
+{
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "mathlib_tag": "v4.36.0",
+  "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "fep_formal_rev": "df800b541483e3fc8d9d65564679a32cfa5e8279",
+  "files": {
+    ".gitignore": "fde850d24186b6e99c8c0debd641fb3ab85198b109eb66f71a1fea02bd6ea1b3",
+    "AGENTS.md": "c7a27589abbce3728ff5ba555f800fcf09667127515e838a036b97dbee87e1ea",
+    "Audit.lean": "e38b06bb9500a538b9045195b3fad72222e4ef8c38e70322e9525c0c189f15b7",
+    "CategoricalGnn/AGENTS.md": "a23be0770448663f88964bb738b351b7db31540629c9e93dac7030c7e9ba0891",
+    "CategoricalGnn/Bound.lean": "0fc32f51a8d271c22eb54f71fca76db4cf972df385a311de208e3c8fae9639c0",
+    "CategoricalGnn/BoundConforms.lean": "4834fa3183347e34e243876e0394b687c20ebbbf707816397a967a9c384b4126",
+    "CategoricalGnn/BoundExamples.lean": "6e947fa0cdf14c82a4cf66881407cee86f8a1118c2fc145af7b513edb6939e43",
+    "CategoricalGnn/Bridge.lean": "3a45ed4ce67d4bdc319c83dbe0c9cbfe5c44247f0d516b2834fc0d338d163173",
+    "CategoricalGnn/Counterexample.lean": "318439e0bbb62cae75c34181b130e535704ae0440e6bd5e9d524469520ad2ef1",
+    "CategoricalGnn/Evaluation.lean": "808501e153093568b779942f1af2b64841898381bf802f0be9aa337cd9e5ce0a",
+    "CategoricalGnn/EvaluationTranslation.lean": "412868c2cdbd37b29bb020e681bf06b69ba7259c7f87f187d8fc297da2e7e248",
+    "CategoricalGnn/Factorized.lean": "cacc55d6c21afafb8df2a3c6a4ed10b803a82dbfe4eb2650292535a1b7b6ec70",
+    "CategoricalGnn/FactorizedBridge.lean": "1b4fd3933ac4e99897a1b01286cea8a1b5d499e0efc9788c856c2f3d3a4673eb",
+    "CategoricalGnn/FactorizedConforms.lean": "1d1d1a3f2585c5b1b0c815031a8c1fb7455764c075f745a6277a8d6acbb0290f",
+    "CategoricalGnn/FactorizedEvaluation.lean": "22e7b401bc5ac1b7a1e412cc70581a055d8b7cb5775749be8b6f77a138141823",
+    "CategoricalGnn/FactorizedHardCoded.lean": "7a7a4289828de9c0863bfa85dba43edf5fd165068dcb96958b3ccc4028b1e02e",
+    "CategoricalGnn/FactorizedInversion.lean": "8e4d8f2d23847a6adb6349834dec028842303851ec69cf45d55320bade3ef9c6",
+    "CategoricalGnn/Generative.lean": "16b064607bcefb2f4eb9b524a3ca89bd404e2ea086f11de035d3556b1a88bf26",
+    "CategoricalGnn/HardCoded.lean": "5ccf123b9f73b6bd1f777f9d6fa623f637c5a9d914cc2e9888ecfdfdfedf5acc",
+    "CategoricalGnn/HardCoding.lean": "9d62f81cb63c9d1a3b9ccba4dd73af393e475dfddaad37fe3566312eac05ab32",
+    "CategoricalGnn/HardCodingLanguage.lean": "0eb5bc1b4e00db88f1abf2abafdd1d16af3ea04ba941b874b41997e2b1f915f1",
+    "CategoricalGnn/IndexedTransitions.lean": "ac1759bfceff93a97685c526e31e2aec6bd7b3d98831f416b094ad82a54d51a2",
+    "CategoricalGnn/Inversion.lean": "804bb2814549a23bb5b9e4628ae5f0499a00306ee59666eead013db04e0df05e",
+    "CategoricalGnn/InversionBridge.lean": "1a68a7c9d858a741684eb8877225f1df3ecf7276a06e198e0b5bd11e1ad3bce3",
+    "CategoricalGnn/ManySorted.lean": "8deca6d86e43e82d2b53dc37d07b8b5890232a58cd03cbb69fc3210973c71503",
+    "CategoricalGnn/Markov.lean": "e26a575f4950d14440b3e9f2584e73324530961a0ed5648a25e92e078d2bf0fd",
+    "CategoricalGnn/PosteriorTheory.lean": "07013fcb268b7c6036521e1eb10e1946f4cc3f132e6817af53e4b554e959ccd4",
+    "CategoricalGnn/README.md": "602f0c6afca77cb30c6a3418df62af45c8e99fd86a6c690c85704fcd4606da7c",
+    "CategoricalGnn/Satisfaction.lean": "b8532fcb477f76669f0c145a8b6a49b5c9f7bb16907f3ec867aaeed6b73d1126",
+    "CategoricalGnn/Schema.lean": "26fc430cc73489fc23a03b349221cf9144b3e861ae10695fcd3ef5321bb1a5ce",
+    "CategoricalGnn/TyingCounting.lean": "23a74fa4cfb6a3c60d3923246b9515a8680dc72161e63abeaacc4bd179677c28",
+    "CategoricalGnn/VariationalBridge.lean": "5ace1cfb2bc774f36c73f346ce862831ec8646bbb2ee1ba3fa67263cd0b03153",
+    "CategoricalGnn.lean": "46e14b34a3cb07314584bc5e816c288227ba584b3fcc1b6f14e8ba1ac7026958",
+    "README.md": "5db88d44fb8376b5f4d76a2dd4f32c6ebdefa6a7d065bdfa98c3a4bd1403d86d",
+    "audit-output.txt": "2d7ea049fde0f4c942b54b95299ba2aae8c89bce1d172835025353619abeafbb",
+    "lake-manifest.json": "65484e1c2b065abe487fe185d56bcb6ba5e17ecd5bb5f0b528ac1ecf2857737c",
+    "lakefile.lean": "6a90ee689bb618ae278ba468f38406804321379d0c605c2a2745f44014215e08",
+    "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+  },
+  "theorems": {
+    "CategoricalGnn.sum_push_eq_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.sum_predict_eq_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.push_push": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.predict_push": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.push_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.IsKernel.isLaw_push": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.IsKernel.comp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.predict_isLaw": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.predict_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.predict_push_isLaw": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.Grid.add_comm'": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.Grid.add_assoc'": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.Grid.mul_comm'": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.Grid.zero_add'": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.Grid.one_mul'": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.Grid.mul_assoc_fails": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.Grid.mul_assoc_witness": [
+      "propext"
+    ],
+    "CategoricalGnn.Grid.left_distrib_fails": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.Grid.left_distrib_witness": [
+      "propext"
+    ],
+    "CategoricalGnn.Grid.zero_mul_fails": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.Grid.Aex_stochastic": [
+      "propext"
+    ],
+    "CategoricalGnn.Grid.Dex_stochastic": [
+      "propext"
+    ],
+    "CategoricalGnn.Grid.predict_overflow": [
+      "propext"
+    ],
+    "CategoricalGnn.Grid.predict_not_law": [
+      "propext"
+    ],
+    "CategoricalGnn.Grid.exists_stochastic_with_overflowing_prediction": [
+      "propext"
+    ],
+    "CategoricalGnn.Struct1.HardCoding.toIso": [
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.Struct1.HardCoding.coe_toIso": [
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.Struct1.Iso.hardCoding": [
+      "Quot.sound"
+    ],
+    "CategoricalGnn.Struct1.hardCoding_iff": [
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.LHardCoding.toEquiv": [
+      "Classical.choice"
+    ],
+    "CategoricalGnn.LHardCoding.coe_toEquiv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.LHardCoding.of_equiv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.lHardCoding_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.Schema.instanceEquivModel": [],
+    "CategoricalGnn.Schema.instanceEquivStructure": [
+      "Quot.sound"
+    ],
+    "CategoricalGnn.Schema.Path.eval_toTerm": [
+      "Quot.sound"
+    ],
+    "CategoricalGnn.Schema.model_theoryOf_iff": [
+      "Quot.sound"
+    ],
+    "CategoricalGnn.Schema.instanceEquivModelWithEquations": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.Schema.InstHom.ext": [
+      "Quot.sound"
+    ],
+    "CategoricalGnn.Schema.instHomEquivHom": [
+      "Quot.sound"
+    ],
+    "CategoricalGnn.satisfaction": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.satisfaction_theory": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.fiber_model_iff": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.hardCoding_categorical": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.model_iff_of_hardCoding": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.exists_hardCoding_model_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.isLaw_iff_vectorLaw": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.isKernel_iff_likelihoodPayload": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.forall_isKernel_iff_kernelPayload": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.stochastic_iff_payload": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.DiscreteConforms.stochastic": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.predictive_toFiniteKernel_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.evidence_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.posterior_div_cast_eq_finiteKernel_posterior": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Term.eval_subst": [
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Formula.realize_subst": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Translation.eval_term": [
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Translation.realize_formula": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Translation.satisfaction": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Translation.satisfaction_theory": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Translation.fiber_model_iff": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Iso.realize": [
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Iso.satisfied_iff": [
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Iso.model_iff": [
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.HardCoding.toIso": [
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.HardCoding.of_iso": [
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.hardCoding_iff": [
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.hardCoding_categorical": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.model_iff_of_hardCoding": [
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.exists_hardCoding_model_iff": [
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.model_hardCodingTheory_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.hardCodingTheory_categorical": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.model_archTheory": [],
+    "CategoricalGnn.ManySorted.Generative.model_stochTheory_iff": [
+      "propext"
+    ],
+    "CategoricalGnn.ManySorted.Generative.model_entries_iff": [
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.model_fixTheory_iff": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.existsUnique_model_fixTheory": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.not_model_fixTheory": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.ratArith_total": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.isStochastic_rat_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.model_stochTheory_rat_iff_payload": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.model_hardCodingTheoryOn_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Iso.map_const": [
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Iso.eq_of_closure": [
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.HardCoding.toIsoWithSelf": [
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.iso_withSelf_iff": [
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.HardCoding.existsUnique_iso": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.model_hardCodingTheory_union_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.hardCodingTheory_union_categorical": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.Listing.sum_map": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.payload_unique": [
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.model_archHard_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.existsUnique_payload_of_model_archHard": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.model_archHard_union_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.model_stochHard_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.model_fixHard_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.fixHard_categorical": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.reduct_p": [
+      "propext"
+    ],
+    "CategoricalGnn.ManySorted.Generative.model_reduct_lawTheory_iff": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.semiringArith_total": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.model_reduct_lawTheory": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.model_evalTr_lawTheory": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.model_evalTr_lawTheory_of_model_stochHard": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.gridPayload_isStochastic": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.grid_model_stochTheory_reduct_not_model_lawTheory": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.model_stochTheory_iff": [
+      "propext"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.model_entries_iff": [
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.model_fixTheory_iff": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.existsUnique_model_fixTheory": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.not_model_fixTheory": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.reduct_p": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.model_reduct_lawTheory_iff": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.weight_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.model_reduct_lawTheory": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.model_evalTr_lawTheory": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.model_evalTr_lawTheory_of_model_stochHard": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.restrict_surjective": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.model_stochTheory_liftA_iff": [
+      "propext"
+    ],
+    "CategoricalGnn.ManySorted.Hom.eval": [
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Hom.realize": [
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Translation.reductHom": [
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Translation.reductHom_id": [
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Translation.reductHom_comp": [
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.sum_restrict_mul_prod": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.predict_liftA_restrict": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.reduct_const": [
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.model_evalTr_lawHard": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.evalTr_interpretation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.payload_unique": [
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.model_archHard_iff_hardCoding": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.model_archHard_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.existsUnique_payload_of_model_archHard": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.model_archHard_union_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.model_stochHard_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.model_fixHard_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.fixHard_categorical": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.reduct_post": [
+      "propext"
+    ],
+    "CategoricalGnn.ManySorted.Generative.posterior_iff_of_isUnit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.existsUnique_posterior_of_isUnit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.sum_posterior_of_isUnit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.isUnit_of_existsUnique_posterior": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.isUnit_iff_posterior": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.inversion_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.existsUnique_posterior_iff_ne_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.posterior_div": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.posterior_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.toFactorized_joint": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.toFactorized_likelihood": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.toFactorized_transition": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.toFactorized_initialState": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.toFactorized_habit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.toFactorized_lawful_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.joint_payload_of_isStochastic": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.joint_payload_of_isStochastic_abd": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.model_stochTheory_joint_payload": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.reduct_post_ring": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.ne_zero_iff_posterior": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.inversion_field_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.BoundDesc.model_payload_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.BoundExamples.factorizedPosterior_model_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.BoundExamples.multiAgentCoordination_model_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.BoundExamples.tmazeEpistemic_model_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.BoundDesc.Binds.toConforms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.BoundConforms.multiAgentCoordinationBinds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.BoundConforms.multiAgentCoordinationConforms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.BoundConforms.tmazeEpistemicBinds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.BoundConforms.tmazeEpistemicConforms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.realize_unitBody": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.model_postTheory_iff": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.model_invTr_postTheory_of_isUnit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.model_invTr_postTheory_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.model_invTr_postTheory_field_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.model_invTr_postHard": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.model_invTr_posterior_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.BoundDesc.FactorizedConforms.model": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.BoundDesc.FactorizedConforms.joint": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.BoundDesc.FactorizedConforms.upstream": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.vectorLaw_pi_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.isLaw_pi_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.joint_inversion_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.model_jointPostTheory_iff": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.model_jointInvTr_postTheory_of_isUnit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.existsUnique_of_model_jointInvTr_postTheory": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.model_jointInvTr_postTheory_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.model_jointInvTr_postTheory_field_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.sum_margMass_eq_evidence": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.model_margInvTr_postTheory_of_isUnit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.existsUnique_of_model_margInvTr_postTheory": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.model_margInvTr_postTheory_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.model_margInvTr_postTheory_iff_evidence": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.existsUnique_posterior_marginal_eq_sum_joint": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.satisfied_eq_iff": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.model_insert_eq_iff": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.model_union_translated_iff": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.TyingCounting.respects_eqvGen": [],
+    "CategoricalGnn.TyingCounting.exists_fixed_of_not_free": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.TyingCounting.fixedCell_mem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.TyingCounting.classValue_spec": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.TyingCounting.classValue_congr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.TyingCounting.classValue_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.TyingCounting.isModel_toModel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.TyingCounting.card_isModel_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.isLaw_iff_isKernel_unit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.model_stochTheory_iff_stochastic": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.Payload.predict_eq_push": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.reduct_p_eq_push": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.predict_push_B": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.SigExtension.structurePushoutEquiv": [
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.SigExtension.model_pushout_iff": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.SigExtension.modelPushoutEquiv": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.SigExtension.homPushoutEquiv": [
+      "Quot.sound"
+    ],
+    "CategoricalGnn.surprisal_le_recognitionFreeEnergy": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.recognitionFreeEnergy_eq_surprisal_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Factorized.model_margInvTr_postTheory_field_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.coequalizerHomEquiv": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.push_idKernel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.rollout_eq_push_rolloutKernel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.idKernel_isKernel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.rolloutKernel_isKernel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.rollout_isLaw": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.rollout_predict_isLaw": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CategoricalGnn.ManySorted.Generative.model_indexed_iff_curry": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "forbidden_token_counts": {
+    "CategoricalGnn.lean": 0,
+    "CategoricalGnn/Bound.lean": 0,
+    "CategoricalGnn/BoundConforms.lean": 0,
+    "CategoricalGnn/BoundExamples.lean": 0,
+    "CategoricalGnn/Bridge.lean": 0,
+    "CategoricalGnn/Counterexample.lean": 0,
+    "CategoricalGnn/Evaluation.lean": 0,
+    "CategoricalGnn/EvaluationTranslation.lean": 0,
+    "CategoricalGnn/Factorized.lean": 0,
+    "CategoricalGnn/FactorizedBridge.lean": 0,
+    "CategoricalGnn/FactorizedConforms.lean": 0,
+    "CategoricalGnn/FactorizedEvaluation.lean": 0,
+    "CategoricalGnn/FactorizedHardCoded.lean": 0,
+    "CategoricalGnn/FactorizedInversion.lean": 0,
+    "CategoricalGnn/Generative.lean": 0,
+    "CategoricalGnn/HardCoded.lean": 0,
+    "CategoricalGnn/HardCoding.lean": 0,
+    "CategoricalGnn/HardCodingLanguage.lean": 0,
+    "CategoricalGnn/IndexedTransitions.lean": 0,
+    "CategoricalGnn/Inversion.lean": 0,
+    "CategoricalGnn/InversionBridge.lean": 0,
+    "CategoricalGnn/ManySorted.lean": 0,
+    "CategoricalGnn/Markov.lean": 0,
+    "CategoricalGnn/PosteriorTheory.lean": 0,
+    "CategoricalGnn/Satisfaction.lean": 0,
+    "CategoricalGnn/Schema.lean": 0,
+    "CategoricalGnn/TyingCounting.lean": 0,
+    "CategoricalGnn/VariationalBridge.lean": 0
+  },
+  "forbidden_token_total": 0,
+  "lake_build_final_lines": [
+    "✔ [6341/6343] Built CategoricalGnn (1.0s)",
+    "Build completed successfully (6343 jobs)."
+  ],
+  "build_had_warnings": false,
+  "build_command": "lake build (Mathlib oleans from lake exe cache get; Lake replays the stored log of every module it does not rebuild)"
+}

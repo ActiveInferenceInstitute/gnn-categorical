@@ -1,0 +1,31 @@
+{
+  "schema": "gnn-categorical-chain/v1",
+  "models": [
+    {
+      "id": "sensor",
+      "path": "../../models/static_perception.md",
+      "sha256": "1ddd0fbde8155e2083d586a368503278373f26f6aae11dd4a2b4adfdf5ea7b8c",
+      "states": [
+        "latent-left",
+        "latent-right"
+      ],
+      "outcomes": [
+        "signal-left",
+        "signal-right"
+      ]
+    },
+    {
+      "id": "readout",
+      "path": "../../models/two_state_bistable.md",
+      "sha256": "a184fed13b7a446e8193549c206ade9f485cd99034097c3e67277a03fc3cab3d",
+      "states": [
+        "signal-left",
+        "signal-right"
+      ],
+      "outcomes": [
+        "read-left",
+        "read-right"
+      ]
+    }
+  ]
+}

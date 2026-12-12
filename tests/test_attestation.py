@@ -1,0 +1,122 @@
+"""Reproducible local attestation records: generation, serialization and verification."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from categorical_gnn import attestation
+from categorical_gnn.cli import main
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_build_and_verify_attestation_binds_git_lean_and_corpus(tmp_path):
+    gate_log = tmp_path / "gate.log"
+    gate_log.write_text("Gate passed.\n", encoding="utf-8")
+    lake_log = tmp_path / "lake-build.log"
+    lake_log.write_text("Build completed successfully (6339 jobs).\n", encoding="utf-8")
+    ledger = tmp_path / "ledger.json"
+    ledger.write_text("{}\n", encoding="utf-8")
+    render = tmp_path / "render.json"
+    render.write_text("{}\n", encoding="utf-8")
+
+    record = attestation.build_attestation(
+        root=ROOT,
+        gate_log=gate_log,
+        tests_passed=1493,
+        coverage_percent=98.5,
+        lean_build_log=lake_log,
+        lean_audit_output=ROOT / "lean" / "audit-output.txt",
+        ledger_path=ledger,
+        render_report_path=render,
+    )
+    assert record["schema_version"] == attestation.ATTESTATION_SCHEMA_VERSION
+    assert len(record["git"]["commit"]) == 40 and len(record["git"]["tree"]) == 40
+    assert record["gate"]["passed"] is True and record["gate"]["tests_passed"] == 1493
+    assert record["gate"]["coverage_percent"] == 98.5
+    assert record["lean"]["fast_gate_receipt_verified"] is True
+    assert record["lean"]["fresh_lean_build"]["recorded"] is True
+    assert record["lean"]["fresh_lean_build"]["build_completed"] is True
+    assert record["lean"]["fresh_lean_build"]["build_had_warnings"] is False
+    assert record["lean"]["fresh_lean_build"]["audit_matches_committed"] is True
+    assert len(record["corpus"]["models"]) >= 5
+    assert len(record["corpus"]["factorized"]) == 3
+    assert set(record["corpus"]["indexed"]) == {"lamp_modes.md", "sensor_warmup.md"}
+    assert "ledger_sha256" in record["artifacts"]
+    assert "render_report_sha256" in record["artifacts"]
+    assert attestation.verify_attestation(record, root=ROOT) == []
+
+    out = attestation.write_attestation(record, tmp_path / "att.json")
+    loaded = json.loads(out.read_text(encoding="utf-8"))
+    assert loaded == record
+    assert attestation.serialize_attestation(record) == out.read_text(encoding="utf-8")
+
+
+def test_verify_attestation_catches_every_kind_of_mismatch(tmp_path):
+    lake_log = tmp_path / "lake-warn.log"
+    lake_log.write_text(
+        "warning: unused variable\nBuild completed successfully.\n", encoding="utf-8"
+    )
+    bad_audit = tmp_path / "bad-audit.txt"
+    bad_audit.write_text("different\n", encoding="utf-8")
+
+    base = attestation.build_attestation(
+        root=ROOT,
+        gate_exit_code=1,
+        lean_build_log=lake_log,
+        lean_audit_output=bad_audit,
+    )
+    base["schema_version"] = 99
+    base["git"]["commit"] = "0" * 40
+    base["git"]["tree"] = "1" * 40
+    base["lean"]["receipt_sha256"] = "2" * 64
+    base["lean"]["audit_output_sha256"] = "3" * 64
+    base["lean"]["forbidden_token_total"] = 1
+    base["corpus"]["models"] = {}
+
+    problems = attestation.verify_attestation(base, root=ROOT)
+    for fragment in (
+        "schema_version",
+        "commit mismatch",
+        "tree mismatch",
+        "gate did not pass",
+        "build-receipt.json",
+        "audit-output.txt",
+        "forbidden tokens",
+        "fresh Lean build",
+        "fresh Lean audit",
+        "corpus",
+    ):
+        assert any(fragment in problem for problem in problems), fragment
+
+
+def test_attestation_errors_for_missing_inputs_and_non_git_root(tmp_path):
+    with pytest.raises(attestation.AttestationError, match="no file"):
+        attestation.file_sha256(tmp_path / "missing.txt")
+    with pytest.raises(attestation.AttestationError, match="no directory"):
+        attestation.directory_digests(tmp_path / "missing_dir")
+    with pytest.raises(attestation.AttestationError, match="gate_tier"):
+        attestation.build_attestation(root=ROOT, gate_tier="invalid")
+    with pytest.raises(attestation.AttestationError, match="git rev-parse"):
+        attestation.git_state(tmp_path / "not-a-git-directory")
+    assert attestation._package_version("no-such-distribution-xyz") == "unknown"
+
+
+def test_cli_attest_writes_and_verifies_an_attestation(tmp_path, capsys):
+    target = tmp_path / "local-attestation.json"
+    code = main(["attest", "--output", str(target), "--tests", "1493", "--coverage", "98.1"])
+    out = capsys.readouterr().out
+    assert code == 0 and target.is_file() and "wrote " in out
+
+    code = main(["attest", "--verify", str(target)])
+    out = capsys.readouterr().out
+    assert code == 0 and "0 problems" in out
+
+    data = json.loads(target.read_text(encoding="utf-8"))
+    data["gate"]["exit_code"] = 1
+    data["gate"]["passed"] = False
+    target.write_text(json.dumps(data), encoding="utf-8")
+    code = main(["attest", "--verify", str(target)])
+    out = capsys.readouterr().out
+    assert code == 1 and "gate did not pass" in out

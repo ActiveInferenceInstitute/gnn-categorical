@@ -1,0 +1,646 @@
+# Crosswalk between categorical_gnn and FEP_Formal.
+# Lean declarations are checked upstream at the pinned revision; this package does not rebuild Lean.
+# relation: mirrors (same definition), instance-checks (a finite check of a Lean theorem), corresponds (same subject, different scope).
+fep_formal_version: 2.2.0
+fep_formal_revision: df800b541483e3fc8d9d65564679a32cfa5e8279
+entries:
+- id: finite_law
+  python: categorical_gnn.markov.FiniteLaw
+  lean_declaration: FEP.FiniteLaw
+  lean_file: finite_probability.lean
+  kind: structure
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Exact-rational law on a finite support; non-negativity and total mass one are checked at construction
+    as Lean carries them as fields.
+- id: finite_kernel
+  python: categorical_gnn.markov.FiniteKernel
+  lean_declaration: FEP.FiniteKernel
+  lean_file: finite_probability.lean
+  kind: structure
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Exact-rational kernel with mass[x][y]; every row is validated as a law.
+- id: law_point_mass
+  python: categorical_gnn.markov.FiniteLaw.point_mass
+  lean_declaration: FEP.FiniteLaw.pointMass
+  lean_file: finite_probability.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Point mass at a chosen support label.
+- id: law_product
+  python: categorical_gnn.markov.FiniteLaw.product
+  lean_declaration: FEP.FiniteLaw.product
+  lean_file: finite_probability.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Independent product on pairs, in support order.
+- id: law_map
+  python: categorical_gnn.markov.FiniteLaw.map
+  lean_declaration: FEP.FiniteLaw.map
+  lean_file: finite_probability.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Pushforward through a function into a stated target support.
+- id: law_fst_marginal
+  python: categorical_gnn.markov.FiniteLaw.fst_marginal
+  lean_declaration: FEP.FiniteLaw.fstMarginal
+  lean_file: finite_probability.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: First marginal of a law on a full product support.
+- id: law_snd_marginal
+  python: categorical_gnn.markov.FiniteLaw.snd_marginal
+  lean_declaration: FEP.FiniteLaw.sndMarginal
+  lean_file: finite_probability.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Second marginal of a law on a full product support.
+- id: law_product_marginals
+  python: categorical_gnn.markov.product_marginals_hold
+  lean_declaration: FEP.FiniteLaw.product_fstMarginal
+  lean_file: finite_probability.lean
+  kind: theorem
+  relation: instance-checks
+  status: lean-checked-upstream
+  note: Compares both marginals of a product with its factors on one pair of laws; the sibling theorem
+    product_sndMarginal is covered by the same function.
+- id: law_map_comp
+  python: categorical_gnn.markov.map_comp_holds
+  lean_declaration: FEP.FiniteLaw.map_comp
+  lean_file: finite_probability.lean
+  kind: theorem
+  relation: instance-checks
+  status: lean-checked-upstream
+  note: Compares two successive pushforwards with the pushforward of the composite on one law.
+- id: kernel_deterministic
+  python: categorical_gnn.markov.deterministic
+  lean_declaration: FEP.FiniteKernel.deterministic
+  lean_file: finite_probability.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Kernel of a function, mass one on the image.
+- id: kernel_identity
+  python: categorical_gnn.markov.identity
+  lean_declaration: FEP.FiniteKernel.identity
+  lean_file: finite_probability.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Deterministic kernel of the identity function.
+- id: kernel_comp
+  python: categorical_gnn.markov.comp
+  lean_declaration: FEP.FiniteKernel.comp
+  lean_file: finite_probability.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: comp(later, earlier) runs earlier first, mass[x][z] = sum_y earlier[x][y] * later[y][z], as in
+    Lean.
+- id: kernel_row
+  python: categorical_gnn.markov.FiniteKernel.row
+  lean_declaration: FEP.FiniteKernel.row
+  lean_file: finite_probability.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: The output law of one input.
+- id: kernel_joint
+  python: categorical_gnn.markov.joint
+  lean_declaration: FEP.FiniteKernel.joint
+  lean_file: finite_probability.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Joint on pairs with mass prior(x) * kernel(x, y).
+- id: kernel_predictive
+  python: categorical_gnn.markov.predictive
+  lean_declaration: FEP.FiniteKernel.predictive
+  lean_file: finite_probability.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Second marginal of the joint.
+- id: kernel_posterior
+  python: categorical_gnn.markov.posterior
+  lean_declaration: FEP.FiniteKernel.posterior
+  lean_file: finite_probability.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Bayes posterior; the Lean positivity hypothesis becomes a MarkovError when the evidence mass is
+    zero.
+- id: kernel_comp_assoc
+  python: categorical_gnn.markov.comp_assoc_holds
+  lean_declaration: FEP.FiniteKernel.comp_assoc
+  lean_file: finite_probability.lean
+  kind: theorem
+  relation: instance-checks
+  status: lean-checked-upstream
+  note: Both bracketings compared on given kernels; the tests enumerate all kernels with entries in {0,
+    1/2, 1} on supports of size at most two.
+- id: kernel_comp_identity_right
+  python: categorical_gnn.markov.comp_identity_right_holds
+  lean_declaration: FEP.FiniteKernel.comp_identity_right
+  lean_file: finite_probability.lean
+  kind: theorem
+  relation: instance-checks
+  status: lean-checked-upstream
+  note: Identity before a kernel, compared with the kernel.
+- id: kernel_comp_identity_left
+  python: categorical_gnn.markov.comp_identity_left_holds
+  lean_declaration: FEP.FiniteKernel.comp_identity_left
+  lean_file: finite_probability.lean
+  kind: theorem
+  relation: instance-checks
+  status: lean-checked-upstream
+  note: Identity after a kernel, compared with the kernel.
+- id: kernel_predictive_comp
+  python: categorical_gnn.markov.predictive_comp_holds
+  lean_declaration: FEP.FiniteKernel.predictive_comp
+  lean_file: finite_probability.lean
+  kind: theorem
+  relation: instance-checks
+  status: lean-checked-upstream
+  note: Prediction through a composite compared with two successive predictions.
+- id: kernel_predictive_identity
+  python: categorical_gnn.markov.predictive_identity_holds
+  lean_declaration: FEP.FiniteKernel.predictive_identity
+  lean_file: finite_probability.lean
+  kind: theorem
+  relation: instance-checks
+  status: lean-checked-upstream
+  note: Prediction through the identity compared with the prior.
+- id: kernel_posterior_mul_predictive
+  python: categorical_gnn.markov.posterior_mul_predictive_holds
+  lean_declaration: FEP.FiniteKernel.posterior_mul_predictive
+  lean_file: finite_probability.lean
+  kind: theorem
+  relation: instance-checks
+  status: lean-checked-upstream
+  note: Posterior mass times evidence compared with the joint mass at one outcome.
+- id: inversion_posterior
+  python: categorical_gnn.inversion.rational_posterior
+  lean_declaration: FEP.FiniteKernel.posterior
+  lean_file: finite_probability.lean
+  kind: def
+  relation: corresponds
+  status: lean-checked-upstream
+  note: The posterior relation of inversion.py clears the division and is stated over any
+    arithmetic; FEP_Formal's posterior is a normalized FiniteLaw on real-valued carriers,
+    gated on positive predictive mass. This repository's lean/CategoricalGnn/InversionBridge.lean
+    proves that, for a rational law and a rational column-stochastic likelihood with the
+    evidence not zero, the unique posterior value of the relation, cast to the reals, is
+    FEP_Formal's posterior mass at the same state; categorical_gnn.markov.posterior_agrees
+    compares the two Python implementations on the repository's models.
+- id: kernel_joint_fst_marginal
+  python: categorical_gnn.markov.joint_fst_marginal_holds
+  lean_declaration: FEP.FiniteKernel.joint_fstMarginal_mass
+  lean_file: finite_probability.lean
+  kind: theorem
+  relation: instance-checks
+  status: lean-checked-upstream
+  note: The first marginal of the joint compared with the prior.
+- id: fin_kern_cat
+  python: categorical_gnn.markov.FinKernCat
+  lean_declaration: FEPComposed.FiniteKernelCategory.FinKernCat
+  lean_file: compositions/finite_kernel_category.lean
+  kind: structure
+  relation: mirrors
+  status: lean-checked-upstream
+  note: An object is a finite support; a morphism is a FiniteKernel between supports.
+- id: finite_kernel_category
+  python: categorical_gnn.markov.category_comp
+  lean_declaration: FEPComposed.FiniteKernelCategory.finiteKernelCategory
+  lean_file: compositions/finite_kernel_category.lean
+  kind: instance
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Categorical composite f >> g is comp(g, f); identities are identity kernels.
+- id: fin_kern_cat_id_comp
+  python: categorical_gnn.markov.category_laws_hold
+  lean_declaration: FEPComposed.FiniteKernelCategory.finKernCat_id_comp
+  lean_file: compositions/finite_kernel_category.lean
+  kind: theorem
+  relation: instance-checks
+  status: lean-checked-upstream
+  note: Left identity of the category, compared on given morphisms.
+- id: fin_kern_cat_comp_id
+  python: categorical_gnn.markov.category_laws_hold
+  lean_declaration: FEPComposed.FiniteKernelCategory.finKernCat_comp_id
+  lean_file: compositions/finite_kernel_category.lean
+  kind: theorem
+  relation: instance-checks
+  status: lean-checked-upstream
+  note: Right identity of the category, compared on given morphisms.
+- id: fin_kern_cat_assoc
+  python: categorical_gnn.markov.category_laws_hold
+  lean_declaration: FEPComposed.FiniteKernelCategory.finKernCat_assoc
+  lean_file: compositions/finite_kernel_category.lean
+  kind: theorem
+  relation: instance-checks
+  status: lean-checked-upstream
+  note: Associativity of the category, compared on given morphisms.
+- id: predictive_functor
+  python: categorical_gnn.markov.PredictiveFunctor
+  lean_declaration: FEPComposed.FiniteKernelCategory.predictiveFunctor
+  lean_file: compositions/finite_kernel_category.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Objects go to the laws on the support (a membership test), morphisms to prior -> predictive(prior,
+    kernel); preserves_identity and preserves_composition instance-check the functor laws.
+- id: generative_model
+  python: categorical_gnn.markov.GenerativeModel
+  lean_declaration: FEP.ActiveInference.GenerativeModel
+  lean_file: active_inference.lean
+  kind: structure
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Fields initial_state, transition, likelihood, preferences, policy_prior in Lean's order; preferences
+    is a law on outcomes, not log-preferences.
+- id: predicted_state
+  python: categorical_gnn.markov.predicted_state
+  lean_declaration: FEP.ActiveInference.predictedState
+  lean_file: active_inference.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: State prediction under a policy.
+- id: predicted_joint
+  python: categorical_gnn.markov.predicted_joint
+  lean_declaration: FEP.ActiveInference.predictedJoint
+  lean_file: active_inference.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: State-outcome joint under a policy.
+- id: predicted_outcome
+  python: categorical_gnn.markov.predicted_outcome
+  lean_declaration: FEP.ActiveInference.predictedOutcome
+  lean_file: active_inference.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Outcome marginal under a policy.
+- id: rollout_kernel
+  python: categorical_gnn.markov.rollout_kernel
+  lean_declaration: FEP.ActiveInference.rolloutKernel
+  lean_file: active_inference.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Open-loop rollout of a plan; the first policy acts first.
+- id: planned_state
+  python: categorical_gnn.markov.planned_state
+  lean_declaration: FEP.ActiveInference.plannedState
+  lean_file: active_inference.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: State prediction after an open-loop plan.
+- id: posterior_state
+  python: categorical_gnn.markov.posterior_state
+  lean_declaration: FEP.ActiveInference.posteriorState
+  lean_file: active_inference.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Exact posterior over states at an outcome of positive predicted mass.
+- id: full_support
+  python: categorical_gnn.markov.full_support
+  lean_declaration: FEP.ActiveInference.FullSupport
+  lean_file: active_inference.lean
+  kind: structure
+  relation: mirrors
+  status: lean-checked-upstream
+  note: 'Decides Lean''s support contract on a model: positive predicted states and outcomes for every
+    policy, and positive preferences.'
+- id: outcome_surprisal
+  python: categorical_gnn.markov.outcome_surprisal
+  lean_declaration: FEP.ActiveInference.outcomeSurprisal
+  lean_file: active_inference.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Negative log predicted outcome mass, a float, with log 0 = 0.
+- id: risk
+  python: categorical_gnn.markov.risk
+  lean_declaration: FEP.ActiveInference.risk
+  lean_file: active_inference.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Totalized finite KL from predicted outcomes to the preference law; a float.
+- id: ambiguity
+  python: categorical_gnn.markov.ambiguity
+  lean_declaration: FEP.ActiveInference.ambiguity
+  lean_file: active_inference.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Conditional entropy of the likelihood under the predicted state; a float.
+- id: epistemic_value
+  python: categorical_gnn.markov.epistemic_value
+  lean_declaration: FEP.ActiveInference.epistemicValue
+  lean_file: active_inference.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Mutual information of the predicted joint; a float.
+- id: pragmatic_cost
+  python: categorical_gnn.markov.pragmatic_cost
+  lean_declaration: FEP.ActiveInference.pragmaticCost
+  lean_file: active_inference.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Cross entropy of predicted outcomes against preferences; a float.
+- id: expected_free_energy
+  python: categorical_gnn.markov.expected_free_energy
+  lean_declaration: FEP.ActiveInference.expectedFreeEnergy
+  lean_file: active_inference.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Defined as pragmatic cost minus epistemic value, as in Lean; the risk-plus-ambiguity form is a
+    separate theorem.
+- id: variational_free_energy
+  python: categorical_gnn.markov.variational_free_energy
+  lean_declaration: FEP.ActiveInference.variationalFreeEnergy
+  lean_file: active_inference.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: KL from the recognition law to the exact posterior plus surprisal; a float.
+- id: vfe_bound
+  python: categorical_gnn.markov.variational_free_energy
+  lean_declaration: FEP.ActiveInference.outcomeSurprisal_le_variationalFreeEnergy
+  lean_file: active_inference.lean
+  kind: theorem
+  relation: instance-checks
+  status: lean-checked-upstream
+  note: The bound surprisal <= free energy is checked on exact cases; the tests also check equality at
+    the posterior.
+- id: vfe_posterior
+  python: categorical_gnn.markov.posterior_state
+  lean_declaration: FEP.ActiveInference.variationalFreeEnergy_posterior
+  lean_file: active_inference.lean
+  kind: theorem
+  relation: instance-checks
+  status: lean-checked-upstream
+  note: Free energy at the exact posterior equals surprisal, compared on exact cases.
+- id: efe_risk_ambiguity
+  python: categorical_gnn.markov.efe_decomposition_residual
+  lean_declaration: FEP.ActiveInference.expectedFreeEnergy_eq_risk_add_ambiguity
+  lean_file: active_inference.lean
+  kind: theorem
+  relation: instance-checks
+  status: lean-checked-upstream
+  note: The residual EFE - (risk + ambiguity) is computed on full-support models and is zero up to float
+    rounding.
+- id: entropy
+  python: categorical_gnn.markov.entropy
+  lean_declaration: FEP.FiniteInformation.entropy
+  lean_file: finite_information.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Shannon entropy in nats with 0 log 0 = 0; a float.
+- id: cross_entropy
+  python: categorical_gnn.markov.cross_entropy
+  lean_declaration: FEP.FiniteInformation.crossEntropy
+  lean_file: finite_information.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Sum of -p log q with log 0 = 0; a float.
+- id: finite_kl
+  python: categorical_gnn.markov.finite_kl
+  lean_declaration: FEP.FiniteInformation.finiteKL
+  lean_file: finite_information.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Sum of q * klFun(p / q) over atoms with q > 0; equals the usual KL where p is absolutely continuous
+    with respect to q.
+- id: conditional_entropy
+  python: categorical_gnn.markov.conditional_entropy
+  lean_declaration: FEP.FiniteInformation.conditionalEntropy
+  lean_file: finite_information.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Prior-weighted entropy of the kernel rows.
+- id: mutual_information
+  python: categorical_gnn.markov.mutual_information
+  lean_declaration: FEP.FiniteInformation.mutualInformation
+  lean_file: finite_information.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: KL from a joint law to the product of its marginals.
+- id: gnn_document
+  python: categorical_gnn.gnn_io.GnnModel
+  lean_declaration: FEP.GnnDocument.GnnDocument
+  lean_file: gnn_document.lean
+  kind: structure
+  relation: corresponds
+  status: lean-checked-upstream
+  note: Lean models the whole document syntax tree; GnnModel keeps only the connections, tensors and ontology
+    the categorical constructions use, read by the pinned GNN package.
+- id: gnn_well_formed
+  python: categorical_gnn.gnn_document.is_well_formed
+  lean_declaration: FEP.GnnDocument.WellFormed
+  lean_file: gnn_document.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: True exactly when well_formed_problems is empty, mirroring documentWellFormed's conjunction
+    of the seven checks the entries below name individually.
+- id: gnn_valid_name
+  python: categorical_gnn.gnn_document.is_valid_name
+  lean_declaration: FEP.GnnDocument.isValidGnnName
+  lean_file: gnn_document.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Same non-empty, restricted character class as the Lean name validator every other check
+    below calls.
+- id: gnn_required_sections
+  python: categorical_gnn.gnn_document.missing_required_sections
+  lean_declaration: FEP.GnnDocument.requiredSectionsPresent
+  lean_file: gnn_document.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Lists the required section kinds absent from the parsed document, so it is empty exactly
+    when requiredSectionsPresent holds.
+- id: gnn_section_order
+  python: categorical_gnn.gnn_document.out_of_order_sections
+  lean_declaration: FEP.GnnDocument.sectionsInCanonicalOrder
+  lean_file: gnn_document.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Lists sections whose GnnSectionKind.rank is not strictly increasing, so it is empty exactly
+    when sectionsInCanonicalOrder holds.
+- id: gnn_decl_well_formed
+  python: categorical_gnn.gnn_document.declaration_problems
+  lean_declaration: FEP.GnnDocument.declWellFormed
+  lean_file: gnn_document.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Checks a declaration's name and every dimension the way declWellFormed and dimWellFormed
+    do; a literal dimension must be positive and a dimension reference must be a valid name.
+- id: gnn_connection_well_formed
+  python: categorical_gnn.gnn_document.connection_problems
+  lean_declaration: FEP.GnnDocument.connectionWellFormed
+  lean_file: gnn_document.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Checks a connection's source, destination and every label the way connectionWellFormed
+    checks e.src, e.dst and e.label.
+- id: gnn_section_content_well_formed
+  python: categorical_gnn.gnn_document.section_content_problems
+  lean_declaration: FEP.GnnDocument.sectionContentWellFormed
+  lean_file: gnn_document.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Covers every GnnSection constructor sectionContentWellFormed matches on, including
+    noDuplicateNames over a StateSpaceBlock's declared names.
+- id: gnn_dim_refs_resolve
+  python: categorical_gnn.gnn_document.unresolved_dim_refs
+  lean_declaration: FEP.GnnDocument.dimRefsResolve
+  lean_file: gnn_document.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Lists dimension references absent from the document's declared names, so it is empty
+    exactly when dimRefsResolve holds.
+- id: gnn_connections_reference_decls
+  python: categorical_gnn.gnn_document.undeclared_connection_vars
+  lean_declaration: FEP.GnnDocument.connectionsReferenceDecls
+  lean_file: gnn_document.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Lists connection endpoints absent from the document's declared names, so it is empty
+    exactly when connectionsReferenceDecls holds.
+- id: gnn_parameterization_vars_declared
+  python: categorical_gnn.gnn_document.undeclared_parameterization_vars
+  lean_declaration: FEP.GnnDocument.parameterizationVarsDeclared
+  lean_file: gnn_document.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Lists InitialParameterization variables absent from the document's declared names, so
+    it is empty exactly when parameterizationVarsDeclared holds.
+- id: gnn_ontology_vars_declared
+  python: categorical_gnn.gnn_document.undeclared_ontology_vars
+  lean_declaration: FEP.GnnDocument.ontologyVarsDeclared
+  lean_file: gnn_document.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Lists ActInfOntologyAnnotation variables absent from the document's declared names, so
+    it is empty exactly when ontologyVarsDeclared holds.
+- id: discrete_conforms
+  python: categorical_gnn.fep_formal_bridge.ontology_conformance
+  lean_declaration: FEP.GnnDenotation.DiscreteConforms
+  lean_file: gnn_denotation.lean
+  kind: structure
+  relation: corresponds
+  status: lean-checked-upstream
+  note: Reports which ontology bindings, tensor shapes and normalization conditions of DiscreteConforms
+    a parsed GNN model satisfies; it does not construct the Lean proof object. The normalization
+    conditions are proved equivalent to the stochastic theory over the rationals in this repository's
+    lean/CategoricalGnn/Bridge.lean and Generative.lean.
+- id: denote_discrete
+  python: categorical_gnn.markov.GenerativeModel.from_tensors
+  lean_declaration: FEP.GnnDenotation.denoteDiscrete
+  lean_file: gnn_denotation.lean
+  kind: def
+  relation: mirrors
+  status: lean-checked-upstream
+  note: Reads A[outcome][state], B[next][previous][policy], C, D, E into a GenerativeModel with the same
+    index conventions.
+- id: schema_theory
+  python: categorical_gnn.schema.schema_theory
+  lean_declaration: null
+  lean_file: null
+  kind: null
+  relation: null
+  status: no-lean-counterpart
+  source: arXiv:2604.15100, Theorem 3.1
+  note: Functorial schema as a coherent theory; cited from the paper, with no declaration in FEP_Formal.
+- id: hard_code
+  python: categorical_gnn.hardcode.hard_code
+  lean_declaration: null
+  lean_file: null
+  kind: null
+  relation: null
+  status: no-lean-counterpart
+  source: arXiv:2604.15100, Theorem 3.7
+  note: Hard coding a finite structure into a coherent theory; cited from the paper, with no declaration
+    in FEP_Formal.
+- id: impose_equation
+  python: categorical_gnn.morphisms.impose_equation
+  lean_declaration: null
+  lean_file: null
+  kind: null
+  relation: null
+  status: no-lean-counterpart
+  source: arXiv:2604.15100, Theorem 4.14
+  note: Identifying closed terms as the presentation of a coequalizer; cited from the paper, with no declaration
+    in FEP_Formal.
+- id: evaluation_reduct
+  python: categorical_gnn.morphisms.Interpretation.reduct
+  lean_declaration: null
+  lean_file: null
+  kind: null
+  relation: null
+  status: no-lean-counterpart
+  source: arXiv:2604.15100, Coh(iota, Set)
+  note: Forward evaluation of a model along an interpretation; evaluation_agrees compares it with the
+    Lean-mirrored predictive on exact cases. No Lean declaration exists.
+- id: factorized_joint_payload
+  python: categorical_gnn.factorized.joint_conformance
+  lean_declaration: FEP.GnnFactorized.FactorizedPayload.joint
+  lean_file: gnn_denotation_factorized.lean
+  kind: def
+  relation: corresponds
+  status: lean-checked-upstream
+  note: The joint payload of a factorized payload on the products of the state factors, the modalities
+    and the controls. The Python function forms the same products over exact rationals for a bound
+    file and reports the payload fields; Lean has real entries and any finite families.
+- id: factorized_conformance
+  python: categorical_gnn.factorized.conformance
+  lean_declaration: FEP.GnnFactorized.FactorizedConforms
+  lean_file: gnn_denotation_factorized.lean
+  kind: structure
+  relation: corresponds
+  status: lean-checked-upstream
+  note: Conformance of a factorized document. The Lean predicate asks that every likelihood read every
+    state factor in one order and that every factor have an action axis, a habit and lawful preferences;
+    the Python report follows a bound file, where those are optional, and evaluates well-formedness via gnn_document.
+- id: vector_law_pi_iff
+  python: categorical_gnn.factorized.joint_conformance
+  lean_declaration: FEP.GnnFactorized.vectorLaw_pi_iff
+  lean_file: gnn_denotation_factorized.lean
+  kind: theorem
+  relation: corresponds
+  status: lean-checked-upstream
+  note: >-
+    Exact converse for a single product vector field (prior or preference): a product over a finite
+    family is a vector law iff the product of factor totals equals one; cited directly from upstream
+    FEP_Formal in lean/CategoricalGnn/FactorizedBridge.lean.

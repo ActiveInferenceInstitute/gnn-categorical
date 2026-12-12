@@ -1,0 +1,480 @@
+# Statements of the manuscript that this repository's own Lean library proves, and their scope.
+# Verified by categorical_gnn.lean_library.verify(): every declaration is declared in its file,
+# the library has no placeholder tokens, and the build receipt matches the files.
+toolchain: "leanprover/lean4:v4.36.0"
+mathlib_revision: fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+entries:
+  - id: evaluation_unit
+    manuscript: prop:evaluation
+    lean_declaration: CategoricalGnn.sum_predict_eq_one
+    lean_file: CategoricalGnn/Evaluation.lean
+    python: categorical_gnn.generative.GenerativeTheories.evaluation
+    scope: "Any commutative semiring, finite index types, unit meaning equality with one."
+  - id: evaluation_law
+    manuscript: prop:evaluation
+    lean_declaration: CategoricalGnn.predict_isLaw
+    lean_file: CategoricalGnn/Evaluation.lean
+    python: categorical_gnn.generative.GenerativeTheories.evaluation
+    scope: "Ordered commutative semiring: a column-stochastic A and a law D predict a law."
+  - id: prediction_composes
+    manuscript: sec:markov
+    lean_declaration: CategoricalGnn.predict_push
+    lean_file: CategoricalGnn/Evaluation.lean
+    python: categorical_gnn.markov.predictive
+    scope: "Prediction through a transition and then a likelihood equals prediction through the composite kernel."
+  - id: kernels_compose
+    manuscript: sec:markov
+    lean_declaration: CategoricalGnn.IsKernel.comp
+    lean_file: CategoricalGnn/Evaluation.lean
+    python: categorical_gnn.markov.comp
+    scope: "Composites of column-stochastic kernels are column-stochastic."
+  - id: markov_law_is_kernel
+    manuscript: sec:markov
+    lean_declaration: CategoricalGnn.ManySorted.Generative.isLaw_iff_isKernel_unit
+    lean_file: CategoricalGnn/Markov.lean
+    python: categorical_gnn.markov.FiniteLaw
+    scope: "A law is exactly a column-stochastic kernel out of the one-point set: the bijection, on a single state factor, between a law and a morphism out of the terminal object of the category of finite sets and rational stochastic matrices."
+  - id: markov_models_are_morphisms
+    manuscript: sec:markov
+    lean_declaration: CategoricalGnn.ManySorted.Generative.model_stochTheory_iff_stochastic
+    lean_file: CategoricalGnn/Markov.lean
+    python: categorical_gnn.generative.GenerativeTheories
+    scope: "Over the rationals, one state factor: a model of the stochastic theory is exactly a tuple of morphisms of the category of finite sets and rational stochastic matrices (a likelihood, an action-indexed family of transitions, an initial law and a habit), with no reindexing of its data. The bijection on objects the correspondence with the Markov category asks for; no CategoryTheory.Category instance, no symmetric monoidal structure, no copy or discard morphisms, and no statement that the reduct is a functor. The factorized (multi-factor) version is not stated."
+  - id: markov_prediction_is_push
+    manuscript: sec:markov
+    lean_declaration: CategoricalGnn.ManySorted.Generative.reduct_p_eq_push
+    lean_file: CategoricalGnn/Markov.lean
+    python: categorical_gnn.markov.predictive
+    scope: "The evaluation reduct's interpretation of the predicted outcome values is the composite D ; A of the Markov category: the push-forward of the initial law through the likelihood."
+  - id: markov_one_step_prediction
+    manuscript: sec:markov
+    lean_declaration: CategoricalGnn.ManySorted.Generative.predict_push_B
+    lean_file: CategoricalGnn/Markov.lean
+    python: categorical_gnn.markov.comp
+    scope: "One-step prediction after an action: pushing the initial law through the action's transition slice and then through the likelihood equals predicting through their composite kernel D ; (B u) ; A."
+  - id: grid_counterexample
+    manuscript: rem:semiring
+    lean_declaration: CategoricalGnn.Grid.exists_stochastic_with_overflowing_prediction
+    lean_file: CategoricalGnn/Counterexample.lean
+    python: categorical_gnn.arithmetic.grid
+    scope: "The four-element grid with halves: a stochastic pair whose every predicted value overflows."
+  - id: grid_not_semiring
+    manuscript: rem:semiring
+    lean_declaration: CategoricalGnn.Grid.left_distrib_fails
+    lean_file: CategoricalGnn/Counterexample.lean
+    python: categorical_gnn.arithmetic.grid
+    scope: "Distributivity fails in the grid with halves, with an explicit witness."
+  - id: hard_coding_unary
+    manuscript: prop:hardcode
+    lean_declaration: CategoricalGnn.Struct1.hardCoding_iff
+    lean_file: CategoricalGnn/HardCoding.lean
+    python: categorical_gnn.hardcode.hard_code
+    scope: "One sort, one unary operation, one unary predicate."
+  - id: hard_coding_language
+    manuscript: prop:hardcode
+    lean_declaration: CategoricalGnn.lHardCoding_iff
+    lean_file: CategoricalGnn/HardCodingLanguage.lean
+    python: categorical_gnn.hardcode.hard_code
+    scope: "Any single-sorted first-order language in Mathlib's sense."
+  - id: schema_objects
+    manuscript: thm:schema
+    lean_declaration: CategoricalGnn.Schema.instanceEquivModel
+    lean_file: CategoricalGnn/Schema.lean
+    python: categorical_gnn.schema.instance_to_model
+    scope: "Schemas with no equations, on objects only: instances are the many-sorted structures."
+  - id: schema_equations
+    manuscript: thm:schema
+    lean_declaration: CategoricalGnn.Schema.instanceEquivModelWithEquations
+    lean_file: CategoricalGnn/Schema.lean
+    python: categorical_gnn.schema.schema_theory
+    scope: "Schemas with objects and arrows in Type 0, with a set of equations between paths sharing a source and target: instances satisfying every equation correspond to models of the many-sorted theory those equations generate. Path equations only, not arbitrary coherent sequents in several variables."
+  - id: schema_morphisms
+    manuscript: thm:schema
+    lean_declaration: CategoricalGnn.Schema.instHomEquivHom
+    lean_file: CategoricalGnn/Schema.lean
+    python: categorical_gnn.category.is_natural
+    scope: "Schemas with objects and arrows in Type 0: homomorphisms of instances (maps on every carrier making every arrow's square commute) correspond, as a bijection on hom-sets, to homomorphisms of the corresponding many-sorted structures. The 'weaker and cheaper target' the schema theorem's morphism half allows; no CategoryTheory.Equivalence of categories and no free category on the schema modulo its equations."
+  - id: satisfaction
+    manuscript: lem:satisfaction
+    lean_declaration: CategoricalGnn.satisfaction
+    lean_file: CategoricalGnn/Satisfaction.lean
+    python: categorical_gnn.morphisms.reduct_map
+    scope: "Single-sorted languages and language maps that send symbols to symbols."
+  - id: hard_coding_categorical
+    manuscript: cor:categorical
+    lean_declaration: CategoricalGnn.hardCoding_categorical
+    lean_file: CategoricalGnn/Satisfaction.lean
+    python: categorical_gnn.hardcode.hard_code
+    scope: "Single-sorted: two hard codings of one structure are related by exactly one isomorphism fixing the constants."
+  - id: hard_coding_unique
+    manuscript: cor:unique
+    lean_declaration: CategoricalGnn.exists_hardCoding_model_iff
+    lean_file: CategoricalGnn/Satisfaction.lean
+    python: categorical_gnn.hardcode.hard_code
+    scope: "Single-sorted: some hard coding models a theory exactly when the coded structure does."
+  - id: fiber
+    manuscript: cor:fiber
+    lean_declaration: CategoricalGnn.fiber_model_iff
+    lean_file: CategoricalGnn/Satisfaction.lean
+    python: categorical_gnn.findings.fiber_records
+    scope: "Single-sorted languages and symbol-to-symbol language maps."
+  - id: satisfaction_many_sorted
+    manuscript: lem:satisfaction
+    lean_declaration: CategoricalGnn.ManySorted.Translation.satisfaction
+    lean_file: CategoricalGnn/ManySorted.lean
+    python: categorical_gnn.morphisms.reduct_map
+    scope: "Many-sorted coherent sequents; translations sending operations to defined terms and predicates to formulas; set-valued models."
+  - id: satisfaction_theory_many_sorted
+    manuscript: lem:satisfaction
+    lean_declaration: CategoricalGnn.ManySorted.Translation.satisfaction_theory
+    lean_file: CategoricalGnn/ManySorted.lean
+    python: categorical_gnn.morphisms.reduct_map
+    scope: "The same, for a theory and its translation."
+  - id: hard_coding_many_sorted
+    manuscript: prop:hardcode
+    lean_declaration: CategoricalGnn.ManySorted.hardCoding_iff
+    lean_file: CategoricalGnn/ManySorted.lean
+    python: categorical_gnn.hardcode.hard_code
+    scope: "Many-sorted signatures: the four axiom families hold for constants exactly when they are the components of an isomorphism."
+  - id: hard_coding_theory
+    manuscript: prop:hardcode
+    lean_declaration: CategoricalGnn.ManySorted.model_hardCodingTheory_iff
+    lean_file: CategoricalGnn/ManySorted.lean
+    python: categorical_gnn.hardcode.hard_code
+    scope: "Many-sorted, every carrier finite: models of the hard coding written as a coherent theory over the signature with constants."
+  - id: hard_coding_categorical_many_sorted
+    manuscript: cor:categorical
+    lean_declaration: CategoricalGnn.ManySorted.hardCodingTheory_categorical
+    lean_file: CategoricalGnn/ManySorted.lean
+    python: categorical_gnn.hardcode.hard_code
+    scope: "Many-sorted, every carrier finite: the reducts of two models of the hard coding are related by exactly one isomorphism preserving the constants."
+  - id: hard_coding_unique_many_sorted
+    manuscript: cor:unique
+    lean_declaration: CategoricalGnn.ManySorted.exists_hardCoding_model_iff
+    lean_file: CategoricalGnn/ManySorted.lean
+    python: categorical_gnn.hardcode.hard_code
+    scope: "Many-sorted coherent theories: some hard coding models a theory exactly when the coded structure does."
+  - id: fiber_many_sorted
+    manuscript: cor:fiber
+    lean_declaration: CategoricalGnn.ManySorted.Translation.fiber_model_iff
+    lean_file: CategoricalGnn/ManySorted.lean
+    python: categorical_gnn.findings.fiber_records
+    scope: "Many-sorted coherent theories and translations into defined terms."
+  - id: stochastic_models
+    manuscript: def:theories
+    lean_declaration: CategoricalGnn.ManySorted.Generative.model_stochTheory_iff
+    lean_file: CategoricalGnn/Generative.lean
+    python: categorical_gnn.generative.GenerativeTheories
+    scope: "One state factor, one modality, one control factor; any arithmetic, constants denoting themselves, unit sums folded from the left in the order of a listing of each index set, which is a parameter of the theory: models of the stochastic theory are the assignments whose probability tensors are laws."
+  - id: fixed_models
+    manuscript: cor:unique
+    lean_declaration: CategoricalGnn.ManySorted.Generative.model_fixTheory_iff
+    lean_file: CategoricalGnn/Generative.lean
+    python: categorical_gnn.generative.GenerativeTheories
+    scope: "The same setting: an assignment models the fixed theory of an assignment exactly when it is that assignment and it is stochastic."
+  - id: fixed_unique
+    manuscript: cor:unique
+    lean_declaration: CategoricalGnn.ManySorted.Generative.existsUnique_model_fixTheory
+    lean_file: CategoricalGnn/Generative.lean
+    python: categorical_gnn.generative.GenerativeTheories
+    scope: "The same setting: the fixed theory of a stochastic assignment has exactly one model over the arithmetic. This is the first statement of the corollary."
+  - id: stochastic_payload
+    manuscript: sec:fepformal
+    lean_declaration: CategoricalGnn.stochastic_iff_payload
+    lean_file: CategoricalGnn/Bridge.lean
+    python: categorical_gnn.fep_formal_bridge.ontology_conformance
+    scope: "Rational tensors read into the reals: the law conditions hold exactly when the cast meets the likelihood, transition, initial-state and habit payload fields of FEP_Formal's DiscreteConforms."
+  - id: stochastic_conformance
+    manuscript: sec:fepformal
+    lean_declaration: CategoricalGnn.ManySorted.Generative.model_stochTheory_rat_iff_payload
+    lean_file: CategoricalGnn/Generative.lean
+    python: categorical_gnn.fep_formal_bridge.ontology_conformance
+    scope: "The stochastic theory as a coherent theory over the rationals: its models are the payloads meeting those four fields."
+  - id: hard_coding_with_theory
+    manuscript: cor:unique
+    lean_declaration: CategoricalGnn.ManySorted.model_hardCodingTheory_union_iff
+    lean_file: CategoricalGnn/ManySorted.lean
+    python: categorical_gnn.hardcode.hard_code
+    scope: "Many-sorted, every carrier finite: a structure models the hard coding together with a theory over the signature with constants exactly when its constants are a hard coding and the coded structure, with constants denoting themselves, models the theory."
+  - id: hard_coding_with_theory_categorical
+    manuscript: cor:unique
+    lean_declaration: CategoricalGnn.ManySorted.hardCodingTheory_union_categorical
+    lean_file: CategoricalGnn/ManySorted.lean
+    python: categorical_gnn.hardcode.hard_code
+    scope: "The same setting: any two models of the hard coding together with a theory are related by exactly one isomorphism of structures with constants."
+  - id: architecture_models_any_carrier
+    manuscript: def:theories
+    lean_declaration: CategoricalGnn.ManySorted.Generative.model_archHard_iff
+    lean_file: CategoricalGnn/HardCoded.lean
+    python: categorical_gnn.generative.GenerativeTheories
+    scope: "One state factor, one modality, one control factor; finite index sets and a finite arithmetic, hard coded: a structure on any carriers models the architecture theory exactly when it is isomorphic to the structure of a tensor assignment."
+  - id: stochastic_models_any_carrier
+    manuscript: def:theories
+    lean_declaration: CategoricalGnn.ManySorted.Generative.model_stochHard_iff
+    lean_file: CategoricalGnn/HardCoded.lean
+    python: categorical_gnn.generative.GenerativeTheories
+    scope: "The same setting: the models of the stochastic theory on any carriers are the structures isomorphic to the structure of an assignment whose probability tensors are laws."
+  - id: fixed_models_any_carrier
+    manuscript: cor:unique
+    lean_declaration: CategoricalGnn.ManySorted.Generative.model_fixHard_iff
+    lean_file: CategoricalGnn/HardCoded.lean
+    python: categorical_gnn.generative.GenerativeTheories
+    scope: "The same setting: a structure on any carriers models the fixed theory of an assignment exactly when the assignment is stochastic and the structure is isomorphic to its structure."
+  - id: fixed_categorical
+    manuscript: cor:unique
+    lean_declaration: CategoricalGnn.ManySorted.Generative.fixHard_categorical
+    lean_file: CategoricalGnn/HardCoded.lean
+    python: categorical_gnn.generative.GenerativeTheories
+    scope: "The same setting: any two models of the fixed theory, on any carriers, are related by exactly one isomorphism. This is the second statement of the corollary."
+  - id: evaluation_reduct
+    manuscript: prop:evaluation
+    lean_declaration: CategoricalGnn.ManySorted.Generative.reduct_p
+    lean_file: CategoricalGnn/EvaluationTranslation.lean
+    python: categorical_gnn.generative.GenerativeTheories.evaluation
+    scope: "Any arithmetic, constants denoting themselves: the reduct along the evaluation translation interprets the law symbol as the predicted values computed with the left fold. This is the first statement of the proposition."
+  - id: evaluation_reduct_law
+    manuscript: prop:evaluation
+    lean_declaration: CategoricalGnn.ManySorted.Generative.model_reduct_lawTheory_iff
+    lean_file: CategoricalGnn/EvaluationTranslation.lean
+    python: categorical_gnn.generative.GenerativeTheories.evaluation
+    scope: "Any arithmetic: the evaluation reduct models the law sequents exactly when the predicted values are non-negative with a unit total."
+  - id: evaluation_interpretation
+    manuscript: prop:evaluation
+    lean_declaration: CategoricalGnn.ManySorted.Generative.model_evalTr_lawTheory
+    lean_file: CategoricalGnn/EvaluationTranslation.lean
+    python: categorical_gnn.generative.GenerativeTheories.evaluation
+    scope: "A commutative semiring with unit meaning equality with one, zero non-negative and non-negative elements closed under sums and products: every model of the stochastic theory over the stated arithmetic satisfies the translated law sequents. Law sequents and models only; not the hard-coding sequents of the law theory, not homomorphisms."
+  - id: evaluation_interpretation_any_carrier
+    manuscript: prop:evaluation
+    lean_declaration: CategoricalGnn.ManySorted.Generative.model_evalTr_lawTheory_of_model_stochHard
+    lean_file: CategoricalGnn/EvaluationTranslation.lean
+    python: categorical_gnn.generative.GenerativeTheories.evaluation
+    scope: "The same hypotheses with a finite semiring, hard coded: every model of the stochastic theory on any carriers satisfies the translated law sequents."
+  - id: evaluation_grid_translation
+    manuscript: rem:semiring
+    lean_declaration: CategoricalGnn.ManySorted.Generative.grid_model_stochTheory_reduct_not_model_lawTheory
+    lean_file: CategoricalGnn/EvaluationTranslation.lean
+    python: categorical_gnn.arithmetic.grid
+    scope: "The grid with halves: one model of the stochastic theory whose evaluation reduct is not a model of the law sequents."
+  - id: factorized_stochastic_models
+    manuscript: sec:factorized
+    lean_declaration: CategoricalGnn.ManySorted.Factorized.model_stochTheory_iff
+    lean_file: CategoricalGnn/Factorized.lean
+    python: categorical_gnn.factorized.verdict
+    scope: "One layout: a family of state factors, each with a transition tensor over a control sort, a prior and a habit operation that is constrained only where a predicate says the factor has a habit, and a family of modalities, each with preferences and a likelihood over a state of every factor. Any arithmetic, constants denoting themselves: models of the stochastic theory are the assignments whose probability tensors are laws."
+  - id: factorized_fixed_unique
+    manuscript: sec:factorized
+    lean_declaration: CategoricalGnn.ManySorted.Factorized.existsUnique_model_fixTheory
+    lean_file: CategoricalGnn/Factorized.lean
+    python: categorical_gnn.factorized.verdict
+    scope: "The same setting: the fixed theory of a stochastic assignment has exactly one model over the arithmetic."
+  - id: factorized_evaluation_reduct
+    manuscript: sec:factorized
+    lean_declaration: CategoricalGnn.ManySorted.Factorized.reduct_p
+    lean_file: CategoricalGnn/FactorizedEvaluation.lean
+    python: categorical_gnn.generative.GenerativeTheories.evaluation_of
+    scope: "The same layout, any arithmetic: the reduct along the evaluation translation of a modality interprets the law symbol as the predicted values, with the product over factors and the sum over joint states folded from the left in the order of two listings that are parameters."
+  - id: factorized_evaluation_interpretation
+    manuscript: sec:factorized
+    lean_declaration: CategoricalGnn.ManySorted.Factorized.model_evalTr_lawTheory
+    lean_file: CategoricalGnn/FactorizedEvaluation.lean
+    python: categorical_gnn.generative.GenerativeTheories.evaluation_of
+    scope: "The same layout with finitely many factors and finite state sets, over a commutative semiring with unit meaning equality with one, zero non-negative and non-negative elements closed under sums and products: every model of the stochastic theory over the stated arithmetic satisfies the translated law sequents of each modality. Law sequents and models only."
+  - id: factorized_evaluation_interpretation_any_carrier
+    manuscript: sec:factorized
+    lean_declaration: CategoricalGnn.ManySorted.Factorized.model_evalTr_lawTheory_of_model_stochHard
+    lean_file: CategoricalGnn/FactorizedEvaluation.lean
+    python: categorical_gnn.generative.GenerativeTheories.evaluation_of
+    scope: "The same hypotheses with finite index sets and a finite semiring, hard coded: every model of the factorized stochastic theory with its hard coding, on any carriers, satisfies the translated law sequents of each modality. Law sequents and models only; not the hard-coding sequents of the theory of a law itself."
+  - id: factorized_file_shape
+    manuscript: sec:factorized
+    lean_declaration: CategoricalGnn.ManySorted.Factorized.model_stochTheory_liftA_iff
+    lean_file: CategoricalGnn/Factorized.lean
+    python: categorical_gnn.factorized.bind
+    scope: "A tensor assignment whose likelihoods are given over part of the state through projections that are onto: it is a model of the layout's stochastic theory exactly when each likelihood is a law for each value of that part and the transitions, priors and present habits are laws. The restriction to chosen factors is onto when every factor has a state. About tensor assignments, not about the program that binds a GNN file."
+  - id: reduct_functor
+    manuscript: prop:evaluation
+    lean_declaration: CategoricalGnn.ManySorted.Translation.reductHom
+    lean_file: CategoricalGnn/ManySorted.lean
+    python: categorical_gnn.morphisms.reduct_map
+    scope: "Many-sorted structures and translations into defined terms: a homomorphism of structures is a homomorphism of their reducts, and identities and composites are preserved (reductHom_id, reductHom_comp), so the reduct is a functor on structures. It restricts to models of the source theory only for a translation that sends its sequents to consequences of the target theory; for the evaluation translation under the semiring hypothesis that is model_evalTr_lawTheory."
+  - id: factorized_predictions_agree
+    manuscript: sec:factorized
+    lean_declaration: CategoricalGnn.ManySorted.Factorized.predict_liftA_restrict
+    lean_file: CategoricalGnn/FactorizedEvaluation.lean
+    python: categorical_gnn.generative.GenerativeTheories.evaluation_of
+    scope: "A commutative semiring, finitely many factors with finite state sets, a likelihood given over some of the factors, every prior summing to one: the layout's prediction over all priors equals the semiring sum over the states of those factors of the likelihood entry times their priors alone. The right-hand side is a sum in the semiring, not the package's fold along a listing."
+  - id: evaluation_interpretation_full
+    manuscript: prop:evaluation
+    lean_declaration: CategoricalGnn.ManySorted.Generative.evalTr_interpretation
+    lean_file: CategoricalGnn/EvaluationTranslation.lean
+    python: categorical_gnn.generative.GenerativeTheories.evaluation
+    scope: "One factor, finite index sets and a finite commutative semiring with unit meaning equality with one, zero non-negative and non-negative elements closed under sums and products: every model of the hard-coded stochastic theory (the hard coding of the index sets and the arithmetic together with the stochastic sequents), on any carriers, satisfies the translation of every sequent of the theory of a law, its hard-coding sequents (model_evalTr_lawHard, any finite arithmetic) and its law sequents. Models only; derivability of the translated sequents in a proof calculus is not stated."
+  - id: factorized_hard_coded_models
+    manuscript: sec:factorized
+    lean_declaration: CategoricalGnn.ManySorted.Factorized.model_stochHard_iff
+    lean_file: CategoricalGnn/FactorizedHardCoded.lean
+    python: categorical_gnn.factorized.verdict
+    scope: "The factorized layout for any families of factors and modalities, with finite index sets and a finite arithmetic: the models of the hard-coded stochastic theory, on any carriers, are the structures isomorphic to the structure of a tensor assignment whose likelihoods, transitions and priors are laws and whose habits are laws for the factors a given predicate marks as having one, the habit of any other factor being unconstrained."
+  - id: factorized_fixed_categorical
+    manuscript: sec:factorized
+    lean_declaration: CategoricalGnn.ManySorted.Factorized.fixHard_categorical
+    lean_file: CategoricalGnn/FactorizedHardCoded.lean
+    python: categorical_gnn.factorized.verdict
+    scope: "The same setting: any two models of the hard-coded fixed theory of a tensor assignment, on any carriers, are related by exactly one isomorphism of structures with constants (model_fixHard_iff: there are models exactly when the assignment is stochastic for that predicate)."
+  - id: inversion_reduct
+    manuscript: def:inversion
+    lean_declaration: CategoricalGnn.ManySorted.Generative.reduct_post
+    lean_file: CategoricalGnn/Inversion.lean
+    python: categorical_gnn.inversion.inversion
+    scope: "One factor, any arithmetic, constants denoting themselves: the reduct of a tensor assignment along the inversion translation of an outcome interprets the posterior predicate as the relation that a value times the evidence equals the joint mass of the state, with the evidence folded from the left in the order of a listing."
+  - id: inversion_finite_ring
+    manuscript: prop:inversion
+    lean_declaration: CategoricalGnn.ManySorted.Generative.inversion_iff
+    lean_file: CategoricalGnn/Inversion.lean
+    python: categorical_gnn.inversion.field_check
+    scope: "A finite commutative ring taken as an arithmetic, a finite state set, any tensor assignment over the stated arithmetic: the evidence of an outcome is a unit exactly when the relation the reduct gives the posterior predicate relates every state to exactly one value and some choice of values sums to one (isUnit_iff_posterior for the relation alone; when the evidence is a unit the value is the joint mass times its inverse, posterior_iff_of_isUnit). The conditions are stated about the relation, with the sum a finite sum in the ring; the sequents of the posterior theory are not written as syntax, and the non-negativity sequent, which holds by hypothesis in the manuscript, is not part of the statement."
+  - id: inversion_field
+    manuscript: prop:inversion
+    lean_declaration: CategoricalGnn.ManySorted.Generative.inversion_field_iff
+    lean_file: CategoricalGnn/Inversion.lean
+    python: categorical_gnn.inversion.rational_posterior
+    scope: "Any field taken as an arithmetic, a finite state set, any tensor assignment over the stated arithmetic, with no finiteness of the field: the evidence of an outcome is not zero exactly when the relation the reduct gives the posterior predicate relates every state to exactly one value and some choice of values sums to one (ne_zero_iff_posterior and existsUnique_posterior_iff_ne_zero for the relation alone). The value is then the joint mass divided by the evidence (posterior_div), and over an ordered field non-negative joint masses give non-negative values (posterior_nonneg). The conditions are stated about the relation, not as sequents of the posterior theory."
+  - id: factorized_joint_payload
+    manuscript: sec:factorized
+    lean_declaration: CategoricalGnn.ManySorted.Factorized.joint_payload_of_isStochastic_abd
+    lean_file: CategoricalGnn/FactorizedBridge.lean
+    python: categorical_gnn.factorized.joint_conformance
+    scope: "Rational tensor assignments in the factorized layout with finitely many factors and modalities and finite index sets, for any habit predicate: if the assignment satisfies the law sequents, FEP_Formal's joint payload (FEP.GnnFactorized.FactorizedPayload.joint) of the assignment cast to the reals meets the likelihood, transition and initial-state payload fields of FEP_Formal's DiscreteConforms. That payload is the cast of the products of the rational entries (toFactorized_joint). With a habit for every factor the habit field holds too (joint_payload_of_isStochastic, and model_stochTheory_joint_payload from a model of the stochastic theory). One direction only; the proofs apply FEP_Formal's theorems about its joint payload to the components; nothing about the preference field or the document fields."
+  - id: bound_file_reading
+    manuscript: sec:factorized
+    lean_declaration: CategoricalGnn.ManySorted.Factorized.BoundDesc.model_payload_iff
+    lean_file: CategoricalGnn/Bound.lean
+    python: categorical_gnn.factorized.description
+    scope: "A description of a bound file (the number and sizes of the state factors, of the likelihoods' outcome sorts and of the factors' controls, which factors each likelihood reads, which factors have a habit) in which every factor has a state, and any rational tensors in its slots: read in the layout, with a likelihood over some factors read through the restriction of a joint state, they are a model of the stochastic theory exactly when each likelihood, transition and prior is a law and each habit the file has is a law, preferences being unconstrained. BoundExamples.lean holds the descriptions of the three example files, written by the package from its binding and compared by a test, with this statement at each. Starts from the description: that the binding program produces it from the text of a file is not stated, and the entries of the files are not in Lean."
+  - id: inversion_sequents
+    manuscript: prop:inversion
+    lean_declaration: CategoricalGnn.ManySorted.Generative.model_invTr_postTheory_iff
+    lean_file: CategoricalGnn/PosteriorTheory.lean
+    python: categorical_gnn.inversion.report
+    scope: "The four sequents of the theory of a posterior written as syntax (single-valued, total, non-negative, and the unit sum with one quantifier for each state in the order of a listing and the sum folded from the left). A finite commutative ring in which every element is non-negative, taken as an arithmetic, a finite state set, any tensor assignment over the stated arithmetic: it satisfies the translations of the four sequents under the inversion translation of an outcome exactly when the evidence of that outcome is a unit. The hard-coding sequents of the theory of a posterior are not included, and the statement is not about arbitrary carriers."
+  - id: inversion_sequents_ordered_field
+    manuscript: prop:inversion
+    lean_declaration: CategoricalGnn.ManySorted.Generative.model_invTr_postTheory_field_iff
+    lean_file: CategoricalGnn/PosteriorTheory.lean
+    python: categorical_gnn.inversion.rational_posterior
+    scope: "The same four sequents, over an ordered field taken as an arithmetic with non-negativity the order, with no finiteness, for a tensor assignment whose joint masses for the outcome are non-negative: it satisfies the translations of the four sequents exactly when the evidence is not zero. The rationals are an instance."
+  - id: inversion_any_carriers
+    manuscript: prop:inversion
+    lean_declaration: CategoricalGnn.ManySorted.Generative.model_invTr_posterior_iff
+    lean_file: CategoricalGnn/PosteriorTheory.lean
+    python: categorical_gnn.inversion.posterior_theory
+    scope: "One factor, finite index sets and a finite commutative ring in which every element is non-negative, taken as an arithmetic. A structure on any carriers that is isomorphic to the structure of a tensor assignment, which is what a model of the hard-coded architecture theory is, satisfies the translation under the inversion translation of an outcome of every sequent of the theory of a posterior (its hard coding of the states and the arithmetic, with no row for the posterior predicate, and its four posterior sequents) exactly when the evidence of that assignment is a unit. model_invTr_postHard: the hard-coding part holds in every model of the hard-coded architecture theory. Set-valued models; derivability is not stated."
+  - id: joint_inversion_sequents
+    manuscript: prop:inversion
+    lean_declaration: CategoricalGnn.ManySorted.Factorized.model_jointInvTr_postTheory_iff
+    lean_file: CategoricalGnn/FactorizedInversion.lean
+    python: categorical_gnn.inversion.joint_report
+    scope: "The four sequents of the theory of a posterior on joint states, for a family of state factors, written as syntax (single-valued, total, non-negative, and the unit sum with one quantifier for each joint state in the order of a listing and the sum folded from the left). A finite commutative ring in which every element is non-negative, taken as an arithmetic, finite index sets, any tensor assignment over the stated arithmetic: it satisfies the translations of the four sequents under the joint inversion translation of an outcome exactly when the evidence, summed over the joint states, is a unit. model_jointInvTr_postTheory_field_iff gives the ordered-field version, with no finiteness, exactly when the evidence is not zero; the rationals are an instance (categorical_gnn.inversion.rational_joint_posterior). The hard-coding sequents are not included, and the statement is not about arbitrary carriers."
+  - id: marginal_inversion_sequents
+    manuscript: prop:inversion
+    lean_declaration: CategoricalGnn.ManySorted.Factorized.model_margInvTr_postTheory_iff_evidence
+    lean_file: CategoricalGnn/FactorizedInversion.lean
+    python: categorical_gnn.inversion.joint_report
+    scope: "The posterior marginal at one factor of a family, reusing the four syntactic sequents of PosteriorTheory.lean directly for the single-factor signature the marginal translation targets. A finite commutative ring in which every element is non-negative, taken as an arithmetic, finite index sets, any tensor assignment over the stated arithmetic: it satisfies the translations of the four sequents under the marginal inversion translation of an outcome at that factor exactly when the evidence, summed over the joint states, is a unit (model_margInvTr_postTheory_iff states the same with the marginal total at the factor in place of the joint evidence; sum_margMass_eq_evidence proves the two totals equal). existsUnique_posterior_marginal_eq_sum_joint: when both the marginal and the joint sequents are satisfied, the unique marginal posterior value at a state equals the sum, over joint states agreeing with it there, of the unique joint posterior values, matching joint_report's marginals_are_sums check. A marginal field version is not stated."
+  - id: factorized_conforms
+    manuscript: sec:factorized
+    lean_declaration: CategoricalGnn.ManySorted.Factorized.BoundDesc.FactorizedConforms.model
+    lean_file: CategoricalGnn/FactorizedConforms.lean
+    python: categorical_gnn.factorized.conformance
+    scope: "A conformance predicate for the description of a bound file, stated in this project with FEP_Formal's document type and lookups and distinct from FEP_Formal's stricter FEP.GnnFactorized.FactorizedConforms: the document is well formed, declares each likelihood, transition tensor and prior and each recorded habit with the dimensions a description gives, and parameterizes them, and the rational tensors are lawful. A conforming document's tensors, read in the layout, are a model of the stochastic theory, and FEP_Formal's joint payload of the tensors cast to the reals meets the likelihood, transition and initial-state payload fields of DiscreteConforms (FactorizedConforms.joint). Under extra hypotheses supplying FEP_Formal's missing shape, a conforming document meets FEP_Formal's own predicate too (FactorizedConforms.upstream, below); the converse is not proved. By issue 11 option C, the predicate requires every tensor it names (A, B, D and any recorded E) to carry a non-empty ActInfOntologyAnnotation entry (hasOntology), while leaving preference tensors unconstrained. Both multi_agent_coordination.md and tmaze_epistemic.md (whose A_rew reads both s_loc and s_ctx) are proved to conform in BoundConforms.lean, and factorized.conformance mirrors declaration dims, parameterization, ontology coverage, well-formedness and lawfulness in Python."
+  - id: factorized_conforms_upstream
+    manuscript: sec:factorized
+    lean_declaration: CategoricalGnn.ManySorted.Factorized.BoundDesc.FactorizedConforms.upstream
+    lean_file: CategoricalGnn/FactorizedConforms.lean
+    python: categorical_gnn.factorized.conformance
+    scope: "Under extra hypotheses on a conforming bound file's description — one order every likelihood reads, an action axis on every transition, a habit for every factor, and a preference vector for every modality that is declared, parameterized and a law — this project's FactorizedConforms for that file gives FEP_Formal's own FEP.GnnFactorized.FactorizedConforms for the tensors cast to the reals, under the same tensor-to-document naming and the stated factor order. The derivation reads the stochasticity of the cast tensors off FactorizedConforms.model through model_stochTheory_iff and discharges FEP_Formal's declaration and parameterization fields from the hypotheses and from FactorizedConforms' own fields. The converse (FEP_Formal's predicate giving this project's, or either giving the extra hypotheses) is not proved; no example file is claimed to satisfy the extra hypotheses here."
+  - id: bound_binds_certificate
+    manuscript: sec:factorized
+    lean_declaration: CategoricalGnn.ManySorted.Factorized.BoundDesc.Binds.toConforms
+    lean_file: CategoricalGnn/FactorizedConforms.lean
+    python: categorical_gnn.factorized.conformance
+    scope: "Certificate-checking split (issue 10): a decidable BoundDesc.Binds document-to-description certificate combined with WellFormed doc and t.Lawful yields BoundDesc.FactorizedConforms."
+  - id: bound_file_conforms_multifactor
+    manuscript: sec:factorized
+    lean_declaration: CategoricalGnn.ManySorted.Factorized.BoundConforms.tmazeEpistemicConforms
+    lean_file: CategoricalGnn/BoundConforms.lean
+    python: categorical_gnn.lean_library.bound_conforms
+    scope: "Multi-factor conforming-document witness for tmaze_epistemic.md (whose likelihood A_rew reads both s_loc and s_ctx): its parsed GnnDocument literal is WellFormed by decide, satisfies BoundDesc.Binds, and its exact rational tensors satisfy BoundDesc.FactorizedConforms."
+  - id: bound_file_conforms
+    manuscript: sec:factorized
+    lean_declaration: CategoricalGnn.ManySorted.Factorized.BoundConforms.multiAgentCoordinationConforms
+    lean_file: CategoricalGnn/BoundConforms.lean
+    python: categorical_gnn.lean_library.bound_conforms
+    scope: "`multi_agent_coordination.md`, parsed into FEP_Formal's own GnnDocument AST by this project's gnn_document.py independently of the binding, is proved to meet FactorizedConforms for a Naming and a Tensors this file builds: every A, B and D tensor is a hand-written rational-valued Lean function matched on the Fin.mk constructor of its tensor index (plain Nat-literal patterns, since a numeral pattern or term at the bound file's own Fin nM/nF needs an OfNat instance that an opaque field projection does not supply), proved lawful by fin_cases and norm_num/simp. `bound_conforms` renders every well-formed conforming file in models/factorized/ (both multi_agent_coordination.md and multi-factor tmaze_epistemic.md), discharging BoundDesc.Binds (including issue 11 option C ontology coverage) and WellFormed by decide. The document's WellFormed is decided, not assumed; C is left unconstrained and no factor is given a habit, matching the two other example files."
+  - id: coequalizer_models
+    manuscript: sec:limits
+    lean_declaration: CategoricalGnn.ManySorted.model_insert_eq_iff
+    lean_file: CategoricalGnn/ManySorted.lean
+    python: categorical_gnn.morphisms.impose_equation
+    scope: "Many-sorted coherent theories, set-valued models: a structure models a theory together with the coequalizer sequent that identifies two closed terms of one sort exactly when it models the theory and the two terms have the same interpretation (satisfied_eq_iff gives the one-sequent half this reduces to). Set-models only, not the homomorphism half of the claim; the terms are closed, matching impose_equation's own restriction."
+  - id: pushout_models
+    manuscript: sec:limits
+    lean_declaration: CategoricalGnn.ManySorted.model_union_translated_iff
+    lean_file: CategoricalGnn/ManySorted.lean
+    python: categorical_gnn.morphisms.pushout
+    scope: "Many-sorted coherent theories and translations of two signatures into a common one, set-valued models: a structure for the common signature models the union of the two translated theories exactly when both of its reducts model them. Two applications of fiber_model_iff; pushout_amalgams and pushout_homomorphisms below construct the pushout signature and amalgam bijections."
+  - id: pushout_amalgams
+    manuscript: sec:limits
+    lean_declaration: CategoricalGnn.ManySorted.SigExtension.modelPushoutEquiv
+    lean_file: CategoricalGnn/ManySorted.lean
+    python: categorical_gnn.morphisms.pushout
+    scope: "Pushout of two signature extensions along a shared base signature (disjoint union of the new sorts, operations and predicates), set-valued models: structures for the pushout signature correspond bijectively to amalgams of structures with equal reducts to the shared signature (structurePushoutEquiv), and models of the union of the two translated theories correspond bijectively to amalgams of models (model_pushout_iff, modelPushoutEquiv). Covers equal shared reducts directly, not transport across an isomorphism of shared reducts."
+  - id: pushout_homomorphisms
+    manuscript: sec:limits
+    lean_declaration: CategoricalGnn.ManySorted.SigExtension.homPushoutEquiv
+    lean_file: CategoricalGnn/ManySorted.lean
+    python: categorical_gnn.morphisms.pushout
+    scope: "Homomorphisms between structures for a pushout signature correspond bijectively to pairs of homomorphisms on their left and right reducts whose reducts to the shared signature agree. Covers equal shared reducts directly, not transport across an isomorphism of shared reducts."
+  - id: tying_counting
+    manuscript: prop:tying
+    lean_declaration: CategoricalGnn.TyingCounting.card_isModel_eq
+    lean_file: CategoricalGnn/TyingCounting.lean
+    python: categorical_gnn.tying.dimension
+    scope: "Cells and the carrier as abstract finite types, with ties and fixes as arbitrary relations and no sequents of the architecture theory beyond them: under Consistent (no two tie-identified cells fixed to different values), the models (functions from cells to the carrier respecting every tie and fix) correspond to functions from the free tie-classes (those with no fixed cell) to the carrier, so there are Fintype.card Carrier ^ Fintype.card FreeClasses of them. States the counting fact behind tying.py's own dimension; the Lean free-class count is not related back to that function's computation of it."
+  - id: variational_free_energy_bound
+    manuscript: sec:discussion
+    lean_declaration: CategoricalGnn.surprisal_le_recognitionFreeEnergy
+    lean_file: CategoricalGnn/VariationalBridge.lean
+    python: categorical_gnn.markov.variational_free_energy
+    scope: "Issue 26 direction 3: for a rational law D, a rational column-stochastic likelihood A with non-zero evidence at outcome o, and a rational recognition law Q, the outcome surprisal lower-bounds recognitionFreeEnergy (FEP_Formal's finiteKL plus surprisal, with Q, D, A cast to the reals). Does not carry policies or preferences."
+  - id: variational_free_energy_min_iff
+    manuscript: sec:discussion
+    lean_declaration: CategoricalGnn.recognitionFreeEnergy_eq_surprisal_iff
+    lean_file: CategoricalGnn/VariationalBridge.lean
+    python: categorical_gnn.inversion.rational_posterior
+    scope: "Issue 26 direction 3: at a rational law D and rational column-stochastic likelihood A with non-zero evidence at outcome o, recognitionFreeEnergy equals the surprisal lower bound exactly when Q cast to the reals agrees everywhere with the posterior relation's unique value (posterior_div). Minimizing posterior-form variational free energy over rational recognition laws is therefore equivalent to satisfying the posterior relation."
+  - id: factorized_marginal_inversion_field
+    manuscript: sec:discussion
+    lean_declaration: CategoricalGnn.ManySorted.Factorized.model_margInvTr_postTheory_field_iff
+    lean_file: CategoricalGnn/FactorizedInversion.lean
+    python: categorical_gnn.factorized.posteriors
+    scope: "Ordered-field marginal posterior theorem paralleling model_jointInvTr_postTheory_field_iff: for a family of state factors over an ordered field with non-negative joint masses, the translated marginal posterior sequents at factor f0 hold exactly when the joint evidence of the outcome is non-zero."
+  - id: coequalizer_homomorphisms
+    manuscript: sec:limits
+    lean_declaration: CategoricalGnn.ManySorted.coequalizerHomEquiv
+    lean_file: CategoricalGnn/ManySorted.lean
+    python: categorical_gnn.morphisms.impose_equation
+    scope: "Homomorphism half of coequalizer presentations: a homomorphism between models of T union {f = g} is canonically equivalent to a homomorphism of them as models of T, witnessing full inclusion of the coequalizer model subcategory."
+  - id: indexed_transition_curry
+    manuscript: sec:gnn
+    lean_declaration: CategoricalGnn.ManySorted.Generative.model_indexed_iff_curry
+    lean_file: CategoricalGnn/IndexedTransitions.lean
+    python: categorical_gnn.indexed.as_single_factor
+    scope: "Issue 23 exogenous regime/phase currying: over Q, currying an exogenous index k : K with u : U into the control sort K x U of the single-factor stochastic theory gives a model iff A, every (k, u) transition slice, D, and E are stochastic."
+  - id: indexed_horizon_rollout
+    manuscript: sec:gnn
+    lean_declaration: CategoricalGnn.rollout_predict_isLaw
+    lean_file: CategoricalGnn/IndexedTransitions.lean
+    python: categorical_gnn.indexed.horizon_prediction_interpretation
+    scope: "Issue 23 multi-step non-stationary rollout: over any ordered commutative semiring, pushing a law D through any finite schedule of column-stochastic slices B k u (rollout_isLaw, rollout_eq_push_rolloutKernel) and then through a column-stochastic likelihood A yields an outcome law."

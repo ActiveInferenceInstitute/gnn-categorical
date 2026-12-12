@@ -1,0 +1,35 @@
+domain: categorical_logic_research
+display_name: Categorical GNN
+required_packages:
+  - generalized-notation-notation
+  - fep-formal
+  - discopy
+  - networkx
+  - numpy
+  - matplotlib
+  - pytest
+preferred_outputs:
+  - pdf
+  - html
+validation_gates:
+  - experiment_method_design
+  - artifact_manifest
+  - evidence_grounding
+  - render_validation
+  - publication_readiness
+figure_types:
+  - connection_schema
+  - law_check_matrix
+  - string_diagram
+  - theory_tower
+citation_policy: official_or_scholarly
+source_policy: "Cite theorems from the primary paper and standard categorical-logic references. Every reference carries a DOI resolved at its registry. Lean statements are cited by declaration name at the pinned FEP_Formal revision."
+review_gates:
+  - experiment_method_design
+  - render_validation
+  - publication_readiness
+artifact_expectations:
+  - output/build/ledger.json
+  - output/build/manuscript-variables.json
+  - output/build/render.json
+  - output/build/pdf/categorical-gnn.pdf

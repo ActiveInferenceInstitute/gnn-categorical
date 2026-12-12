@@ -1,0 +1,164 @@
+claims:
+  - claim_id: schema-models
+    kind: statement
+    status: cited
+    statement: "Functors out of a schema correspond to models of its coherent theory."
+    source: "arXiv:2604.15100, Theorem 3.1"
+    evidence: [src/categorical_gnn/schema.py, tests/test_schema.py]
+    instance_check: schema_models
+  - claim_id: hard-coding-presentation
+    kind: statement
+    status: proposition
+    statement: "The set-models of the hard-coding presentation are the structures isomorphic to the given one."
+    source: "docs/manuscript/02_background.md, prop:hardcode"
+    evidence: [src/categorical_gnn/hardcode.py, tests/test_hardcode.py]
+    instance_check: hard_coding
+  - claim_id: coequalizer-step
+    kind: statement
+    status: cited
+    statement: "Identifying two global elements keeps the models in which they agree."
+    source: "arXiv:2604.15100, Theorem 4.14"
+    evidence: [src/categorical_gnn/morphisms.py, tests/test_morphisms.py]
+    instance_check: coequalizer
+  - claim_id: pushout-amalgamation
+    kind: statement
+    status: instance-checked
+    statement: "The set-models of a pushout presentation are pairs of models that agree on the shared theory."
+    source: "this project"
+    evidence: [src/categorical_gnn/morphisms.py, tests/test_morphisms.py]
+    instance_check: pushout
+  - claim_id: architecture-models
+    kind: statement
+    status: instance-checked
+    statement: "Over a fixed arithmetic the models of the architecture theory are the tensor assignments."
+    source: "docs/manuscript/03_generative.md, def:theories"
+    evidence: [src/categorical_gnn/generative.py, tests/test_generative.py]
+    instance_check: arch_z2
+  - claim_id: fixed-unique
+    kind: statement
+    status: instance-checked
+    statement: "The fixed theory has the authored tensors as its only model over the arithmetic."
+    source: "docs/manuscript/03_generative.md"
+    evidence: [src/categorical_gnn/generative.py, tests/test_generative.py]
+    instance_check: fixed_unique
+  - claim_id: evaluation-preserves-laws
+    kind: statement
+    status: lean-checked
+    statement: "Over a commutative semiring in which zero is non-negative and non-negative elements are closed under sums and products, every model of the stochastic theory satisfies the translations of the law sequents along the evaluation translation: over the stated arithmetic, and on any carriers when the semiring is finite and hard coded."
+    source: "lean/CategoricalGnn/EvaluationTranslation.lean"
+    evidence: [lean/CategoricalGnn/EvaluationTranslation.lean, lean/build-receipt.json, src/categorical_gnn/generative.py, tests/test_generative.py, tests/test_lean_library.py]
+    instance_check: eval_fiber
+  - claim_id: grid-counterexample
+    kind: statement
+    status: lean-checked
+    statement: "In the grid with halves a stochastic pair has an overflowing prediction, distributivity fails, and there is a model of the stochastic theory whose evaluation reduct is not a model of the law sequents."
+    source: "lean/CategoricalGnn/Counterexample.lean"
+    evidence: [lean/CategoricalGnn/Counterexample.lean, lean/CategoricalGnn/EvaluationTranslation.lean, lean/build-receipt.json, tests/test_lean_library.py]
+  - claim_id: satisfaction-reduct
+    kind: statement
+    status: lean-checked
+    statement: "A coherent sequent holds in the reduct along a translation into defined terms exactly when its translation holds, for many-sorted signatures."
+    source: "lean/CategoricalGnn/ManySorted.lean"
+    evidence: [lean/CategoricalGnn/ManySorted.lean, lean/CategoricalGnn/Satisfaction.lean, lean/build-receipt.json, tests/test_lean_library.py]
+  - claim_id: hard-coding-categorical
+    kind: statement
+    status: lean-checked
+    statement: "Two many-sorted hard codings of one structure are related by exactly one constant-preserving isomorphism, and a hard coding models a coherent theory exactly when the coded structure does."
+    source: "lean/CategoricalGnn/ManySorted.lean"
+    evidence: [lean/CategoricalGnn/ManySorted.lean, lean/CategoricalGnn/Satisfaction.lean, lean/build-receipt.json, tests/test_lean_library.py]
+    instance_check: hard_coding
+  - claim_id: fiber-union
+    kind: statement
+    status: lean-checked
+    statement: "A structure lies over a model of the base theory and models the extension exactly when it models their union, for many-sorted coherent theories and translations into defined terms."
+    source: "lean/CategoricalGnn/ManySorted.lean"
+    evidence: [lean/CategoricalGnn/ManySorted.lean, lean/CategoricalGnn/Satisfaction.lean, lean/build-receipt.json, tests/test_lean_library.py]
+    instance_check: eval_fiber
+  - claim_id: kernel-category-laws
+    kind: statement
+    status: lean-checked-upstream
+    statement: "Finite kernels form a category and prediction is functorial."
+    source: "FEP_Formal, compositions/finite_kernel_category.lean"
+    evidence: [src/categorical_gnn/markov.py, src/categorical_gnn/data/crosswalk.yaml, tests/test_markov.py]
+  - claim_id: stochastic-vs-conformance
+    kind: statement
+    status: lean-checked
+    statement: "A rational tensor assignment models the stochastic theory exactly when its cast meets the A, B, D and E payload fields of Lean's DiscreteConforms."
+    source: "lean/CategoricalGnn/Generative.lean"
+    evidence: [lean/CategoricalGnn/Bridge.lean, lean/CategoricalGnn/Generative.lean, lean/build-receipt.json, src/categorical_gnn/fep_formal_bridge.py, tests/test_lean_library.py]
+  - claim_id: hard-coding-theory
+    kind: statement
+    status: lean-checked
+    statement: "A structure for the signature with constants models the hard coding of a finite many-sorted structure, written as a coherent theory, exactly when its constants are an isomorphism from that structure to its reduct."
+    source: "lean/CategoricalGnn/ManySorted.lean"
+    evidence: [lean/CategoricalGnn/ManySorted.lean, lean/build-receipt.json, tests/test_lean_library.py]
+    instance_check: hard_coding
+  - claim_id: generative-theory-models
+    kind: statement
+    status: lean-checked
+    statement: "Over a fixed arithmetic every tensor assignment models the architecture theory, the models of the stochastic theory are the assignments whose probability tensors are laws, and the fixed theory of a stochastic assignment has that assignment as its only model."
+    source: "lean/CategoricalGnn/Generative.lean"
+    evidence: [lean/CategoricalGnn/Generative.lean, lean/build-receipt.json, tests/test_lean_library.py]
+    instance_check: fixed_unique
+  - claim_id: generative-theory-models-any-carrier
+    kind: statement
+    status: lean-checked
+    statement: "With the index sets and a finite arithmetic hard coded, the models of the architecture, stochastic and fixed theories on any carriers are the structures isomorphic to the structures of the corresponding tensor assignments, and any two models of the fixed theory are related by exactly one isomorphism."
+    source: "lean/CategoricalGnn/HardCoded.lean"
+    evidence: [lean/CategoricalGnn/HardCoded.lean, lean/CategoricalGnn/ManySorted.lean, lean/build-receipt.json, tests/test_lean_library.py]
+    instance_check: fixed_unique
+  - claim_id: tying-in-gnn-files
+    kind: statement
+    status: instance-checked
+    statement: "A Tying section in a GNN file is accepted and kept by the pinned GNN package; the theory it declares has the dimension and the model count of the tying proposition, and writing a theory's ties, fixes and point sequents and reading them back gives the same classes, values and point sequents."
+    source: "docs/manuscript/05_gnn.md, sec:tyingsyntax"
+    evidence: [src/categorical_gnn/gnn_tying.py, tests/test_gnn_tying.py, models/tied/tied_transition.md]
+  - claim_id: factorized-models
+    kind: statement
+    status: instance-checked
+    statement: "The GNN example files copied to models/factorized, with every tensor kept, each state and outcome axis bound to a declared variable by name and by the Connections section, and each action axis bound to a joined action variable or to an index sort of its own, are models of their stochastic theories over the rationals and over exact floating point, and the evaluation reduct through each likelihood tensor is a law."
+    source: "docs/manuscript/05_gnn.md, sec:factorized"
+    evidence: [src/categorical_gnn/factorized.py, tests/test_factorized.py, models/factorized/factorized_posterior.md, models/factorized/multi_agent_coordination.md, models/factorized/tmaze_epistemic.md]
+  - claim_id: factorized-shape-enumeration
+    kind: statement
+    status: instance-checked
+    statement: "For a shape with two state factors over the integers modulo two, the models of the stochastic theory are the assignments whose columns sum to one, and the evaluation reduct of each is a law equal to the sum over joint states written out."
+    source: "docs/manuscript/04_results.md, sec:enumeration"
+    evidence: [src/categorical_gnn/analysis.py, tests/test_analysis.py]
+    instance_check: factorized_z2
+  - claim_id: term-category-functors
+    kind: statement
+    status: instance-checked
+    statement: "For a schema whose category is finite, the functors from the term category of its theory to finite sets, listed as a function for every morphism, are the models of the theory. The term category is the part of the syntactic category on one-variable contexts and term-defined morphisms."
+    source: "docs/manuscript/04_results.md, sec:enumeration"
+    evidence: [src/categorical_gnn/syntactic.py, tests/test_syntactic.py, src/categorical_gnn/analysis.py]
+    instance_check: term_category
+  - claim_id: finite-limit-objects
+    kind: statement
+    status: instance-checked
+    statement: "For a schema whose category is finite, the objects given by conjunctions of equations in contexts of several variables, with morphisms given by terms up to equality in the presented model, have products, equalizers, pullbacks and a terminal object on a listed family of objects, and each listed model sends them to sets and functions compatibly with identities and composition."
+    source: "docs/manuscript/04_results.md, sec:enumeration"
+    evidence: [src/categorical_gnn/cartesian.py, tests/test_cartesian.py, src/categorical_gnn/analysis.py]
+    instance_check: finite_limits
+  - claim_id: coherent-entailment
+    kind: statement
+    status: instance-checked
+    statement: "For a schema whose category is finite, entailment between coherent formulas of the schema theory in all set-valued models is decided at the generic assignments of the models that the disjuncts of the premise present, and every functional relation among a bounded list of candidate formulas between one-variable objects of equations is defined by a term."
+    source: "docs/manuscript/04_results.md, sec:enumeration"
+    evidence: [src/categorical_gnn/coherent.py, tests/test_coherent.py, src/categorical_gnn/analysis.py]
+    instance_check: coherent_formulas
+  - claim_id: factorized-inversion
+    kind: statement
+    status: instance-checked
+    statement: "Over a finite commutative ring in which every element is non-negative and unit holds exactly of one, for a likelihood over several state factors, the translated sequents of the posterior on joint states and of the posterior marginal of each factor hold in a model exactly when the evidence is invertible, and each marginal value is then the sum of the joint values over the other factors."
+    source: "docs/manuscript/03_generative.md, sec:inversion"
+    evidence: [src/categorical_gnn/inversion.py, tests/test_inversion.py, src/categorical_gnn/factorized.py, src/categorical_gnn/analysis.py]
+    instance_check: factorized_inversion
+  - claim_id: inversion-translation
+    kind: statement
+    status: lean-checked
+    statement: "Over a finite commutative ring in which every element is non-negative and unit holds exactly of one, the inversion translation sends the sequents of the posterior theory (its hard coding and the four posterior sequents: single-valued, total, non-negative, unit sum) to sequents that hold in a model of the stochastic theory exactly when the evidence is invertible."
+    source: "docs/manuscript/03_generative.md, prop:inversion"
+    evidence: [src/categorical_gnn/inversion.py, tests/test_inversion.py, src/categorical_gnn/analysis.py, lean/CategoricalGnn/Inversion.lean, lean/CategoricalGnn/PosteriorTheory.lean, lean/build-receipt.json]
+    instance_check: inversion
+    note: "Lean-checked on any carriers with the hard coding included (model_invTr_posterior_iff), for structures isomorphic to that of a tensor assignment, which are the models of the hard-coded architecture theory; the ordered-field statement (model_invTr_postTheory_field_iff) is over the stated arithmetic."

@@ -1,0 +1,52 @@
+question: Which coherent theory is a discrete GNN generative model a model of, and which authored models satisfy it under which arithmetic?
+conditions:
+- name: float64_exact
+  role: reference
+  description: IEEE binary64 with the unit predicate as exact equality with one; the arithmetic of the source paper.
+- name: float64_tolerance
+  role: variant
+  description: IEEE binary64 with the unit predicate widened to a tolerance interval around one.
+- name: decimal_rationals
+  role: proposed
+  description: Exact rationals read from the authored decimal literals; a geometric hard coding.
+- name: action_outer_reading
+  role: variant
+  description: A three-axis transition literal re-read with the action axis first.
+metrics:
+  primary:
+    name: stochastic_theory_satisfaction
+    direction: report
+    description: Whether the authored model satisfies every law sequent, with the failing sequent and counterexample when it does not.
+protocol: Load each GNN file in models/ through the pinned GNN extractor, build the architecture, stochastic and fixed theories over each arithmetic, decide every sequent in the authored structure, take the evaluation reduct, and run the exhaustive instance checks. No randomness is used.
+expected_figures:
+- fig:columns
+- fig:crosswalk
+- fig:families
+- fig:fibers
+- fig:gallery
+- fig:laws
+- fig:schema
+- fig:square
+- fig:string
+- fig:tower
+- fig:tying
+expected_tables:
+- tbl:arithmetics
+- tbl:canonical
+- tbl:crosswalk
+- tbl:enumeration
+- tbl:factorized
+- tbl:factorizedlaws
+- tbl:laws
+- tbl:lawsouter
+- tbl:lean
+- tbl:listing
+- tbl:models
+- tbl:modules
+- tbl:prediction
+- tbl:tying
+baselines:
+- float64_exact
+ablations:
+- float64_tolerance
+- action_outer_reading

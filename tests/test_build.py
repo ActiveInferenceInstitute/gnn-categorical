@@ -1,0 +1,169 @@
+"""The bundle: manuscript variables, figures, the manuscript gate and the claim ledger."""
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+import yaml
+from matplotlib import rc_context, style
+
+from categorical_gnn import analysis, build
+from categorical_gnn.fep_formal_bridge import load_crosswalk
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(scope="module")
+def book():
+    return analysis.build_ledger()
+
+
+def test_crosswalk_counts_add_up():
+    values = build.crosswalk_variables()
+    entries = load_crosswalk().entries
+    assert int(values["CROSSWALK_ENTRIES"]) == len(entries) > 0
+    assert int(values["CROSSWALK_LEAN"]) + int(values["CROSSWALK_NO_LEAN"]) == len(entries)
+    assert int(values["CROSSWALK_NO_LEAN"]) == sum(e.lean_declaration is None for e in entries)
+    rows = values["CROSSWALK_RELATION_ROWS"].splitlines()
+    assert sum(int(row.split("|")[2]) for row in rows) == len(entries)
+
+
+def test_exemplar_facts_come_from_the_file():
+    values = build.exemplar_variables()
+    literal = values["ACTINF_POMDP_AGENT_UNIFORM_LITERAL"]
+    source = (ROOT / "models" / "actinf_pomdp_agent.md").read_text(encoding="utf-8")
+    assert f"D={{({literal}, {literal}, {literal})}}" in source
+    assert "LogPreferenceVector" in values["ACTINF_POMDP_AGENT_ONTOLOGY_REPORT"]
+
+
+def test_tower_models_shrink_as_sequents_grow():
+    rows = build.tower_rows()
+    assert [row["name"] for row in rows] == ["Architecture", "Stochastic", "Fixed"]
+    sequents = [row["sequents"] for row in rows]
+    models = [row["models"] for row in rows]
+    assert sequents == sorted(sequents) and len(set(sequents)) == len(sequents)
+    assert models == sorted(models, reverse=True) and models[-1] == 1
+
+
+def test_law_records_cover_every_model_and_arithmetic(book):
+    records = build.law_records(book)
+    assert len(records) == sum(len(model["results"]) for model in book["models"])
+    assert {record["model"] + ".md" for record in records} == {
+        model["file"] for model in book["models"]
+    }
+    assert any(record["passed"] for record in records)
+    assert any(not record["passed"] for record in records)
+
+
+def test_the_manuscript_passes_its_own_gate(book):
+    """No typed numerals and no undefined variables in the repository's manuscript."""
+    names = build.variables(book)
+    assert build.check_manuscript(names) == []
+    assert all(
+        re.fullmatch(r"[A-Z][A-Z0-9_]*", name) and value.strip() for name, value in names.items()
+    )
+    assert int(names["TEST_COUNT"]) > 0
+
+
+def test_the_gate_reports_typed_numerals_and_unknown_variables(tmp_path):
+    section = tmp_path / "01_section.md"
+    section.write_text("There are 7 models and {{NO_SUCH_VARIABLE}} more.\n", encoding="utf-8")
+    problems = build.check_manuscript({"MODEL_COUNT": "5"}, tmp_path)
+    assert any("typed numeral 7" in problem for problem in problems)
+    assert any("undefined variable NO_SUCH_VARIABLE" in problem for problem in problems)
+
+
+def test_bundle_is_complete_and_deterministic(tmp_path):
+    first = build.build_bundle(tmp_path / "a")
+    second = build.build_bundle(tmp_path / "b")
+    assert first == second
+    assert len(first["figures"]) == len(set(first["figures"])) > 0
+    for name in (
+        "ledger.json",
+        "manuscript-variables.json",
+        *(f"figures/{f}" for f in first["figures"]),
+    ):
+        assert (tmp_path / "a" / name).read_bytes() == (tmp_path / "b" / name).read_bytes()
+    cited = set()
+    for path in build.manuscript_sections():
+        cited |= set(re.findall(r"\]\(\.\./figures/([^)\s]+)\)", path.read_text(encoding="utf-8")))
+    assert cited == set(first["figures"])
+    variables = json.loads((tmp_path / "a" / "manuscript-variables.json").read_text())
+    assert first["variables"] == len(variables)
+
+
+@pytest.fixture(scope="module")
+def default_figures(book, tmp_path_factory):
+    """Every manuscript figure, drawn under matplotlib's default settings."""
+    with style.context("default"):
+        return build.make_figures(book, tmp_path_factory.mktemp("default-figures"))
+
+
+def test_no_figure_byte_depends_on_the_callers_matplotlib_settings(
+    book, default_figures, foreign_rc, tmp_path
+):
+    """A matplotlibrc in force where the package runs changes no manuscript figure.
+
+    Every figure the manuscript cites is drawn again under ``foreign_rc`` and compared, PNG
+    and SVG, byte for byte with the same figure drawn under matplotlib's defaults.
+    """
+    with rc_context(foreign_rc):
+        drawn = build.make_figures(book, tmp_path)
+    assert [path.name for path in drawn] == [path.name for path in default_figures]
+    for ours, reference in zip(drawn, default_figures, strict=True):
+        for suffix in (".png", ".svg"):
+            assert (
+                ours.with_suffix(suffix).read_bytes() == reference.with_suffix(suffix).read_bytes()
+            ), ours.with_suffix(suffix).name
+
+
+def test_claim_ledger_points_at_real_evidence(book):
+    """Every claim names a known status, existing files and an existing instance check."""
+    claims = yaml.safe_load((ROOT / "data" / "claim_ledger.yaml").read_text())["claims"]
+    statuses = {
+        "cited",
+        "instance-checked",
+        "lean-checked",
+        "lean-checked-upstream",
+        "analogy",
+        "proposition",
+    }
+    checks = {check["id"] for check in book["enumeration"]}
+    assert len({claim["claim_id"] for claim in claims}) == len(claims) > 0
+    for claim in claims:
+        assert claim["status"] in statuses
+        assert all((ROOT / path).is_file() for path in claim["evidence"])
+        if "instance_check" in claim:
+            assert claim["instance_check"] in checks
+
+
+def test_experiment_plan_matches_the_manuscript():
+    plan = yaml.safe_load((ROOT / "experiment_plan.yaml").read_text())
+    text = "\n".join(path.read_text(encoding="utf-8") for path in build.manuscript_sections())
+    labels = set(re.findall(r"#((?:fig|tbl):[a-z_]+)", text))
+    assert set(plan["expected_figures"]) == {label for label in labels if label.startswith("fig:")}
+    assert set(plan["expected_tables"]) == {label for label in labels if label.startswith("tbl:")}
+
+
+def test_every_folder_has_its_guides():
+    for folder in (
+        "",
+        "src/categorical_gnn",
+        "tests",
+        "scripts",
+        "docs/manuscript",
+        "docs",
+        "models",
+        "models/tied",
+        "models/factorized",
+        "models/indexed",
+        "src",
+        "src/categorical_gnn/data",
+        "data",
+        "lean",
+        "lean/CategoricalGnn",
+        ".github/workflows",
+    ):
+        for guide in ("README.md", "AGENTS.md"):
+            assert (ROOT / folder / guide).is_file(), f"{folder or '.'} lacks {guide}"

@@ -1,0 +1,98 @@
+{
+  "upstream": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation",
+  "revision": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
+  "source_license": "Apache-2.0",
+  "upstream_notice_sha256": "ee300e03795c8ba31e6aba494bd036fe078097512193d77bc654c7170ed4903d",
+  "files": [
+    {
+      "path": "models/actinf_pomdp_agent.md",
+      "source": "input/gnn_files/discrete/actinf_pomdp_agent.md",
+      "sha256": "ea58f38a031aab36ebf44078ebcdcc2a2ca5594a32c9a8ed92e0f09d61f579bf"
+    },
+    {
+      "path": "models/bnlearn_causal_model.md",
+      "source": "input/gnn_files/discrete/bnlearn_causal_model.md",
+      "sha256": "d108293a713435c668aec0bea48bb880f760ed5bd803e61347911e02fc36d067"
+    },
+    {
+      "path": "models/categorical_smoothing.md",
+      "source": "input/gnn_files/thrml/categorical_smoothing.md",
+      "sha256": "49e378b68875ded5a8ef4add76aa5e692b3f589fae75f23715bbfdee0fa9ef46"
+    },
+    {
+      "path": "models/curiosity_driven_agent.md",
+      "source": "input/gnn_files/precision/curiosity_driven_agent.md",
+      "sha256": "e40fac659079e9fdb197a52662a0cf64b35b4271771dbc611d1ad29de31afb5f"
+    },
+    {
+      "path": "models/deep_planning_horizon.md",
+      "source": "input/gnn_files/discrete/deep_planning_horizon.md",
+      "sha256": "e8b373d391621f25c2f26f9a15e0d8d470f01b028ce83d129e1a08bdf8ad3e3b"
+    },
+    {
+      "path": "models/dynamic_perception.md",
+      "source": "input/gnn_files/basics/dynamic_perception.md",
+      "sha256": "eed7260e9cb8e04132a49212dab35fe67ee237d38ea8561316e1964e916e1009"
+    },
+    {
+      "path": "models/hmm_baseline.md",
+      "source": "input/gnn_files/discrete/hmm_baseline.md",
+      "sha256": "56e062dee9ab62b8da3aca87647d05285610199befa85c340c87fee1e1784d3b"
+    },
+    {
+      "path": "models/markov_chain.md",
+      "source": "input/gnn_files/discrete/markov_chain.md",
+      "sha256": "0614662a15ff5ceb77b0d3002a10099b6b96e86b22757ea91c07edfb964ebcfb"
+    },
+    {
+      "path": "models/multi_armed_bandit.md",
+      "source": "input/gnn_files/discrete/multi_armed_bandit.md",
+      "sha256": "58682f353d2f5aef7ca62bbc1171c17c6f3eb5d7b502f76a284f443b59458ec2"
+    },
+    {
+      "path": "models/pomdp_gridworld_3x3.md",
+      "source": "input/gnn_files/pomdp_gridworld/pomdp_gridworld_3x3.md",
+      "sha256": "a87cdc89163bcd1b612f902d21ad16f95e3d25c7ff59e3718fa0179b1bc4d302"
+    },
+    {
+      "path": "models/precision_weighted.md",
+      "source": "input/gnn_files/precision/precision_weighted.md",
+      "sha256": "9a20447b412088498f72713177f90fa62475b47af8d8f8fff0cc2a82507a32c9"
+    },
+    {
+      "path": "models/pymdp_scaling_N4_T100.md",
+      "source": "input/gnn_files/pymdp_scaling_study/pymdp_scaling_N4_T100.md",
+      "sha256": "c54742b89e0850124459c7a16e7e279ec1a2dece202e3c4434520a696886347e"
+    },
+    {
+      "path": "models/simple_mdp.md",
+      "source": "input/gnn_files/discrete/simple_mdp.md",
+      "sha256": "e0d5c9850aca787b8fd8345e0b6f095e625ec2e49fa189afe806e93c5b66dc26"
+    },
+    {
+      "path": "models/static_perception.md",
+      "source": "input/gnn_files/basics/static_perception.md",
+      "sha256": "1ddd0fbde8155e2083d586a368503278373f26f6aae11dd4a2b4adfdf5ea7b8c"
+    },
+    {
+      "path": "models/two_state_bistable.md",
+      "source": "input/gnn_files/discrete/two_state_bistable.md",
+      "sha256": "a184fed13b7a446e8193549c206ade9f485cd99034097c3e67277a03fc3cab3d"
+    },
+    {
+      "path": "models/factorized/factorized_posterior.md",
+      "source": "input/gnn_files/structured/factorized_posterior.md",
+      "sha256": "a8fbf5926bb4b180551f2fb53665e3c679901bc9ea470fa311e7345d41c446ff"
+    },
+    {
+      "path": "models/factorized/multi_agent_coordination.md",
+      "source": "input/gnn_files/multiagent/multi_agent_coordination.md",
+      "sha256": "38f914bb0a9c4337d2de6c425f76d879cf67af6646b3557d16508e91321c606c"
+    },
+    {
+      "path": "models/factorized/tmaze_epistemic.md",
+      "source": "input/gnn_files/discrete/tmaze_epistemic.md",
+      "sha256": "78698084abe6018bd9a4a0cd5c878c15684c5c8abae3edddc50e56ae69ec9f7e"
+    }
+  ]
+}

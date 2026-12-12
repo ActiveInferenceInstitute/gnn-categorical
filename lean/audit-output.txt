@@ -1,0 +1,330 @@
+'CategoricalGnn.sum_push_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.sum_predict_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.push_push' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.predict_push' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.push_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.IsKernel.isLaw_push' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.IsKernel.comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.predict_isLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.predict_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.predict_push_isLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.Grid.add_comm'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.Grid.add_assoc'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.Grid.mul_comm'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.Grid.zero_add'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.Grid.one_mul'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.Grid.mul_assoc_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.Grid.mul_assoc_witness' depends on axioms: [propext]
+'CategoricalGnn.Grid.left_distrib_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.Grid.left_distrib_witness' depends on axioms: [propext]
+'CategoricalGnn.Grid.zero_mul_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.Grid.Aex_stochastic' depends on axioms: [propext]
+'CategoricalGnn.Grid.Dex_stochastic' depends on axioms: [propext]
+'CategoricalGnn.Grid.predict_overflow' depends on axioms: [propext]
+'CategoricalGnn.Grid.predict_not_law' depends on axioms: [propext]
+'CategoricalGnn.Grid.exists_stochastic_with_overflowing_prediction' depends on axioms: [propext]
+'CategoricalGnn.Struct1.HardCoding.toIso' depends on axioms: [Classical.choice, Quot.sound]
+'CategoricalGnn.Struct1.HardCoding.coe_toIso' depends on axioms: [Classical.choice, Quot.sound]
+'CategoricalGnn.Struct1.Iso.hardCoding' depends on axioms: [Quot.sound]
+'CategoricalGnn.Struct1.hardCoding_iff' depends on axioms: [Classical.choice, Quot.sound]
+'CategoricalGnn.LHardCoding.toEquiv' depends on axioms: [Classical.choice]
+'CategoricalGnn.LHardCoding.coe_toEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.LHardCoding.of_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.lHardCoding_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.Schema.instanceEquivModel' does not depend on any axioms
+'CategoricalGnn.Schema.instanceEquivStructure' depends on axioms: [Quot.sound]
+'CategoricalGnn.Schema.Path.eval_toTerm' depends on axioms: [Quot.sound]
+'CategoricalGnn.Schema.model_theoryOf_iff' depends on axioms: [Quot.sound]
+'CategoricalGnn.Schema.instanceEquivModelWithEquations' depends on axioms: [propext, Quot.sound]
+'CategoricalGnn.Schema.InstHom.ext' depends on axioms: [Quot.sound]
+'CategoricalGnn.Schema.instHomEquivHom' depends on axioms: [Quot.sound]
+'CategoricalGnn.satisfaction' depends on axioms: [propext, Quot.sound]
+'CategoricalGnn.satisfaction_theory' depends on axioms: [propext, Quot.sound]
+'CategoricalGnn.fiber_model_iff' depends on axioms: [propext, Quot.sound]
+'CategoricalGnn.hardCoding_categorical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.model_iff_of_hardCoding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.exists_hardCoding_model_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.isLaw_iff_vectorLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.isKernel_iff_likelihoodPayload' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.forall_isKernel_iff_kernelPayload' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.stochastic_iff_payload' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.DiscreteConforms.stochastic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.predictive_toFiniteKernel_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.evidence_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.posterior_div_cast_eq_finiteKernel_posterior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Term.eval_subst' depends on axioms: [Quot.sound]
+'CategoricalGnn.ManySorted.Formula.realize_subst' depends on axioms: [propext, Quot.sound]
+'CategoricalGnn.ManySorted.Translation.eval_term' depends on axioms: [Quot.sound]
+'CategoricalGnn.ManySorted.Translation.realize_formula' depends on axioms: [propext, Quot.sound]
+'CategoricalGnn.ManySorted.Translation.satisfaction' depends on axioms: [propext, Quot.sound]
+'CategoricalGnn.ManySorted.Translation.satisfaction_theory' depends on axioms: [propext, Quot.sound]
+'CategoricalGnn.ManySorted.Translation.fiber_model_iff' depends on axioms: [propext, Quot.sound]
+'CategoricalGnn.ManySorted.Iso.realize' depends on axioms: [Quot.sound]
+'CategoricalGnn.ManySorted.Iso.satisfied_iff' depends on axioms: [Quot.sound]
+'CategoricalGnn.ManySorted.Iso.model_iff' depends on axioms: [Quot.sound]
+'CategoricalGnn.ManySorted.HardCoding.toIso' depends on axioms: [Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.HardCoding.of_iso' depends on axioms: [Quot.sound]
+'CategoricalGnn.ManySorted.hardCoding_iff' depends on axioms: [Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.hardCoding_categorical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.model_iff_of_hardCoding' depends on axioms: [Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.exists_hardCoding_model_iff' depends on axioms: [Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.model_hardCodingTheory_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.hardCodingTheory_categorical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.model_archTheory' does not depend on any axioms
+'CategoricalGnn.ManySorted.Generative.model_stochTheory_iff' depends on axioms: [propext]
+'CategoricalGnn.ManySorted.Generative.model_entries_iff' depends on axioms: [Quot.sound]
+'CategoricalGnn.ManySorted.Generative.model_fixTheory_iff' depends on axioms: [propext, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.existsUnique_model_fixTheory' depends on axioms: [propext, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.not_model_fixTheory' depends on axioms: [propext, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.ratArith_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.isStochastic_rat_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.model_stochTheory_rat_iff_payload' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.model_hardCodingTheoryOn_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Iso.map_const' depends on axioms: [Quot.sound]
+'CategoricalGnn.ManySorted.Iso.eq_of_closure' depends on axioms: [Quot.sound]
+'CategoricalGnn.ManySorted.HardCoding.toIsoWithSelf' depends on axioms: [Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.iso_withSelf_iff' depends on axioms: [Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.HardCoding.existsUnique_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.model_hardCodingTheory_union_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.hardCodingTheory_union_categorical' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Generative.Listing.sum_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.payload_unique' depends on axioms: [Quot.sound]
+'CategoricalGnn.ManySorted.Generative.model_archHard_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.existsUnique_payload_of_model_archHard' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Generative.model_archHard_union_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Generative.model_stochHard_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.model_fixHard_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.fixHard_categorical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.reduct_p' depends on axioms: [propext]
+'CategoricalGnn.ManySorted.Generative.model_reduct_lawTheory_iff' depends on axioms: [propext, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.semiringArith_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.model_reduct_lawTheory' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.model_evalTr_lawTheory' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.model_evalTr_lawTheory_of_model_stochHard' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Generative.gridPayload_isStochastic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Generative.grid_model_stochTheory_reduct_not_model_lawTheory' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.model_stochTheory_iff' depends on axioms: [propext]
+'CategoricalGnn.ManySorted.Factorized.model_entries_iff' depends on axioms: [Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.model_fixTheory_iff' depends on axioms: [propext, Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.existsUnique_model_fixTheory' depends on axioms: [propext, Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.not_model_fixTheory' depends on axioms: [propext, Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.reduct_p' depends on axioms: [propext, Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.model_reduct_lawTheory_iff' depends on axioms: [propext, Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.weight_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.model_reduct_lawTheory' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.model_evalTr_lawTheory' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.model_evalTr_lawTheory_of_model_stochHard' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.restrict_surjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.model_stochTheory_liftA_iff' depends on axioms: [propext]
+'CategoricalGnn.ManySorted.Hom.eval' depends on axioms: [Quot.sound]
+'CategoricalGnn.ManySorted.Hom.realize' depends on axioms: [Quot.sound]
+'CategoricalGnn.ManySorted.Translation.reductHom' depends on axioms: [Quot.sound]
+'CategoricalGnn.ManySorted.Translation.reductHom_id' depends on axioms: [Quot.sound]
+'CategoricalGnn.ManySorted.Translation.reductHom_comp' depends on axioms: [Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.sum_restrict_mul_prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.predict_liftA_restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.reduct_const' depends on axioms: [Quot.sound]
+'CategoricalGnn.ManySorted.Generative.model_evalTr_lawHard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.evalTr_interpretation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.payload_unique' depends on axioms: [Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.model_archHard_iff_hardCoding' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.model_archHard_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.existsUnique_payload_of_model_archHard' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.model_archHard_union_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.model_stochHard_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.model_fixHard_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.fixHard_categorical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.reduct_post' depends on axioms: [propext]
+'CategoricalGnn.ManySorted.Generative.posterior_iff_of_isUnit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Generative.existsUnique_posterior_of_isUnit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Generative.sum_posterior_of_isUnit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Generative.isUnit_of_existsUnique_posterior' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Generative.isUnit_iff_posterior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.inversion_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.existsUnique_posterior_iff_ne_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Generative.posterior_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.posterior_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.toFactorized_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.toFactorized_likelihood' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.toFactorized_transition' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.toFactorized_initialState' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.toFactorized_habit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.toFactorized_lawful_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.joint_payload_of_isStochastic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.joint_payload_of_isStochastic_abd' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.model_stochTheory_joint_payload' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Generative.reduct_post_ring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.ne_zero_iff_posterior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.inversion_field_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.BoundDesc.model_payload_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.BoundExamples.factorizedPosterior_model_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.BoundExamples.multiAgentCoordination_model_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.BoundExamples.tmazeEpistemic_model_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.BoundDesc.Binds.toConforms' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.BoundConforms.multiAgentCoordinationBinds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.BoundConforms.multiAgentCoordinationConforms' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.BoundConforms.tmazeEpistemicBinds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.BoundConforms.tmazeEpistemicConforms' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Generative.realize_unitBody' depends on axioms: [propext, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.model_postTheory_iff' depends on axioms: [propext, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.model_invTr_postTheory_of_isUnit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Generative.model_invTr_postTheory_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Generative.model_invTr_postTheory_field_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Generative.model_invTr_postHard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.model_invTr_posterior_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.BoundDesc.FactorizedConforms.model' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.BoundDesc.FactorizedConforms.joint' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.BoundDesc.FactorizedConforms.upstream' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.vectorLaw_pi_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.isLaw_pi_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.joint_inversion_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.model_jointPostTheory_iff' depends on axioms: [propext, Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.model_jointInvTr_postTheory_of_isUnit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.existsUnique_of_model_jointInvTr_postTheory' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.model_jointInvTr_postTheory_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.model_jointInvTr_postTheory_field_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.sum_margMass_eq_evidence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.model_margInvTr_postTheory_of_isUnit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.existsUnique_of_model_margInvTr_postTheory' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.model_margInvTr_postTheory_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.model_margInvTr_postTheory_iff_evidence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.existsUnique_posterior_marginal_eq_sum_joint' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.satisfied_eq_iff' depends on axioms: [propext, Quot.sound]
+'CategoricalGnn.ManySorted.model_insert_eq_iff' depends on axioms: [propext, Quot.sound]
+'CategoricalGnn.ManySorted.model_union_translated_iff' depends on axioms: [propext, Quot.sound]
+'CategoricalGnn.TyingCounting.respects_eqvGen' does not depend on any axioms
+'CategoricalGnn.TyingCounting.exists_fixed_of_not_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.TyingCounting.fixedCell_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.TyingCounting.classValue_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.TyingCounting.classValue_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.TyingCounting.classValue_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.TyingCounting.isModel_toModel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.TyingCounting.card_isModel_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.isLaw_iff_isKernel_unit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Generative.model_stochTheory_iff_stochastic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Generative.Payload.predict_eq_push' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.Generative.reduct_p_eq_push' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.predict_push_B' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.SigExtension.structurePushoutEquiv' depends on axioms: [Quot.sound]
+'CategoricalGnn.ManySorted.SigExtension.model_pushout_iff' depends on axioms: [propext, Quot.sound]
+'CategoricalGnn.ManySorted.SigExtension.modelPushoutEquiv' depends on axioms: [propext, Quot.sound]
+'CategoricalGnn.ManySorted.SigExtension.homPushoutEquiv' depends on axioms: [Quot.sound]
+'CategoricalGnn.surprisal_le_recognitionFreeEnergy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.recognitionFreeEnergy_eq_surprisal_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Factorized.model_margInvTr_postTheory_field_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CategoricalGnn.ManySorted.coequalizerHomEquiv' depends on axioms: [propext, Quot.sound]
+'CategoricalGnn.push_idKernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.rollout_eq_push_rolloutKernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.idKernel_isKernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.rolloutKernel_isKernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.rollout_isLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.rollout_predict_isLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CategoricalGnn.ManySorted.Generative.model_indexed_iff_curry' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
