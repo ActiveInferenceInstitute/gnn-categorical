@@ -18,7 +18,7 @@ The rendered PDF and offline HTML each carry their [third-party asset notices](m
 | `categorical-gnn models --models-dir DIR` / `CATEGORICAL_GNN_MODELS_DIR` | Supported | Supported |
 | `categorical-gnn models` / `analyze` (no path, default repo corpus) | Refused with guidance (exit 2) | Lists/analyzes `models/*.md` |
 | `categorical-gnn theory PATH`, `export PATH`, `canonical PATH`, `factorized PATH` | Supported | Supported |
-| `categorical-gnn check` (exhaustive instance checks on small finite models) | Supported when `--models-dir` / checkout models are present; library API `enumeration_checks()` works standalone | Supported |
+| `categorical-gnn check` (exhaustive instance checks on small finite models) | Set `CATEGORICAL_GNN_MODELS_DIR` to the model corpus. The library API `enumeration_checks()` works standalone. | Supported |
 | `categorical-gnn ledger --models-dir DIR --output PATH` | Supported | Supported |
 | `categorical-gnn variables`, `scan` | Supported | Supported |
 | `categorical-gnn lean`, `attest`, `scripts/gate.sh`, `scripts/build.py` | Requires checkout (`lean/`, `models/`, `docs/manuscript/`, `.git/`) | Supported |
@@ -45,6 +45,14 @@ Verify first-use behavior from outside the repository directory:
 /tmp/cgnn-smoke/bin/categorical-gnn --help
 /tmp/cgnn-smoke/bin/categorical-gnn models --models-dir /path/to/models
 /tmp/cgnn-smoke/bin/categorical-gnn analyze /path/to/model.md --json
+```
+
+To run `check` offline after installation, use the `models/` directory from the
+matching source distribution. The wheel omits the corpus. The `check` command
+reads the directory from an environment variable and rejects `--models-dir`.
+
+```sh
+CATEGORICAL_GNN_MODELS_DIR=/path/to/models /tmp/cgnn-smoke/bin/categorical-gnn check
 ```
 
 If `categorical-gnn models` or `categorical-gnn analyze` is invoked without explicit file
