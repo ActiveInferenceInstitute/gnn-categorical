@@ -19,3 +19,11 @@ Follow a model end to end through these guides:
 | [fep_formal_bridge.md](fep_formal_bridge.md) | what the crosswalk to FEP_Formal checks and how to update the pin |
 | [scope_extensions.md](scope_extensions.md) | scoped mathematical definitions and validation plans for hierarchical and continuous linear-Gaussian models |
 | [manuscript/](manuscript/) | the manuscript sources: numbered sections, bibliography and render configuration |
+
+## Which claim survives a change of representation?
+
+Follow a generative model through the
+[theory construction](manuscript/03_generative.md) and identify the objects retained by
+its reduct. Compare that statement with the
+[formal bridge](manuscript/06_fep_formal.md) and identify the assumptions of the
+corresponding theorem. A finite model example establishes only the tested instance.
