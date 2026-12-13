@@ -34,16 +34,16 @@ from matplotlib.path import Path as CurvePath
 from .category import Presentation
 from .diagrams import schema_graph
 
-INK = "#1f2933"
-BLUE = "#4a6fa5"
-OCHRE = "#b8863b"
-RED = "#b5483f"
-GRAY = "#d9dde2"
+INK = "#151515"
+BLUE = "#393939"
+OCHRE = "#797979"
+RED = "#5e5e5e"
+GRAY = "#dadada"
 PALETTE: tuple[str, ...] = (INK, BLUE, OCHRE, RED, GRAY)
-BLUE_TINT = "#e3eaf4"
-RED_TINT = "#f3dedb"
-OCHRE_TINT = "#f1e6d2"
-MUTED = "#6b7580"
+BLUE_TINT = "#e3e3e3"
+RED_TINT = "#d3d3d3"
+OCHRE_TINT = "#f1f1f1"
+MUTED = "#585858"
 
 FIG_WIDTH = 6.5
 MAX_HEIGHT_RATIO = 0.75
@@ -551,8 +551,8 @@ def draw_law_checks(table: Sequence[Mapping[str, Any]], path: Path) -> Path:
 
     ``table`` is a list of records with the keys ``model`` (the row label), ``column``
     (the column label) and ``passed`` (a bool). Rows and columns keep first-seen order. A
-    pair with no record is left empty. Pass is a blue cell with a check mark and fail is a
-    red cell with a cross, so color is never the only signal.
+    pair with no record is left empty. Pass is a shaded cell with a check mark and fail is a
+    second shade with a cross, so color is never the only signal.
     """
     if not table:
         raise FigureError("a law-check matrix needs at least one record")

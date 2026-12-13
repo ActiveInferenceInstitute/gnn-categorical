@@ -791,7 +791,7 @@ def draw_theory_diagram(
     a second line such as ``"27 models"``). ``arrows`` is a list of dictionaries with
     ``source`` and ``target`` (node ids), ``label`` (str) and ``style``, one of
     ``"inclusion"`` (a hook arrow, for a theory that extends another), ``"interpretation"``
-    (a plain arrow) and ``"reduct"`` (a dashed blue arrow, for the reduct of a model along
+    (a plain arrow) and ``"reduct"`` (a dashed arrow, for the reduct of a model along
     an interpretation). Arrows are straight and are cut at the node boxes. Two arrows
     between the same pair of nodes run side by side with their labels on opposite sides,
     and a single arrow carries its label above, or to the right of a vertical arrow. A
@@ -1001,8 +1001,8 @@ def draw_sequent_families(records: Sequence[Mapping[str, Any]], path: Path) -> P
 
 
 def _blend(fraction: float) -> str:
-    """A hex color between white and the blue of the palette."""
-    base = (0x4A, 0x6F, 0xA5)
+    """A hex color between white and the main line ink."""
+    base = bytes.fromhex(BLUE.removeprefix("#"))
     parts = [round(255 + (c - 255) * fraction) for c in base]
     return "#{:02x}{:02x}{:02x}".format(*parts)
 
@@ -1206,7 +1206,7 @@ def draw_tying(records: Sequence[Mapping[str, Any]], path: Path) -> Path:
     architecture under that hypothesis) and optionally ``models`` (int, the number of
     models that remain). The first record is the reference, the architecture before any
     hypothesis, drawn as a hatched gray bar with a dashed line down from it labeled
-    "before". Each later record is a blue bar. The dimension is written at the end of each
+    "before". Each later record is a shaded bar. The dimension is written at the end of each
     bar, with the model count when there is one. The axis starts at zero.
     """
     return _save(build_tying(records), path)
