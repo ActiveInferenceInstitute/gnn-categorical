@@ -315,6 +315,15 @@ def manuscript_variables(ledger: Mapping[str, Any]) -> dict[str, str]:
         _put(tokens, "CHAIN_STAGED", ", ".join(chain["staged"]))
         _put(tokens, "CHAIN_LABELS", ", ".join(chain["labels"]))
         _put(tokens, "CHAIN_MANIFEST_DIGEST", chain["manifest_sha256"][:12])
+        if "directional_fisher" in chain:
+            fisher = chain["directional_fisher"]
+            if fisher["status"] != "passed":
+                raise LedgerError("routed Fisher check did not pass")
+            _put(tokens, "CHAIN_DIRECTION", ", ".join(fisher["prior"]["direction"]))
+            _put(tokens, "CHAIN_PRIOR_INFORMATION", fisher["prior"]["information"])
+            for index, stage in enumerate(fisher["stages"], start=1):
+                _put(tokens, f"CHAIN_STAGE_{index}_INFORMATION", stage["information"])
+            _put(tokens, "CHAIN_TOTAL_LOSS", fisher["direct"]["loss"])
     _table_tokens(tokens, ledger)
     return tokens
 

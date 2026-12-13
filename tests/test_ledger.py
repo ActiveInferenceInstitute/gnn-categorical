@@ -67,6 +67,17 @@ def test_routed_composition_tokens_and_pre_extension_ledger(ledger, variables, t
     chain = ledger["routed_composition"]
     assert variables["CHAIN_DIRECT"] == variables["CHAIN_STAGED"] == "53/100, 47/100"
     assert variables["CHAIN_LABELS"] == ", ".join(chain["labels"])
+    assert variables["CHAIN_DIRECTION"] == "1, -1"
+    assert variables["CHAIN_PRIOR_INFORMATION"] == "4"
+    assert variables["CHAIN_STAGE_1_INFORMATION"] == "196/99"
+    assert variables["CHAIN_STAGE_2_INFORMATION"] == "1764/2491"
+    assert variables["CHAIN_TOTAL_LOSS"] == "8200/2491"
+    old = copy.deepcopy(ledger)
+    old["routed_composition"]["directional_fisher"]["status"] = "failed"
+    with pytest.raises(LedgerError, match="Fisher check did not pass"):
+        manuscript_variables(old)
+    old["routed_composition"].pop("directional_fisher")
+    assert "CHAIN_DIRECTION" not in manuscript_variables(old)
     assert all(len(member["sha256"]) == 64 for member in chain["models"])
     previous = {key: value for key, value in ledger.items() if key != "routed_composition"}
     assert read_ledger(write_ledger(previous, tmp_path / "old.json")) == previous
