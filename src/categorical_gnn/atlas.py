@@ -14,13 +14,13 @@ from matplotlib.patches import Circle, Rectangle, Wedge
 
 from .figures import _save
 
-INK = "#122942"
-TEAL = "#006d67"
-MINT = "#72e1c5"
-GOLD = "#ffb758"
-RED = "#b64d24"
-PAPER = "#f3f4ef"
-RULE = "#c7d4d1"
+INK = "#121212"
+TEAL = "#2c2c2c"
+MINT = "#a0a0a0"
+GOLD = "#ffffff"
+RED = "#636363"
+PAPER = "#fafafa"
+RULE = "#c7c7c7"
 
 
 class _Plate:
@@ -74,7 +74,7 @@ def _cover(stages: Sequence[dict[str, Any]]) -> _Plate:
     for i, (stage, name) in enumerate(zip(stages, ("Prior", "Sensor", "Readout"), strict=True)):
         x = 126 + 224 * i
         for r in (88, 98):
-            plate.ax.add_patch(Circle((x, 275), r, fill=False, edgecolor="#35516a", lw=0.8))
+            plate.ax.add_patch(Circle((x, 275), r, fill=False, edgecolor="#4e4e4e", lw=0.8))
         for start, end, color in (
             (0, float(Fraction(stage["mass"][0])), MINT),
             (float(Fraction(stage["mass"][0])), 1, GOLD),
@@ -115,7 +115,7 @@ def _coin(coin: Mapping[str, str]) -> _Plate:
         x = 136 + 214 * i
         for j, (value, h, color) in enumerate(((a, i * 70, TEAL), (b, (2 - i) * 70, RED))):
             bx = x - 45 + j * 52
-            plate.ax.add_patch(Rectangle((bx, 278), 38, 140, facecolor="#dae3df"))
+            plate.ax.add_patch(Rectangle((bx, 278), 38, 140, facecolor="#e1e1e1"))
             plate.ax.add_patch(Rectangle((bx, 418 - h), 38, h, facecolor=color))
             plate.label(bx + 19, 449, value, 14, color, bold=True, center=True)
     plate.label(350, 494, "Every allowed pair is nonnegative and sums to one.", 11, center=True)
@@ -202,7 +202,7 @@ def _bridge(rows: Sequence[dict[str, Any]]) -> _Plate:
         ("mirrors", "Mirrors a definition", TEAL),
         ("instance-checks", "Checks finite instances", INK),
         ("corresponds", "Shares a subject", RED),
-        (None, "No Lean counterpart", "#645281"),
+        (None, "No Lean counterpart", "#4c4c4c"),
     )
     for i, (key, title, color) in enumerate(styles):
         y = 188 + 110 * i

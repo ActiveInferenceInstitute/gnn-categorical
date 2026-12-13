@@ -16,7 +16,7 @@ Sections, equations, figures, tables and formal statements use native counters.
   BoldFont=texgyreheros-bold.otf, ItalicFont=texgyreheros-italic.otf,
   BoldItalicFont=texgyreheros-bolditalic.otf]
 \setmathfont{texgyrepagella-math.otf}
-\definecolor{TheoryInk}{HTML}{1F3A4D}
+\definecolor{TheoryInk}{HTML}{242424}
 \titleformat{\section}{\Large\sffamily\bfseries\color{TheoryInk}}{\thesection}{1em}{}
 \titleformat{\subsection}{\large\sffamily\bfseries\color{TheoryInk}}{\thesubsection}{1em}{}
 \hypersetup{colorlinks=true,linkcolor=TheoryInk,citecolor=TheoryInk,urlcolor=TheoryInk}
