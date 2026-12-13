@@ -1,4 +1,12 @@
 paper:
+  cover:
+    image: figures/atlas-cover.png
+    alt: "Three rings show the first and second label masses at the prior, sensor and readout in the checked likelihood chain."
+  frontmatter:
+    - atlas_a_coin.md
+    - atlas_b_laws.md
+    - atlas_c_fisher.md
+    - atlas_d_bridge.md
   title: "Generative Models as Models of Coherent Theories"
   subtitle: "Generalized Notation Notation, functorial schemas, and the FEP_Formal bridge"
   version: "2026.12.12"
@@ -40,3 +48,5 @@ rendering:
   include_date: false
   section_breaks: false
   figure_height_fraction: 0.55
+  cover_height_fraction: 0.55
+  front_matter_figure_height_fraction: 0.72

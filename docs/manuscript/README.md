@@ -1,6 +1,6 @@
 # Manuscript
 
-Numbered Markdown sections, rendered in order to one PDF and one HTML page by the docxology/template pipeline.
+The docxology/template pipeline places a generated cover and [four graphical abstracts](../visual-abstracts.md) before the contents and numbered sections. Each opening page has one heading, a caption from the ledger and a generated figure. The configuration declares the page order for PDF and HTML.
 
 | File | Section |
 |:--|:--|

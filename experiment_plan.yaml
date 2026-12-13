@@ -19,6 +19,10 @@ metrics:
     description: Whether the authored model satisfies every law sequent, with the failing sequent and counterexample when it does not.
 protocol: Load each GNN file in models/ through the pinned GNN extractor, build the architecture, stochastic and fixed theories over each arithmetic, decide every sequent in the authored structure, take the evaluation reduct, and run the exhaustive instance checks. No randomness is used.
 expected_figures:
+- fig:atlas_bridge
+- fig:atlas_coin
+- fig:atlas_fisher
+- fig:atlas_laws
 - fig:columns
 - fig:crosswalk
 - fig:families

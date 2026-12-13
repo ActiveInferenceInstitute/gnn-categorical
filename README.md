@@ -126,7 +126,7 @@ Then build. XeLaTeX with the TeX Gyre fonts, Pandoc and pandoc-crossref must be 
 uv run --locked python scripts/build.py --output output/build
 ```
 
-The bundle holds `ledger.json`, `manuscript-variables.json`, `figures/`, `pdf/categorical-gnn.pdf`, `web/index.html` and `render.json`, which records the digest of every input. Add `--no-render` to stop after the ledger and figures.
+The [illustrated reading guide](docs/visual-abstracts.md) traces the generated cover and four graphical abstracts to their evidence. The bundle holds `ledger.json`, `manuscript-variables.json`, `opening-rgb.json`, `figures/`, `pdf/categorical-gnn.pdf`, `web/index.html` and `render.json`, which records the digest of every input. Add `--no-render` to stop after the ledger and figures.
 
 ## Layout
 
