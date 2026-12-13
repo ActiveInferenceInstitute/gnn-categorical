@@ -10,6 +10,7 @@ Follow a model end to end through these guides:
 
 | File | Contents |
 |:--|:--|
+| [visual-abstracts.md](visual-abstracts.md) | read, regenerate and verify the cover and graphical abstracts |
 | [architecture.md](architecture.md) | module layers, design decisions, bounded chase scope and the data flow of a build |
 | [claims.md](claims.md) | the five claim statuses and the register of every statement with its status |
 | [routed-composition.md](routed-composition.md) | qualify an ordered chain of labeled likelihoods and reproduce the manuscript result |

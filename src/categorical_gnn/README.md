@@ -28,6 +28,7 @@
 | `lean_library` | the statement map for `lean/` and the checks on its record |
 | `attestation` | deterministic local qualification attestation binding Git commit/tree, gate, Lean receipt and corpus digests |
 | `fep_formal_bridge` | the crosswalk to Lean declarations and its verification |
+| `atlas` | opening figures and decoded RGB digests for the manuscript |
 | `diagrams`, `figures`, `plots` | string diagrams, schema graphs and figures |
 | `analysis`, `findings`, `ledger`, `build` | results ledger, combined findings, manuscript variables, bundle |
 | `continuous` | exact rational parameter-level linear-Gaussian algebra, Sylvester PD checks, polynomial prediction and cleared-determinant Kalman gain |

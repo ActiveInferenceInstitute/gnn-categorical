@@ -81,6 +81,7 @@ def test_bundle_is_complete_and_deterministic(tmp_path):
     assert len(first["figures"]) == len(set(first["figures"])) > 0
     for name in (
         "ledger.json",
+        "opening-rgb.json",
         "manuscript-variables.json",
         *(f"figures/{f}" for f in first["figures"]),
     ):
@@ -88,7 +89,25 @@ def test_bundle_is_complete_and_deterministic(tmp_path):
     cited = set()
     for path in build.manuscript_sections():
         cited |= set(re.findall(r"\]\(\.\./figures/([^)\s]+)\)", path.read_text(encoding="utf-8")))
-    assert cited == set(first["figures"])
+    config = yaml.safe_load((build.MANUSCRIPT / "config.yaml").read_text())
+    cover = Path(config["paper"]["cover"]["image"]).name
+    opening = config["paper"]["frontmatter"]
+    assert opening == [p.name for p in sorted(build.MANUSCRIPT.glob("atlas_*.md"))]
+    # A distinct image on each of the four abstracts and the cover.
+    paths = [cover]
+    for name in opening:
+        text = (build.MANUSCRIPT / name).read_text()
+        match = re.fullmatch(
+            r"# [^\n]+\n\n!\[.+\]\(\.\./figures/([^/)]+)\)\{#fig:[a-z_]+\}\n", text
+        )
+        assert match
+        paths.append(match[1])
+    assert len(paths) == len(set(paths)) == 5
+    pixels = json.loads((tmp_path / "a" / "opening-rgb.json").read_text())
+    assert set(pixels) == set(paths)
+    assert len(set(pixels.values())) == len(paths)
+    assert cover not in cited
+    assert cited | {cover} == set(first["figures"])
     variables = json.loads((tmp_path / "a" / "manuscript-variables.json").read_text())
     assert first["variables"] == len(variables)
 

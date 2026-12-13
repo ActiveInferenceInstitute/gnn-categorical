@@ -188,7 +188,14 @@ def copy_web_bundle(source: Path, bundle: Path, labels: set[str], figures: set[s
                 or not path.is_file()
             ):
                 raise ValueError(f"unavailable offline resource in {html.name}: {resource}")
-    validate_web(web, labels, figures)
+    web_figures = figures.copy()
+    if "atlas-cover.png" in web_figures:
+        cover = web / "assets/paper-cover.png"
+        if cover.read_bytes() != (bundle / "figures/atlas-cover.png").read_bytes():
+            raise ValueError("the offline cover differs from the generated cover")
+        web_figures.remove("atlas-cover.png")
+        web_figures.add(cover.name)
+    validate_web(web, labels, web_figures)
     return [*emitted, *(Path("figures") / f for f in sorted(figures))]
 
 
@@ -236,7 +243,7 @@ def render_native(bundle: Path, work: Path) -> None:
     shutil.copytree(MANUSCRIPT, source, ignore=shutil.ignore_patterns("AGENTS.md", "README.md"))
     figures = output / "figures"
     shutil.copytree(bundle / "figures", figures)
-    inputs = sorted(source.glob("[0-9][0-9]_*.md"))
+    inputs = sorted(source.glob("atlas_*.md")) + sorted(source.glob("[0-9][0-9]_*.md"))
     settings = yaml.safe_load((source / "config.yaml").read_text(encoding="utf-8"))
     used: dict[str, list[str]] = {}
     for path in [*inputs, source / "preamble.md"]:
@@ -248,6 +255,8 @@ def render_native(bundle: Path, work: Path) -> None:
     cited = set(
         re.findall(r"\]\(\.\./figures/([^)\s]+\.png)\)", "\n".join(p.read_text() for p in inputs))
     )
+    cover = Path(settings["paper"]["cover"]["image"]).name
+    cited.add(cover)
     if missing := cited - {path.name for path in figures.glob("*.png")}:
         raise ValueError(f"the manuscript cites figures the build did not make: {sorted(missing)}")
     config = replace(
@@ -262,6 +271,21 @@ def render_native(bundle: Path, work: Path) -> None:
     pdf_path = manager.render_combined_pdf(inputs, source, project_name=PROJECT)
     web_path = manager.render_combined_web(inputs, source, project_name=PROJECT)
     pdf = PdfReader(pdf_path, strict=True)
+    opening = [cover]
+    for name in settings["paper"]["frontmatter"]:
+        page_source = (source / name).read_text(encoding="utf-8")
+        opening.extend(re.findall(r"\]\(\.\./figures/([^)\s]+\.png)\)", page_source))
+    rgb = Path("opening-rgb.json")
+    expected = json.loads((bundle / rgb).read_text(encoding="utf-8"))
+    if len(opening) != 5 or len(set(opening)) != 5 or set(expected) != set(opening):
+        raise ValueError("expected a cover and four distinct graphical abstracts")
+    for number, name in enumerate(opening):
+        images = pdf.pages[number].images
+        if len(images) != 1 or images[0].image is None:
+            raise ValueError(f"expected one opening image on page {number + 1}")
+        rendered = images[0].image.convert("RGB")
+        if sha256(rendered.tobytes()).hexdigest() != expected[name]:
+            raise ValueError(f"unexpected opening image on page {number + 1}")
     pages = [page.extract_text() for page in pdf.pages]
     if any(TOKEN.search(text) for text in pages):
         raise ValueError("an unresolved manuscript variable reached the PDF")
@@ -277,7 +301,7 @@ def render_native(bundle: Path, work: Path) -> None:
     shutil.copy2(pdf_path, bundle / final_pdf)
     pdf_notice = Path("pdf/RENDERED-ASSET-NOTICES.txt")
     shutil.copyfile(MANUSCRIPT / pdf_notice.name, bundle / pdf_notice)
-    outputs = [final_pdf, pdf_notice, *copy_web_bundle(web_path.parent, bundle, labels, cited)]
+    outputs = [rgb, final_pdf, pdf_notice, *copy_web_bundle(web_path.parent, bundle, labels, cited)]
     report = {
         "renderer": "https://github.com/docxology/template",
         "revision": TEMPLATE_REVISION,
@@ -297,6 +321,7 @@ def render_native(bundle: Path, work: Path) -> None:
         "manuscript_variable_keys": used,
         "numbered_elements": sorted(labels),
         "figures": sorted(cited),
+        "opening_images": opening,
         "pdf_pages": len(pdf.pages),
         "files": {p.as_posix(): sha256((bundle / p).read_bytes()).hexdigest() for p in outputs},
     }

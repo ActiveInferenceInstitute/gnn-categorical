@@ -18,7 +18,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from . import analysis, diagrams, figures, findings, gnn_io, lean_library, ledger, plots
+from . import analysis, atlas, diagrams, figures, findings, gnn_io, lean_library, ledger, plots
 from .arithmetic import grid, modular
 from .fep_formal_bridge import load_crosswalk, ontology_conformance, verify_crosswalk
 from .generative import GenerativeTheories, exact, shape_of
@@ -528,6 +528,13 @@ def make_figures(book: Mapping[str, Any], directory: Path) -> list[Path]:
         for name in ("markov_chain", "static_perception", "actinf_pomdp_agent")
     ]
     return [
+        *atlas.draw_atlas(
+            directory,
+            book["routed_composition"],
+            coin_variables(),
+            law_records(book),
+            crosswalk_records(),
+        ),
         figures.draw_schema(
             gnn_io.connection_schema(exemplar), directory / "schema-actinf-pomdp-agent.png"
         ),
@@ -562,8 +569,8 @@ def make_figures(book: Mapping[str, Any], directory: Path) -> list[Path]:
 
 
 def manuscript_sections(directory: Path = MANUSCRIPT) -> list[Path]:
-    """The numbered manuscript sections of a directory, in order."""
-    return sorted(directory.glob("[0-9][0-9]_*.md"))
+    """All graphical and numbered manuscript sources in editorial order."""
+    return sorted(directory.glob("atlas_*.md")) + sorted(directory.glob("[0-9][0-9]_*.md"))
 
 
 def check_manuscript(names: Mapping[str, str], directory: Path = MANUSCRIPT) -> list[str]:
@@ -604,6 +611,10 @@ def build_bundle(output: Path) -> dict[str, Any]:
         json.dumps(names, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
     drawn = make_figures(book, output / "figures")
+    pixels = {p.name: atlas.rgb_digest(p) for p in drawn if p.name.startswith("atlas-")}
+    (output / "opening-rgb.json").write_text(
+        json.dumps(pixels, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     return {
         "ledger": "ledger.json",
         "variables": len(names),
