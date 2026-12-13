@@ -36,6 +36,6 @@ uv run --locked categorical-gnn check --slow
 uv run --locked python scripts/build.py --output output/build
 ```
 
-The composition command reproduces Section [-@sec:routedprediction]. Its result appears under `routed_composition` in the full ledger with both exact predictions, the output labels, the full manifest and model digests, and the upstream theorem revision.
+The composition command reproduces Section [-@sec:routedprediction]. Its result appears under `routed_composition` in the full ledger with both exact predictions, the output labels, the full manifest and model digests, and the upstream prediction theorem revision. The `directional_fisher` entry records the chosen prior direction, stage slopes, scores, information and losses.
 
 The last command needs a prepared checkout of the template at the pinned revision, named by the environment variable `TEMPLATE_ROOT`. The repository README gives the commands to prepare it. The build writes the ledger, the manuscript variables, the figures, the PDF and HTML editions and a render report with the digest of every input. The `--slow` flag reruns and commits the package's opt-in slow tier of enumeration checks; the build refuses to proceed if the committed result is missing or stale against the `inversion` module's current source.

@@ -158,4 +158,5 @@ The code, manuscript sources and distributed models in this revision use Apache-
 
 Use `categorical-gnn compose-likelihoods MANIFEST` to check an explicitly labeled chain
 of discrete GNN likelihoods. The JSON evidence binds each model to its source digest
-and reports direct and staged predictions in exact arithmetic. [Method and worked example](docs/routed-composition.md)
+and reports direct and staged predictions in exact arithmetic. Add a prior direction
+to measure how much Fisher information each fixed likelihood preserves. [Method and worked example](docs/routed-composition.md)

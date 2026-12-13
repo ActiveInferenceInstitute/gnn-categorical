@@ -15,6 +15,8 @@ flowchart TB
     gnn_io[gnn_io and gnn_document: GNN file to tensors, AST and WellFormed]
     factorized[factorized: axes bound to variables]
     markov[markov: exact laws and kernels]
+    fisher[fisher: directional scores and information loss]
+    composition[composition: labeled likelihood chains]
     bridge[fep_formal_bridge: crosswalk to Lean]
     diagrams[diagrams and figures]
     tying[tying, gnn_tying and pretty]
@@ -38,6 +40,10 @@ flowchart TB
     gnn_io --> factorized --> analysis
     generative --> factorized
     markov --> bridge
+    markov --> fisher --> composition --> analysis
+    markov --> composition
+    bridge --> composition
+    gnn_io --> composition
     generative --> diagrams
     diagrams --> analysis
     bridge --> analysis

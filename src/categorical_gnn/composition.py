@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import json
+import re
+from fractions import Fraction
 from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
 from . import fep_formal_bridge, gnn_io
+from .fisher import check_directional_fisher
 from .markov import FiniteKernel, FiniteLaw, MarkovError
 
 
@@ -31,6 +34,17 @@ def _string(member: dict[str, Any], name: str) -> str:
     return value
 
 
+def _direction(values: Any) -> list[Fraction]:
+    if not isinstance(values, list) or not all(
+        isinstance(v, str) and re.fullmatch(r"-?[0-9]+(?:/[1-9][0-9]*)?", v) for v in values
+    ):
+        raise CompositionError("prior_direction must be an array of signed rational strings")
+    try:
+        return [Fraction(v) for v in values]
+    except ValueError as error:
+        raise CompositionError("invalid prior_direction") from error
+
+
 def check_manifest(path: Path) -> dict[str, Any]:
     """Report exact predictive composition, instance-checked on the bound A and first D."""
     data = path.read_bytes()
@@ -49,6 +63,7 @@ def check_manifest(path: Path) -> dict[str, Any]:
         "scope": "finite single-factor A[outcome,state] chain, applied to the first model's D",
         "models": [],
     }
+    kernels: list[FiniteKernel] = []
     ids: set[str] = set()
     composite: FiniteKernel | None = None
     prior: FiniteLaw | None = None
@@ -87,6 +102,7 @@ def check_manifest(path: Path) -> dict[str, Any]:
             }
         try:
             kernel = FiniteKernel.from_column_tensor(states, outcomes, model.tensors["A"])
+            kernels.append(kernel)
             if composite is None:
                 if "D" not in model.tensors:
                     return {
@@ -111,11 +127,20 @@ def check_manifest(path: Path) -> dict[str, Any]:
             }
     assert prior is not None and composite is not None and staged is not None
     direct = composite.predictive(prior)
+    passed = direct == staged
+    if "prior_direction" in manifest:
+        direction = _direction(manifest["prior_direction"])
+        try:
+            fisher = check_directional_fisher(prior, direction, kernels, composite)
+        except MarkovError as error:
+            raise CompositionError(f"invalid prior_direction: {error}") from error
+        report["directional_fisher"] = fisher
+        passed = passed and fisher["status"] == "passed"
     crosswalk = fep_formal_bridge.load_crosswalk()
     theorem = next(row for row in crosswalk.entries if row.id == "kernel_predictive_comp")
     return {
         **report,
-        "status": "passed" if direct == staged else "failed",
+        "status": "passed" if passed else "failed",
         "claim_status": "instance-checked",
         "upstream_theorem": {
             "status": theorem.status,
