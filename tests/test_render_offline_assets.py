@@ -56,3 +56,21 @@ def test_mathjax_component_paths_resolve_against_the_page():
         in output
     )
     assert "<p>" + literal + "</p>" in output
+
+
+def test_offline_cover_is_the_generated_image(tmp_path):
+    source = tmp_path / "source"
+    (source / "assets").mkdir(parents=True)
+    (source / "index.html").write_text('<img alt="probability rings" src="assets/paper-cover.png">')
+    bundle = tmp_path / "bundle"
+    (bundle / "figures").mkdir(parents=True)
+    name = "atlas-cover.png"
+    (bundle / "figures" / name).write_bytes(b"generated")
+    cover = source / "assets" / "paper-cover.png"
+    cover.write_bytes(b"another edition")
+    with pytest.raises(ValueError, match="offline cover differs"):
+        module.copy_web_bundle(source, bundle, set(), {name})
+    cover.write_bytes(b"generated")
+    emitted = module.copy_web_bundle(source, bundle, set(), {name})
+    assert Path("figures/atlas-cover.png") in emitted
+    assert Path("web/assets/paper-cover.png") in emitted

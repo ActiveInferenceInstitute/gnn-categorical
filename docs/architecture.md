@@ -19,6 +19,7 @@ flowchart TB
     composition[composition: labeled likelihood chains]
     bridge[fep_formal_bridge: crosswalk to Lean]
     diagrams[diagrams and figures]
+    atlas[atlas: opening illustrations and RGB digests]
     tying[tying, gnn_tying and pretty]
     extra[syntactic, cartesian, coherent, coherent_category, chase and inversion]
     export[gnn_export and gnn_canonical]
@@ -46,6 +47,7 @@ flowchart TB
     gnn_io --> composition
     generative --> diagrams
     diagrams --> analysis
+    diagrams --> atlas --> analysis
     bridge --> analysis
     generative --> tying --> analysis
     schema --> extra --> analysis
