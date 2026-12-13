@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The routed likelihood check accepts a prior direction and reports exact Fisher information and loss at each stage. The manuscript draws these instance results from the ledger.
+
 ## 2026.12.12
 
 - The first calendar release records eighteen unchanged Apache-2.0 GNN examples from upstream 6.0.0, including per-file provenance and attribution.

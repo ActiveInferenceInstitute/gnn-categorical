@@ -90,4 +90,6 @@ The `compose-likelihoods` command checks equality of direct and staged predictio
 the exact rational likelihood kernels of the explicitly labeled input files. Its claim
 status is **instance-checked**. The general predictive-composition theorem is
 **lean-checked-upstream** in the `kernel_predictive_comp` crosswalk entry. The output
-records the evidence and scope for each. [Method and executable example](routed-composition.md)
+records the evidence and scope for each. With a fixed channel chain and a declared
+two-sided prior perturbation, the score transport and Fisher loss balances are
+**instance-checked**. The upstream theorem applies only to prediction. [Method and executable example](routed-composition.md)
