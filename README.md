@@ -160,3 +160,7 @@ Use `categorical-gnn compose-likelihoods MANIFEST` to check an explicitly labele
 of discrete GNN likelihoods. The JSON evidence binds each model to its source digest
 and reports direct and staged predictions in exact arithmetic. Add a prior direction
 to measure how much Fisher information each fixed likelihood preserves. [Method and worked example](docs/routed-composition.md)
+
+## Active Inference Skills
+
+See the [repository skill bundle](skills/README.md) for portable procedures, their source revisions, and installation instructions.
