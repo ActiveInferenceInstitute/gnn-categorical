@@ -41,11 +41,17 @@ uv python install 3.14
 uv sync --locked
 uv run --locked pytest
 uv run --locked categorical-gnn models
-uv run --locked categorical-gnn analyze actinf_pomdp_agent
+uv run --locked categorical-gnn analyze markov_chain
 uv run --locked categorical-gnn check
 ```
 
-More commands:
+### Read a counterexample
+
+In [the Markov chain](models/markov_chain.md), compare the three `stochastic model` verdicts. Strict `float64` fails `unit:B at i1=s0`. The transition column for state `s0` fails the unit-sum check in binary arithmetic. With tolerance `1e-06` and with exact decimal rationals the check passes.
+
+Why do the predicted values still agree? The current outcome law uses the likelihood `A` and prior `D`. The transition tensor `B` does not enter that calculation. The rational prediction is `(1/2, 3/10, 1/5)`. This is an instance check for one file. A model can fail a sequent even when the analysis ran successfully.
+
+### Inspect, export and compare
 
 ```sh
 uv run --locked categorical-gnn theory markov_chain --level stochastic
@@ -60,7 +66,7 @@ uv run --locked categorical-gnn attest --output output/attestation.json
 
 `analyze` prints, for each arithmetic, which theories the authored model satisfies, each failing sequent with its counterexample, and the predicted outcome values. `check` runs the exhaustive instance checks and exits non-zero if one fails. A model that fails the stochastic theory is a reported result, not an error.
 
-Use it as a library:
+### Use the library
 
 ```python
 from categorical_gnn import gnn_io
@@ -91,7 +97,17 @@ The package builds finite presentations and decides satisfaction in set-valued s
 
 ## The Lean library
 
-`lean/` proves, in Lean 4 against Mathlib: the satisfaction lemma, the hard-coding proposition, its categoricity, model transfer and the fiber statement for many-sorted coherent theories and translations into defined terms; the architecture, stochastic and fixed theories as coherent theories with their models over a fixed arithmetic and, with a finite arithmetic hard coded, on any carriers, including that any two models of the fixed theory are related by exactly one isomorphism; the stochastic and fixed theories for families of state factors and modalities, over a fixed arithmetic and, with a finite arithmetic hard coded, on any carriers, and their evaluation translation over a fixed arithmetic; homomorphisms of structures, with the reduct along a translation as a functor on them; the inversion translation and the four sequents of the theory of a posterior, whose translations hold exactly when the evidence is a unit, for finite commutative rings in which every element is non-negative, on any carriers with the hard coding included, and exactly when it is not zero for ordered fields with non-negative joint masses; that the tensors of a bound file's description, read in the factorized layout, are a model of the stochastic theory exactly when each likelihood, transition and prior is a law and each habit the file has is a law, preferences being unconstrained; a conformance predicate for the description of a bound factorized file, distinct from FEP_Formal's stricter one, whose conforming tensors are a model of the stochastic theory; that the joint payload of a rational factorized model that satisfies the law sequents meets the payload fields of FEP_Formal's `DiscreteConforms`; that the models of the stochastic theory over the rationals are the payloads meeting the stochasticity fields of FEP_Formal's `DiscreteConforms`; the evaluation translation, with the model-level part of the evaluation proposition over commutative semirings, including the hard-coding sequents of the theory of a law for a finite semiring; a counterexample in the four-element grid arithmetic; and the equation-free object-level part of the schema theorem. Each theorem's scope is in [lean/README.md](lean/README.md).
+The [theorem guide](lean/README.md) gives the scope of each Lean 4 result over Mathlib. Use the following distinctions when mapping those results back to a model.
+
+| Question | What the local proofs cover |
+|:--|:--|
+| Which structures satisfy a presentation? | Satisfaction, hard coding, categoricity, transfer and fibers for many-sorted coherent theories, translations into defined terms, functorial reducts on homomorphisms and the equation-free object case of the schema theorem. |
+| Which tensors describe a model? | Architecture, stochastic and fixed theories over fixed arithmetic and over arbitrary carriers with finite arithmetic hard coded. Two models of the fixed theory have a unique isomorphism. The factorized results cover stochastic and fixed theories with multiple factors and modalities. |
+| Which values must be probability laws? | For a bound factorized description, each likelihood, transition, prior and supplied habit must be a law. Preferences are unconstrained. Local file conformance implies stochasticity. The rational bridge covers the stochasticity fields of FEP_Formal’s `DiscreteConforms` and the joint payload of a factorized model satisfying the law sequents. FEP_Formal has stricter file requirements. |
+| What does evaluation preserve? | The model-level evaluation translation over commutative semirings, including the hard-coding sequents for laws over finite semirings, and factorized evaluation over fixed arithmetic. The library includes a four-element grid counterexample. |
+| When does inversion satisfy the four posterior sequents? | For finite commutative rings with every element non-negative, the evidence must be a unit, including on arbitrary carriers with the hard coding. For ordered fields with non-negative joint masses, it must be nonzero. In each case the condition is necessary and sufficient. |
+
+The [upstream crosswalk](docs/fep_formal_bridge.md) matches Python objects to named declarations in the pinned Lean sources. `categorical-gnn lean` checks the local mapping and retained build receipt. To compile the local library and run a fresh audit, start at the checkout root.
 
 ```sh
 cd lean
