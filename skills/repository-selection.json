@@ -1,48 +1,48 @@
 {
-  "schema": "aii-host-skill-bundle/v1",
+  "host_baseline": "eb95d71d00d7b5d73818688c311aea3899095024",
   "host_repository": "ActiveInferenceInstitute/gnn-categorical",
-  "host_baseline": "8a1e06a647aaf6bdbc6ce90132ceb5c609409d00",
-  "skills_source": {
-    "repository": "ActiveInferenceInstitute/aii-active-inference-skills",
-    "commit": "a51b4323f4aab07011948cb223203b9410a256e5"
-  },
+  "schema": "aii-host-skill-bundle/v1",
   "selected_ids": [
     "aii-trace-research-claim",
     "aii-validate-gnn"
   ],
   "selection": {
-    "repository": "ActiveInferenceInstitute/gnn-categorical",
-    "revision": "f8aa7f372328054a85ead23ae86a330e4251f191",
-    "url": "https://github.com/ActiveInferenceInstitute/gnn-categorical/blob/f8aa7f372328054a85ead23ae86a330e4251f191/docs/claims.md",
     "direct_skills": [
       "aii-trace-research-claim",
       "aii-validate-gnn"
     ],
     "prerequisite_skills": [],
+    "repository": "ActiveInferenceInstitute/gnn-categorical",
+    "revision": "f8aa7f372328054a85ead23ae86a330e4251f191",
     "routes": [
       {
-        "route_id": "gnn-categorical-model-analysis",
+        "qualification": "reference",
         "revision": "f8aa7f372328054a85ead23ae86a330e4251f191",
-        "url": "https://github.com/ActiveInferenceInstitute/gnn-categorical/blob/f8aa7f372328054a85ead23ae86a330e4251f191/README.md",
+        "route_id": "gnn-categorical-model-analysis",
+        "run_ids": [],
         "runtime": "local",
         "skills": [
           "aii-validate-gnn",
           "aii-trace-research-claim"
         ],
-        "qualification": "reference",
-        "run_ids": []
+        "url": "https://github.com/ActiveInferenceInstitute/gnn-categorical/blob/f8aa7f372328054a85ead23ae86a330e4251f191/README.md"
       },
       {
-        "route_id": "repo-1494358870",
+        "qualification": "reference",
         "revision": "f8aa7f372328054a85ead23ae86a330e4251f191",
-        "url": "https://github.com/ActiveInferenceInstitute/gnn-categorical/blob/f8aa7f372328054a85ead23ae86a330e4251f191/docs/claims.md",
+        "route_id": "repo-1494358870",
+        "run_ids": [],
         "runtime": null,
         "skills": [
           "aii-trace-research-claim"
         ],
-        "qualification": "reference",
-        "run_ids": []
+        "url": "https://github.com/ActiveInferenceInstitute/gnn-categorical/blob/f8aa7f372328054a85ead23ae86a330e4251f191/docs/claims.md"
       }
-    ]
+    ],
+    "url": "https://github.com/ActiveInferenceInstitute/gnn-categorical/blob/f8aa7f372328054a85ead23ae86a330e4251f191/docs/claims.md"
+  },
+  "skills_source": {
+    "commit": "bf2042e70430b9ec5787559c7fca26b87d3c15aa",
+    "repository": "ActiveInferenceInstitute/aii-active-inference-skills"
   }
 }
