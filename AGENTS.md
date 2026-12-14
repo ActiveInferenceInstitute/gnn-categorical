@@ -6,14 +6,34 @@ A standalone Python package and manuscript. Generative models written in GNN are
 
 ```sh
 uv sync --locked
-uv run --locked pytest                       # full suite, coverage gate at 90%
+uv run --locked pytest -q --cov=categorical_gnn --cov-report=term  # 90% minimum
 uv run --locked ruff format --check src tests scripts
 uv run --locked ruff check src tests scripts
 uv run --locked mypy
 uv run --locked categorical-gnn check        # exhaustive instance checks
 uv run --locked python scripts/build.py --output output/build --no-render
-bash scripts/gate.sh                         # all of the above, stopping at the first failure
+bash scripts/gate.sh                         # run the full gate after sync
 ```
+
+Use `bash scripts/gate.sh --slow` after changing
+[inversion.py](src/categorical_gnn/inversion.py). Review the regenerated
+[enumeration results](src/categorical_gnn/data/slow-checks.json).
+The standard gate reuses that file and checks it for staleness during the build.
+
+## Trace a formal claim
+
+1. For a [crosswalk](src/categorical_gnn/data/crosswalk.yaml) change, run
+   `uv run --locked pytest tests/test_fep_formal_bridge.py`. It resolves
+   Python paths and reads upstream Lean declarations as text. A name match
+   cannot establish equivalence of implementations.
+2. For a [local theorem mapping](src/categorical_gnn/data/lean_statements.yaml),
+   run `uv run --locked categorical-gnn lean` and
+   `uv run --locked pytest tests/test_lean_library.py`. These check the
+   mapped declarations, sources and retained receipt.
+3. For a fresh proof check, follow the [Lean build](README.md#the-lean-library)
+   and retain the audit output. Use the [qualification guide](docs/distribution.md)
+   for release logs and attestations. Keep the [claim register](docs/claims.md)
+   aligned with the evidence.
 
 ## Rules that hold everywhere
 
