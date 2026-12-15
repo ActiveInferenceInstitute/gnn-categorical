@@ -65,3 +65,15 @@ The standard gate reuses that file and checks it for staleness during the build.
 ## What evidence a push to `main` requires
 
 Run `bash scripts/gate.sh` locally at the exact revision and keep its successful log. The Python tests check the Lean receipt and its source digests. When Lake and the built workspace are present, the gate also compares a new audit with the committed output. Release qualification includes the environment, source revision, logs and a verified attestation. See [distribution and qualification](docs/distribution.md).
+
+## Read the Institute readiness results
+
+Categorical GNN is an installable package for working with coherent theories. Keep the retained Lean audit and any independent live rebuild distinct.
+
+The [readiness manifest](.aii/readiness.json) declares the Python library
+tier because the package does not operate a persistent HTTP service.
+Its baseline identifies the default commit examined before adoption.
+Keep the local commands above as the project checks. Record the candidate
+commit, interpreter, command, exit status, executed tests and skips together.
+A missing hosted check stays missing in the Institute report. The manifest
+grants no waivers and publishes no status.
