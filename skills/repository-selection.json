@@ -1,13 +1,15 @@
 {
-  "host_baseline": "eb95d71d00d7b5d73818688c311aea3899095024",
+  "host_baseline": "6b4b4da0d4606634794de55eda32357bd8b28ff0",
   "host_repository": "ActiveInferenceInstitute/gnn-categorical",
   "schema": "aii-host-skill-bundle/v1",
   "selected_ids": [
+    "aii-check-categorical-sequent",
     "aii-trace-research-claim",
     "aii-validate-gnn"
   ],
   "selection": {
     "direct_skills": [
+      "aii-check-categorical-sequent",
       "aii-trace-research-claim",
       "aii-validate-gnn"
     ],
@@ -15,6 +17,17 @@
     "repository": "ActiveInferenceInstitute/gnn-categorical",
     "revision": "f8aa7f372328054a85ead23ae86a330e4251f191",
     "routes": [
+      {
+        "qualification": "reference",
+        "revision": "f8aa7f372328054a85ead23ae86a330e4251f191",
+        "route_id": "check-categorical-sequent-worked-procedure",
+        "run_ids": [],
+        "runtime": "local",
+        "skills": [
+          "aii-check-categorical-sequent"
+        ],
+        "url": "https://github.com/ActiveInferenceInstitute/gnn-categorical/blob/f8aa7f372328054a85ead23ae86a330e4251f191/docs/claims.md"
+      },
       {
         "qualification": "reference",
         "revision": "f8aa7f372328054a85ead23ae86a330e4251f191",
@@ -42,7 +55,7 @@
     "url": "https://github.com/ActiveInferenceInstitute/gnn-categorical/blob/f8aa7f372328054a85ead23ae86a330e4251f191/docs/claims.md"
   },
   "skills_source": {
-    "commit": "bf2042e70430b9ec5787559c7fca26b87d3c15aa",
+    "commit": "472c77a40b751349e09583bae328e5879249ee55",
     "repository": "ActiveInferenceInstitute/aii-active-inference-skills"
   }
 }
