@@ -1,0 +1,11 @@
+{
+  "schema": "aii-readiness/v1",
+  "repo": "ActiveInferenceInstitute/gnn-categorical",
+  "tier": "python-library",
+  "standard_version": "1.1.0",
+  "baseline": {
+    "commit": "84e531cdb1452ce16e55c95a7fde4524762fae23",
+    "measured_at": "2026-12-15"
+  },
+  "waivers": []
+}
