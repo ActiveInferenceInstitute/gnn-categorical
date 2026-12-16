@@ -3,6 +3,8 @@ message: "If you use this software, please cite it using this metadata."
 type: software
 title: "Categorical GNN: generative models in Generalized Notation Notation as models of coherent theories"
 version: 2026.12.16
+doi: "10.5281/zenodo.25308160"
+date-released: "2026-12-16"
 authors:
   - family-names: Friedman
     given-names: Daniel Ari
