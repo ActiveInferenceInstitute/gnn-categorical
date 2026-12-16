@@ -3,7 +3,7 @@
   "@type": "SoftwareSourceCode",
   "name": "categorical-gnn",
   "description": "Generative models in Generalized Notation Notation as models of coherent theories",
-  "version": "2026.12.12",
+  "version": "2026.12.16",
   "license": "https://spdx.org/licenses/Apache-2.0",
   "codeRepository": "https://github.com/ActiveInferenceInstitute/gnn-categorical",
   "programmingLanguage": "Python",
