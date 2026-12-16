@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 2026.12.16
 
 - The routed likelihood check accepts a prior direction and reports exact Fisher information and loss at each stage. The manuscript draws these instance results from the ledger.
+- The package and citation metadata use the same calendar version. The [source pins](requirements-source-pins.txt) and [model manifest](models/sources.json) remain fixed. Use the [qualification guide](docs/distribution.md) to distinguish an instance calculation, verification of retained proof receipts and a fresh Lean build.
 
 ## 2026.12.12
 
