@@ -1,5 +1,7 @@
 # Categorical GNN
 
+**Cite v2026.12.16** · [Version DOI 10.5281/zenodo.25308160](https://doi.org/10.5281/zenodo.25308160) · [All versions](https://doi.org/10.5281/zenodo.25308159) · [Source and Python packages](https://github.com/ActiveInferenceInstitute/gnn-categorical/releases/tag/v2026.12.16)
+
 Generative models written in [Generalized Notation Notation](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation) (GNN), presented as models of coherent theories.
 
 The method follows Pugh, Grundy, Cirstea and Harris, [*Presenting Neural Networks via Coherent Functors*](https://arxiv.org/abs/2604.15100), who present a neural network architecture as a coherent category whose set-valued models are the networks of that architecture. This package applies the same idea to discrete Active Inference generative models, and ties the result by declaration name to the Lean formalization in [FEP_Formal](https://github.com/ActiveInferenceInstitute/fep_formal).
