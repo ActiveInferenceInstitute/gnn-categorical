@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "categorical-gnn"
-version = "2026.12.12"
+version = "2026.12.16"
 description = "Generative models in Generalized Notation Notation as models of coherent theories"
 readme = "README.md"
 license = "Apache-2.0"
