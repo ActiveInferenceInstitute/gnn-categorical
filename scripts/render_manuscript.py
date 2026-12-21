@@ -136,7 +136,7 @@ def cross_reference_labels(inputs: list[Path], bibliography: Path) -> set[str]:
 
 
 def validate_web(web_dir: Path, labels: set[str], figures: set[str]) -> None:
-    """Check the combined HTML page for targets, images, links and leftover tokens."""
+    """Check the combined HTML page for targets, images and leftover tokens."""
     index = web_dir / "index.html"
     page = Page(index)
     if missing := labels - page.identifiers:
@@ -145,18 +145,6 @@ def validate_web(web_dir: Path, labels: set[str], figures: set[str]) -> None:
         raise ValueError(f"figures missing from the HTML: {', '.join(sorted(missing))}")
     if TOKEN.search(index.read_text(encoding="utf-8")):
         raise ValueError("an unresolved manuscript variable reached the HTML")
-    for link in page.links:
-        uri = urlsplit(link)
-        if uri.scheme in {"https", "http", "mailto", "data"}:
-            continue
-        if uri.scheme or uri.netloc or uri.path.startswith("/"):
-            raise ValueError(f"unexpected link in the HTML: {link}")
-        if uri.path and not (web_dir / unquote(uri.path)).resolve().is_file():
-            raise ValueError(f"broken relative link in the HTML: {link}")
-        if uri.path:
-            continue
-        if uri.fragment and unquote(uri.fragment) not in page.identifiers:
-            raise ValueError(f"broken section link in the HTML: {link}")
 
 
 def resolve_mathjax_paths(html: str) -> str:
@@ -174,23 +162,35 @@ def resolve_mathjax_paths(html: str) -> str:
     )
 
 
-def validate_offline_page(html: Path, bundle: Path, figures: set[str]) -> None:
-    """Resolve local resources and each authored image's full-size link in the bundle."""
+def validate_offline_page(html: Path, bundle: Path, figures: set[str], emitted: set[Path]) -> None:
+    """Resolve local links and resources against this edition's delivered files."""
     bundle = bundle.resolve()
     page = Page(html)
-    for resource in page.resources:
-        uri = urlsplit(resource)
+    for link in sorted(page.resources | set(page.links)):
+        uri = urlsplit(link)
         if uri.scheme == "data":
             continue
-        path = (html.parent / unquote(uri.path)).resolve()
+        resource = link in page.resources
+        if not resource:
+            if uri.scheme in {"https", "http", "mailto"}:
+                continue
+            if not (uri.scheme or uri.netloc or uri.path):
+                fragment = unquote(uri.fragment)
+                if html.name == "index.html" and fragment and fragment not in page.identifiers:
+                    raise ValueError(f"broken section link in the HTML: {link}")
+                continue
+        decoded = unquote(uri.path)
+        relative = Path(os.path.normpath(Path("web") / decoded))
+        path = (html.parent / decoded).resolve()
         if (
             uri.scheme
             or uri.netloc
-            or uri.path.startswith("/")
+            or relative not in emitted
             or not path.is_relative_to(bundle)
             or not path.is_file()
         ):
-            raise ValueError(f"unavailable offline resource in {html.name}: {resource}")
+            kind = "offline resource" if resource else "relative link"
+            raise ValueError(f"unavailable {kind} in {html.name}: {link}")
     for name in sorted(figures):
         link = f"../figures/{name}"
         if link not in page.linked_images:
@@ -228,10 +228,6 @@ def copy_web_bundle(
             else:
                 shutil.copy2(item, target)
             emitted.append(target.relative_to(bundle))
-    if missing := {Path("web") / name for name in pages} - set(emitted):
-        raise ValueError(f"missing rendered pages: {sorted(missing)}")
-    for html in sorted(web.glob("*.html")):
-        validate_offline_page(html, bundle, pages.get(html.name, set()))
     figures = pages["index.html"].copy()
     web_figures = {f"../figures/{name}" for name in figures}
     if cover:
@@ -241,8 +237,15 @@ def copy_web_bundle(
             raise ValueError("the offline cover differs from the generated cover")
         figures.add(cover)
         web_figures.add("assets/paper-cover.png")
+    emitted.extend(Path("figures") / name for name in sorted(figures))
+    members = set(emitted)
+    if missing := {Path("web") / name for name in pages} - members:
+        raise ValueError(f"missing rendered pages: {sorted(missing)}")
+    for path in emitted:
+        if path.parent == Path("web") and path.suffix == ".html":
+            validate_offline_page(bundle / path, bundle, pages.get(path.name, set()), members)
     validate_web(web, labels, web_figures)
-    return [*emitted, *(Path("figures") / f for f in sorted(figures))]
+    return emitted
 
 
 def template_python() -> tuple[Path, Path]:
