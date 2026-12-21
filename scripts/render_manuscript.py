@@ -27,6 +27,7 @@ MANUSCRIPT = Path(__file__).resolve().parents[1] / "docs" / "manuscript"
 CROSSREF = r"(?:sec|eq|fig|tbl|def|prop|thm|lem|cor|rem|axiom|claim|ex):[a-z][a-z0-9_]*"
 TOKEN = re.compile(r"\{\{([A-Z][A-Z0-9_]*)\}\}")
 DISPLAY_END = re.compile(r"\$\$\s+\{#(eq:[a-z][a-z0-9_]*)\}")
+FIGURE = re.compile(r"\]\(\.\./figures/([^)\s]+\.png)\)")
 
 
 class Page(HTMLParser):
@@ -37,6 +38,8 @@ class Page(HTMLParser):
         self.identifiers: set[str] = set()
         self.links: list[str] = []
         self.images: set[str] = set()
+        self.linked_images: set[str] = set()
+        self._anchor: str | None = None
         self.resources: set[str] = set()
         self.feed(source.read_text(encoding="utf-8"))
         self.close()
@@ -47,6 +50,8 @@ class Page(HTMLParser):
             self.identifiers.add(identifier)
         if reference := attrs.get("href"):
             self.links.append(reference)
+        if tag == "a":
+            self._anchor = attrs.get("href")
         if tag in {"script", "img", "source"} and attrs.get("src"):
             self.resources.add(attrs["src"])
         if tag == "link" and attrs.get("href"):
@@ -55,7 +60,25 @@ class Page(HTMLParser):
             source = attrs.get("src", "")
             if not source or not (attrs.get("alt") or "").strip():
                 raise ValueError("an HTML image lacks a source or a text alternative")
-            self.images.add(Path(urlsplit(source).path).name)
+            self.images.add(source)
+            if source == self._anchor:
+                self.linked_images.add(source)
+
+    def handle_endtag(self, tag):
+        if tag == "a":
+            self._anchor = None
+
+
+def figure_pages(inputs: list[Path]) -> dict[str, set[str]]:
+    """Collect authored figures for the pinned renderer's flat sections and index."""
+    pages = {}
+    for path in inputs:
+        section = f"{path.parent.name}__{path.stem}.html"
+        pages[section] = set(FIGURE.findall(path.read_text(encoding="utf-8")))
+    pages["index.html"] = set().union(*pages.values())
+    if not pages["index.html"]:
+        raise ValueError("the manuscript has no figure links")
+    return pages
 
 
 def hydrate(text: str, variables: dict[str, str], name: str) -> tuple[str, list[str]]:
@@ -151,7 +174,38 @@ def resolve_mathjax_paths(html: str) -> str:
     )
 
 
-def copy_web_bundle(source: Path, bundle: Path, labels: set[str], figures: set[str]) -> list[Path]:
+def validate_offline_page(html: Path, bundle: Path, figures: set[str]) -> None:
+    """Resolve local resources and each authored image's full-size link in the bundle."""
+    bundle = bundle.resolve()
+    page = Page(html)
+    for resource in page.resources:
+        uri = urlsplit(resource)
+        if uri.scheme == "data":
+            continue
+        path = (html.parent / unquote(uri.path)).resolve()
+        if (
+            uri.scheme
+            or uri.netloc
+            or uri.path.startswith("/")
+            or not path.is_relative_to(bundle)
+            or not path.is_file()
+        ):
+            raise ValueError(f"unavailable offline resource in {html.name}: {resource}")
+    for name in sorted(figures):
+        link = f"../figures/{name}"
+        if link not in page.linked_images:
+            raise ValueError(f"missing linked figure in {html.name}: {name}")
+        if (html.parent / link).resolve() != bundle / "figures" / name:
+            raise ValueError(f"redirected figure in {html.name}: {name}")
+
+
+def copy_web_bundle(
+    source: Path,
+    bundle: Path,
+    labels: set[str],
+    pages: dict[str, set[str]],
+    cover: str | None = None,
+) -> list[Path]:
     """Copy the renderer's HTML and nested assets and qualify the delivered files."""
     web = bundle / "web"
     web.mkdir(exist_ok=True)
@@ -174,27 +228,19 @@ def copy_web_bundle(source: Path, bundle: Path, labels: set[str], figures: set[s
             else:
                 shutil.copy2(item, target)
             emitted.append(target.relative_to(bundle))
+    if missing := {Path("web") / name for name in pages} - set(emitted):
+        raise ValueError(f"missing rendered pages: {sorted(missing)}")
     for html in sorted(web.glob("*.html")):
-        for resource in Page(html).resources:
-            uri = urlsplit(resource)
-            if uri.scheme == "data":
-                continue
-            path = (html.parent / unquote(uri.path)).resolve()
-            if (
-                uri.scheme
-                or uri.netloc
-                or uri.path.startswith("/")
-                or not path.is_relative_to(bundle.resolve())
-                or not path.is_file()
-            ):
-                raise ValueError(f"unavailable offline resource in {html.name}: {resource}")
-    web_figures = figures.copy()
-    if "atlas-cover.png" in web_figures:
-        cover = web / "assets/paper-cover.png"
-        if cover.read_bytes() != (bundle / "figures/atlas-cover.png").read_bytes():
+        validate_offline_page(html, bundle, pages.get(html.name, set()))
+    figures = pages["index.html"].copy()
+    web_figures = {f"../figures/{name}" for name in figures}
+    if cover:
+        asset = Path("web/assets/paper-cover.png")
+        generated = bundle / "figures" / cover
+        if asset not in emitted or (bundle / asset).read_bytes() != generated.read_bytes():
             raise ValueError("the offline cover differs from the generated cover")
-        web_figures.remove("atlas-cover.png")
-        web_figures.add(cover.name)
+        figures.add(cover)
+        web_figures.add("assets/paper-cover.png")
     validate_web(web, labels, web_figures)
     return [*emitted, *(Path("figures") / f for f in sorted(figures))]
 
@@ -252,11 +298,9 @@ def render_native(bundle: Path, work: Path) -> None:
         if keys:
             used[path.name] = keys
     labels = cross_reference_labels(inputs, source / "references.bib")
-    cited = set(
-        re.findall(r"\]\(\.\./figures/([^)\s]+\.png)\)", "\n".join(p.read_text() for p in inputs))
-    )
+    page_figures = figure_pages(inputs)
     cover = Path(settings["paper"]["cover"]["image"]).name
-    cited.add(cover)
+    cited = page_figures["index.html"] | {cover}
     if missing := cited - {path.name for path in figures.glob("*.png")}:
         raise ValueError(f"the manuscript cites figures the build did not make: {sorted(missing)}")
     config = replace(
@@ -274,7 +318,7 @@ def render_native(bundle: Path, work: Path) -> None:
     opening = [cover]
     for name in settings["paper"]["frontmatter"]:
         page_source = (source / name).read_text(encoding="utf-8")
-        opening.extend(re.findall(r"\]\(\.\./figures/([^)\s]+\.png)\)", page_source))
+        opening.extend(FIGURE.findall(page_source))
     rgb = Path("opening-rgb.json")
     expected = json.loads((bundle / rgb).read_text(encoding="utf-8"))
     if len(opening) != 5 or len(set(opening)) != 5 or set(expected) != set(opening):
@@ -301,7 +345,8 @@ def render_native(bundle: Path, work: Path) -> None:
     shutil.copy2(pdf_path, bundle / final_pdf)
     pdf_notice = Path("pdf/RENDERED-ASSET-NOTICES.txt")
     shutil.copyfile(MANUSCRIPT / pdf_notice.name, bundle / pdf_notice)
-    outputs = [rgb, final_pdf, pdf_notice, *copy_web_bundle(web_path.parent, bundle, labels, cited)]
+    web_files = copy_web_bundle(web_path.parent, bundle, labels, page_figures, cover)
+    outputs = [rgb, final_pdf, pdf_notice, *web_files]
     report = {
         "renderer": "https://github.com/docxology/template",
         "revision": TEMPLATE_REVISION,
