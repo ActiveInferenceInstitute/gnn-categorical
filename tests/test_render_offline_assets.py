@@ -33,6 +33,44 @@ def test_offline_bundle_retains_nested_loader_and_figures(tmp_path):
     assert (bundle / "web/RENDERED-ASSET-NOTICES.txt").read_bytes() == (
         module.MANUSCRIPT / "RENDERED-ASSET-NOTICES.txt"
     ).read_bytes()
+    # The old destination copy still exists after the renderer drops a dependency.
+    (src / "assets/font/load.js").unlink()
+    with pytest.raises(ValueError, match="unavailable offline resource .*load.js"):
+        module.copy_web_bundle(src, bundle, set(), {"index.html": {"plot.svg"}})
+    (src / "assets/font/load.js").write_text("void(0);")
+    assert module.copy_web_bundle(src, bundle, set(), {"index.html": {"plot.svg"}}) == emitted
+
+
+def test_relative_links_need_a_delivered_file_on_every_page(tmp_path):
+    source = tmp_path / "rendered"
+    source.mkdir()
+    bundle = tmp_path / "output/build"
+    bundle.mkdir(parents=True)
+    (tmp_path / "README.md").write_text("Outside the served bundle")
+    pages = {"index.html": set(), "manuscript__01_results.html": set()}
+    valid = (
+        '<a href="./index%2Ehtml?from=notes#top">Index</a><a id="top" href="#top">Top</a>'
+        '<a href="https://example.org/">External</a>'
+    )
+    for name in pages:
+        (source / name).write_text(valid)
+    module.copy_web_bundle(source, bundle, set(), pages)
+    (bundle / "web/stale.html").write_text("From an earlier build")
+    for name in pages:
+        html = source / name
+        for href in (
+            "../../../README.md",
+            "%2e%2e/%2e%2e/%2e%2e/README.md",
+            "missing.html",
+            "stale.html",
+        ):
+            html.write_text(f'<a href="{href}">Next</a>')
+            with pytest.raises(ValueError, match="relative link"):
+                module.copy_web_bundle(source, bundle, set(), pages)
+        html.write_text(valid)
+    (source / "index.html").write_text('<a href="#missing">Missing</a>')
+    with pytest.raises(ValueError, match="broken section link"):
+        module.copy_web_bundle(source, bundle, set(), pages)
 
 
 @pytest.mark.parametrize(

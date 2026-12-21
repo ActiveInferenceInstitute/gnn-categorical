@@ -4,6 +4,7 @@ import posixpath
 import subprocess
 from html.parser import HTMLParser
 from pathlib import Path
+from typing import NamedTuple
 from urllib.parse import unquote, urlsplit
 
 import pytest
@@ -13,13 +14,19 @@ ROOT = Path(__file__).resolve().parents[1]
 MARKDOWN = MarkdownIt().enable("table")
 
 
+class Reference(NamedTuple):
+    page: Path
+    target: Path
+    tag: str
+
+
 class GuideLinks(HTMLParser):
     """Read links and images after Markdown has resolved references and escaped examples."""
 
     def __init__(self, page: Path, text: str):
         super().__init__()
         self.page = page
-        self.targets: set[Path] = set()
+        self.references: set[Reference] = set()
         self.feed(MARKDOWN.render(text))
         self.close()
 
@@ -29,13 +36,13 @@ class GuideLinks(HTMLParser):
         url = urlsplit(dict(attrs).get("href" if tag == "a" else "src") or "")
         if url.path and not url.scheme and not url.netloc:
             path = self.page.parent / unquote(url.path)
-            self.targets.add(Path(posixpath.normpath(path)))
+            self.references.add(Reference(self.page, Path(posixpath.normpath(path)), tag))
 
 
 def broken_links(links, tracked):
     # A directory is public only if Git has a file below it.
     members = tracked | {parent for path in tracked for parent in path.parents}
-    return {(page, target) for page, target in links if target not in members}
+    return {link for link in links if link.target not in (members if link.tag == "a" else tracked)}
 
 
 def test_public_guide_links_resolve_in_git():
@@ -56,24 +63,23 @@ def test_public_guide_links_resolve_in_git():
             continue
         source = ROOT / page
         assert source.resolve() == source, page
-        targets = GuideLinks(page, source.read_text(encoding="utf-8")).targets
-        links.update((page, target) for target in targets)
+        links.update(GuideLinks(page, source.read_text(encoding="utf-8")).references)
 
     # Keep the reader's entry points even if a guide or its last link disappears.
-    distribution = (Path("README.md"), Path("docs/distribution.md"))
+    distribution = Reference(Path("README.md"), Path("docs/distribution.md"), "a")
     assert {
         distribution,
-        (Path("docs/README.md"), Path("docs/manuscript")),
-        (Path("docs/manuscript/README.md"), Path("docs/visual-abstracts.md")),
+        Reference(Path("docs/README.md"), Path("docs/manuscript"), "a"),
+        Reference(Path("docs/manuscript/README.md"), Path("docs/visual-abstracts.md"), "a"),
     } <= links
     assert not broken_links(links, tracked)
-    for _, target in links:
+    for target in {link.target for link in links}:
         path = ROOT / target
         assert path.resolve() == path, target
         assert path.is_file() if target in tracked else path.is_dir(), target
 
     # The target still exists on disk, just as a generated file would after a build.
-    assert distribution in broken_links(links, tracked - {distribution[1]})
+    assert distribution in broken_links(links, tracked - {distribution.target})
 
 
 def test_guide_link_syntax():
@@ -86,5 +92,22 @@ def test_guide_link_syntax():
 [example](output/ignored)
 ~~~
 """
-    links = GuideLinks(Path("docs/README.md"), text)
-    assert links.targets == {Path("docs/notes and examples.md"), Path("plot (draft).png")}
+    page = Path("docs/README.md")
+    assert GuideLinks(page, text).references == {
+        Reference(page, Path("docs/notes and examples.md"), "a"),
+        Reference(page, Path("plot (draft).png"), "img"),
+    }
+
+
+def test_images_cannot_replace_navigation():
+    page = Path("README.md")
+    tracked = {Path("docs/distribution.md")}
+    for target in (Path("docs"), Path("docs/distribution.md")):
+        text = f"[guide]({target})"
+        link = Reference(page, target, "a")
+        assert GuideLinks(page, text).references == {link}
+        assert not broken_links({link}, tracked)
+        images = GuideLinks(page, "!" + text).references
+        assert images == {Reference(page, target, "img")}
+        assert link not in images
+        assert bool(broken_links(images, tracked)) == (target == Path("docs"))
