@@ -4,6 +4,7 @@ from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
 import pytest
+from PIL import Image
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts/render_manuscript.py"
 spec = spec_from_file_location("render_manuscript", SCRIPT)
@@ -19,9 +20,10 @@ def test_offline_bundle_retains_nested_loader_and_figures(tmp_path):
     (bundle / "figures").mkdir(parents=True)
     (bundle / "figures/plot.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"/>')
     (src / "index.html").write_text(
-        '<script src="assets/font/load.js"></script><img alt="test plot" src="../figures/plot.svg">'
+        '<script src="assets/font/load.js"></script><a href="../figures/plot.svg">'
+        '<img alt="test plot" src="../figures/plot.svg"></a>'
     )
-    emitted = module.copy_web_bundle(src, bundle, set(), {"plot.svg"})
+    emitted = module.copy_web_bundle(src, bundle, set(), {"index.html": {"plot.svg"}})
     assert {str(p) for p in emitted} == {
         "figures/plot.svg",
         "web/index.html",
@@ -31,6 +33,44 @@ def test_offline_bundle_retains_nested_loader_and_figures(tmp_path):
     assert (bundle / "web/RENDERED-ASSET-NOTICES.txt").read_bytes() == (
         module.MANUSCRIPT / "RENDERED-ASSET-NOTICES.txt"
     ).read_bytes()
+    # The old destination copy still exists after the renderer drops a dependency.
+    (src / "assets/font/load.js").unlink()
+    with pytest.raises(ValueError, match="unavailable offline resource .*load.js"):
+        module.copy_web_bundle(src, bundle, set(), {"index.html": {"plot.svg"}})
+    (src / "assets/font/load.js").write_text("void(0);")
+    assert module.copy_web_bundle(src, bundle, set(), {"index.html": {"plot.svg"}}) == emitted
+
+
+def test_relative_links_need_a_delivered_file_on_every_page(tmp_path):
+    source = tmp_path / "rendered"
+    source.mkdir()
+    bundle = tmp_path / "output/build"
+    bundle.mkdir(parents=True)
+    (tmp_path / "README.md").write_text("Outside the served bundle")
+    pages = {"index.html": set(), "manuscript__01_results.html": set()}
+    valid = (
+        '<a href="./index%2Ehtml?from=notes#top">Index</a><a id="top" href="#top">Top</a>'
+        '<a href="https://example.org/">External</a>'
+    )
+    for name in pages:
+        (source / name).write_text(valid)
+    module.copy_web_bundle(source, bundle, set(), pages)
+    (bundle / "web/stale.html").write_text("From an earlier build")
+    for name in pages:
+        html = source / name
+        for href in (
+            "../../../README.md",
+            "%2e%2e/%2e%2e/%2e%2e/README.md",
+            "missing.html",
+            "stale.html",
+        ):
+            html.write_text(f'<a href="{href}">Next</a>')
+            with pytest.raises(ValueError, match="relative link"):
+                module.copy_web_bundle(source, bundle, set(), pages)
+        html.write_text(valid)
+    (source / "index.html").write_text('<a href="#missing">Missing</a>')
+    with pytest.raises(ValueError, match="broken section link"):
+        module.copy_web_bundle(source, bundle, set(), pages)
 
 
 @pytest.mark.parametrize(
@@ -44,7 +84,7 @@ def test_unavailable_script_in_section_is_an_error(tmp_path, resource):
     bundle = tmp_path / "bundle"
     bundle.mkdir()
     with pytest.raises(ValueError, match="unavailable offline resource"):
-        module.copy_web_bundle(src, bundle, set(), set())
+        module.copy_web_bundle(src, bundle, set(), {"index.html": set()})
 
 
 def test_mathjax_component_paths_resolve_against_the_page():
@@ -69,8 +109,64 @@ def test_offline_cover_is_the_generated_image(tmp_path):
     cover = source / "assets" / "paper-cover.png"
     cover.write_bytes(b"another edition")
     with pytest.raises(ValueError, match="offline cover differs"):
-        module.copy_web_bundle(source, bundle, set(), {name})
+        module.copy_web_bundle(source, bundle, set(), {"index.html": set()}, name)
     cover.write_bytes(b"generated")
-    emitted = module.copy_web_bundle(source, bundle, set(), {name})
+    emitted = module.copy_web_bundle(source, bundle, set(), {"index.html": set()}, name)
     assert Path("figures/atlas-cover.png") in emitted
     assert Path("web/assets/paper-cover.png") in emitted
+
+
+def test_authored_figure_needs_both_pages_and_its_target(tmp_path):
+    manuscript = tmp_path / "manuscript"
+    manuscript.mkdir()
+    section = manuscript / "01_results.md"
+    section.write_text("# Results")
+    with pytest.raises(ValueError, match="no figure links"):
+        module.figure_pages([section])
+    section.write_text("![Result [@tbl:data]](../figures/result.png){#fig:result}")
+    pages = module.figure_pages([section])
+    assert pages == {"index.html": {"result.png"}, "manuscript__01_results.html": {"result.png"}}
+
+    source = tmp_path / "rendered"
+    source.mkdir()
+    bundle = tmp_path / "bundle"
+    (bundle / "figures").mkdir(parents=True)
+    target = bundle / "figures/result.png"
+    Image.new("RGB", (2, 2)).save(target)
+    (source / "assets").mkdir()
+    (source / "assets/result.png").write_bytes(target.read_bytes())
+    image = '<img alt="Result" src="../figures/result.png">'
+    linked = f'<a href="../figures/result.png">{image}</a>'
+    for page in pages:
+        (source / page).write_text(linked)
+
+    def copy():
+        module.copy_web_bundle(source, bundle, set(), pages)
+
+    copy()
+    target.rename(tmp_path / target.name)
+    with pytest.raises(ValueError, match=r"unavailable offline resource .*result\.png"):
+        copy()
+    target.symlink_to(bundle / "web/assets/result.png")
+    with pytest.raises(ValueError, match=r"redirected figure .*result\.png"):
+        copy()
+    target.unlink()
+    (tmp_path / target.name).rename(target)
+    for page in pages:
+        html = source / page
+        # A stale page in the destination must not hide a missing renderer output.
+        html.unlink()
+        with pytest.raises(ValueError, match="missing rendered page"):
+            copy()
+        for broken in (
+            "",
+            image,
+            f'<a href="assets/result.png">{image}</a>',
+            f'<a href="../figures/result.png">Open</a>{image}',
+            linked.replace("../figures", "assets"),
+        ):
+            html.write_text(broken)
+            with pytest.raises(ValueError, match=r"missing linked figure .*result\.png"):
+                copy()
+        html.write_text(linked)
+    copy()

@@ -6,6 +6,19 @@ uv run --locked pytest
 
 Every test computes on real structures or on the GNN files in `models/`. There are no mocks, fakes or monkeypatches. The coverage gate is 90% of `src/categorical_gnn`, with branches.
 
+For documentation changes, run both link checks from a Git checkout.
+
+```sh
+uv run --locked pytest -q tests/test_documentation_links.py tests/test_render_offline_assets.py
+```
+
+The public guide check resolves local paths against the Git index. A generated
+file on disk cannot satisfy a guide link. This check skips in a source archive
+without Git metadata. The offline tests exercise the renderer on small
+bundles. To check the actual edition, [build the manuscript](../README.md#build-the-manuscript)
+with rendering enabled. Each figure must open at full size from both its
+section and the combined page. The cover has a separate byte comparison.
+
 | File | Subject |
 |:--|:--|
 | `test_logic.py`, `test_structures.py` | coherent logic and set-valued models |
