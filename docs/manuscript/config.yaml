@@ -9,7 +9,7 @@ paper:
     - atlas_d_bridge.md
   title: "Generative Models as Models of Coherent Theories"
   subtitle: "Generalized Notation Notation, functorial schemas, and the FEP_Formal bridge"
-  version: "2026.12.12"
+  version: "2026.12.16"
 authors:
   - name: "Daniel Ari Friedman"
     affiliation: "Active Inference Institute"
@@ -18,7 +18,7 @@ authors:
     corresponding: true
 publication:
   release_status: "unreleased"
-  intended_version: "2026.12.12"
+  intended_version: "2026.12.16"
   github_repository: "ActiveInferenceInstitute/gnn-categorical"
   repository_url: "https://github.com/ActiveInferenceInstitute/gnn-categorical"
 keywords:

@@ -152,6 +152,12 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     attest.add_argument("--output", metavar="PATH", help="write attestation JSON to PATH")
     attest.add_argument("--verify", metavar="PATH", help="verify an attestation JSON at PATH")
+    attest.add_argument(
+        "--gate-exit-code",
+        type=int,
+        metavar="CODE",
+        help="exit code of the gate run being attested (required with --output)",
+    )
     attest.add_argument("--gate-log", metavar="PATH", help="captured gate log to digest")
     attest.add_argument(
         "--lean-build-log", metavar="PATH", help="captured fresh lake build log to digest"
@@ -436,7 +442,10 @@ def _attest(args: argparse.Namespace) -> int:
         return 1 if problems else 0
     if not args.output:
         raise CliError("attest requires --output PATH or --verify PATH")
+    if args.gate_exit_code is None:
+        raise CliError("attest --output requires --gate-exit-code CODE")
     record = attestation.build_attestation(
+        gate_exit_code=args.gate_exit_code,
         gate_tier=args.tier,
         gate_log=Path(args.gate_log) if args.gate_log else None,
         tests_passed=args.tests,

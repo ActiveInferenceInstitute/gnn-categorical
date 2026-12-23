@@ -42,6 +42,15 @@ class AttestationError(ValueError):
     """A local attestation cannot be constructed or verified."""
 
 
+def _is_sha256(value: Any) -> bool:
+    return (
+        isinstance(value, str)
+        and len(value) == 64
+        and value == value.lower()
+        and all(character in "0123456789abcdef" for character in value)
+    )
+
+
 def file_sha256(path: Path) -> str:
     """Hex SHA-256 digest of an existing file."""
     if not path.is_file():
@@ -178,7 +187,7 @@ def build_attestation(
     *,
     root: Path = ROOT,
     gate_command: str = "bash scripts/gate.sh",
-    gate_exit_code: int = 0,
+    gate_exit_code: int | None = None,
     gate_tier: str = "standard",
     gate_log: Path | None = None,
     tests_passed: int | None = None,
@@ -191,6 +200,10 @@ def build_attestation(
     """Assemble a complete, deterministic local attestation dictionary."""
     if gate_tier not in ("standard", "slow"):
         raise AttestationError(f"gate_tier must be 'standard' or 'slow', got {gate_tier!r}")
+    if gate_exit_code is None:
+        raise AttestationError(
+            "gate_exit_code is required: report the exit code of the gate run you attest"
+        )
     gate: dict[str, Any] = {
         "command": gate_command,
         "tier": gate_tier,
@@ -259,6 +272,21 @@ def verify_attestation(record: Mapping[str, Any], *, root: Path = ROOT) -> list[
     gate = record.get("gate", {})
     if gate.get("exit_code") != 0 or not gate.get("passed"):
         problems.append(f"gate did not pass (exit_code={gate.get('exit_code')!r})")
+    if type(gate.get("exit_code")) is not int:
+        problems.append("gate.exit_code is not an integer")
+    elif gate.get("passed") is not (gate.get("exit_code") == 0):
+        problems.append("gate.passed does not agree with gate.exit_code")
+    if "log_sha256" in gate and not _is_sha256(gate["log_sha256"]):
+        problems.append("gate.log_sha256 is not a sha256 digest")
+    if "tests_passed" in gate and (
+        type(gate["tests_passed"]) is not int or gate["tests_passed"] < 0
+    ):
+        problems.append("gate.tests_passed is not a non-negative integer")
+    if "coverage_percent" in gate and (
+        type(gate["coverage_percent"]) not in (int, float)
+        or not 0 <= gate["coverage_percent"] <= 100
+    ):
+        problems.append("gate.coverage_percent is not a percentage")
     lean = record.get("lean", {})
     current_lean = lean_evidence(root)
     if not lean.get("fast_gate_receipt_verified") or not current_lean["fast_gate_receipt_verified"]:
