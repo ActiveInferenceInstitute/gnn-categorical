@@ -19,7 +19,9 @@ bundles. To check the actual edition, [build the manuscript](../README.md#build-
 with rendering enabled. Each figure must open at full size from both its
 section and the combined page. The cover has a separate byte comparison.
 
-| File | Subject |
+The table groups representative files by subject; run `pytest --collect-only` for the full list.
+
+| Files | Representative subject |
 |:--|:--|
 | `test_logic.py`, `test_structures.py` | coherent logic and set-valued models |
 | `test_schema.py`, `test_hardcode.py` | instance checks of the schema and hard-coding statements |
