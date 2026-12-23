@@ -2,7 +2,7 @@
 # Run the local qualification gate on Linux.
 #
 # `gate.sh` alone keeps the standard tier: it uses the opt-in slow tier of enumeration
-# checks already committed in data/slow-checks.json, and the build step fails if that
+# checks already committed in src/categorical_gnn/data/slow-checks.json, and the build step fails if that
 # file is missing or stale against inversion.py. `gate.sh --slow` reruns the slow tier
 # first and commits its fresh result, which is needed after a change to inversion.py.
 #

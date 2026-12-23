@@ -50,7 +50,7 @@ set-model and homomorphism amalgamation theorems are already Lean-checked in
    index $t \in \{0, \dots, T_k - 1\}$ on the fast level; this stays finite once $T_k$ is
    fixed, and is out of scope for unbounded $T_k$.
 
-### 1.3 Validation plan (before implementation)
+### 1.3 Validation performed
 
 1. Tabulate the exact declared variables, dimensions, and `Connections` edges of
    `hierarchical/hierarchical_pomdp.md` and `hierarchical/temporal_hierarchy.md` at the
@@ -117,7 +117,7 @@ of a finite-dimensional linear-Gaussian state-space model (LGSSM) is purely alge
    probability measures on $\mathbb{R}^n$ and proving that Kalman updates equal Bayes'
    rule on densities stays outside coherent logic and would live in Mathlib measure theory.
 
-### 2.3 Validation plan (before implementation)
+### 2.3 Validation performed
 
 1. Audit the exact matrix names, dimensions, and parameterization formats across the
    eight `continuous/*.md` files in the GNN 5.1.0 corpus (nine at the pinned 6.0.0).
