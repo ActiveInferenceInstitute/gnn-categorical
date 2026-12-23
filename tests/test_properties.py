@@ -583,7 +583,13 @@ def test_substitute_formula_refuses_only_for_a_reason(data: st.DataObject) -> No
     phi = data.draw(formulas(sig, free_pool, "e", 3))
     keys = data.draw(st.lists(st.sampled_from(free_pool), unique=True, max_size=3))
     sigma = {v: data.draw(terms(sig, v.sort, free_pool, 2)) for v in keys}
-    substitute_formula(phi, sigma)
+    result = substitute_formula(phi, sigma)
+    # The call must not merely return: it must substitute exactly the keys that
+    # occur free in phi, leaving phi's other free variables in place and adding
+    # the variables of the terms substituted for those keys.
+    occurring = set(keys) & free_variables(phi)
+    introduced = {v for key in occurring for v in term_vars(sigma[key])}
+    assert free_variables(result) == (free_variables(phi) - occurring) | introduced
 
 
 @cfg(60)
