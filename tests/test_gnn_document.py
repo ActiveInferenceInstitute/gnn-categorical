@@ -154,6 +154,17 @@ def test_a_malformed_initial_parameterization_entry_is_rejected():
         gd.parse_document("## InitialParameterization\nnotAnEntry\n")
 
 
+def test_a_tuple_parameterization_payload_is_accepted():
+    sections = gd.parse_document(
+        "## InitialParameterization\nA=((0.875, 0.125), (0.125, 0.875))\nD=(0.75, 0.25)\n"
+    )
+    (section,) = [s for s in sections if s.kind == "initialParameterization"]
+    assert [(entry.var_name, entry.payload) for entry in section.payload] == [
+        ("A", "((0.875, 0.125), (0.125, 0.875))"),
+        ("D", "(0.75, 0.25)"),
+    ]
+
+
 def test_a_malformed_version_body_is_rejected():
     with pytest.raises(ValueError, match="cannot parse a GNNVersionAndFlags body"):
         gd.parse_document("## GNNVersionAndFlags\nv1\n")

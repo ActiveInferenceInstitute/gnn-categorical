@@ -92,7 +92,8 @@ _VERSION_TOKEN = {"v1": "v1", "v1.0": "v1_0", "v1.1": "v1_1"}
 
 _DECL_HEAD = re.compile(r"^(\S+?)\[([^\]]*)\]")
 _CONN_LINE = re.compile(r"^([^>\-]+)([>\-])([^>\-:]+)(?::(.+))?$")
-_PARAM_HEAD = re.compile(r"^(\S+)=\{")
+_PARAM_HEAD = re.compile(r"^(\S+?)=([{(])")
+_PARAM_CLOSER = {"{": "}", "(": ")"}
 
 
 @dataclass(frozen=True)
@@ -124,7 +125,7 @@ class Connection:
 
 @dataclass(frozen=True)
 class ParamEntry:
-    """One `InitialParameterization` entry: a variable and its brace payload."""
+    """One `InitialParameterization` entry: a variable and its brace or tuple payload."""
 
     var_name: str
     payload: str
@@ -224,16 +225,17 @@ def _parse_param_entries(body: str) -> tuple[ParamEntry, ...]:
         head = _PARAM_HEAD.match(line)
         if not head:
             raise ValueError(f"cannot parse an InitialParameterization entry: {lines[i]!r}")
-        name = head.group(1)
+        name, opener = head.group(1), head.group(2)
+        closer = _PARAM_CLOSER[opener]
         chunk = [line]
-        depth = line.count("{") - line.count("}")
+        depth = line.count(opener) - line.count(closer)
         i += 1
         while depth > 0:
             chunk.append(lines[i])
-            depth += lines[i].count("{") - lines[i].count("}")
+            depth += lines[i].count(opener) - lines[i].count(closer)
             i += 1
         raw = " ".join(piece.strip() for piece in chunk)
-        payload = re.sub(r"\s+", " ", raw[raw.index("{") :]).strip()
+        payload = re.sub(r"\s+", " ", raw[raw.index(opener) :]).strip()
         entries.append(ParamEntry(name, payload))
     return tuple(entries)
 
