@@ -23,6 +23,7 @@ def test_build_and_verify_attestation_binds_git_lean_and_corpus(tmp_path):
 
     record = attestation.build_attestation(
         root=ROOT,
+        gate_exit_code=0,
         gate_log=gate_log,
         tests_passed=1493,
         coverage_percent=98.5,
@@ -98,6 +99,8 @@ def test_attestation_errors_for_missing_inputs_and_non_git_root(tmp_path):
         attestation.directory_digests(tmp_path / "missing_dir")
     with pytest.raises(attestation.AttestationError, match="gate_tier"):
         attestation.build_attestation(root=ROOT, gate_tier="invalid")
+    with pytest.raises(attestation.AttestationError, match="gate_exit_code is required"):
+        attestation.build_attestation(root=ROOT)
     with pytest.raises(attestation.AttestationError, match="git rev-parse"):
         attestation.git_state(tmp_path / "not-a-git-directory")
     assert attestation._package_version("no-such-distribution-xyz") == "unknown"
@@ -105,7 +108,19 @@ def test_attestation_errors_for_missing_inputs_and_non_git_root(tmp_path):
 
 def test_cli_attest_writes_and_verifies_an_attestation(tmp_path, capsys):
     target = tmp_path / "local-attestation.json"
-    code = main(["attest", "--output", str(target), "--tests", "1493", "--coverage", "98.1"])
+    code = main(
+        [
+            "attest",
+            "--output",
+            str(target),
+            "--gate-exit-code",
+            "0",
+            "--tests",
+            "1493",
+            "--coverage",
+            "98.1",
+        ]
+    )
     out = capsys.readouterr().out
     assert code == 0 and target.is_file() and "wrote " in out
 
@@ -120,3 +135,25 @@ def test_cli_attest_writes_and_verifies_an_attestation(tmp_path, capsys):
     code = main(["attest", "--verify", str(target)])
     out = capsys.readouterr().out
     assert code == 1 and "gate did not pass" in out
+
+
+def test_cli_attest_requires_the_gate_exit_code(tmp_path, capsys):
+    target = tmp_path / "attestation.json"
+    code = main(["attest", "--output", str(target)])
+    assert code == 2
+    assert "gate-exit-code" in capsys.readouterr().err
+    assert not target.exists()
+
+
+def test_verify_rejects_inconsistent_gate_metadata():
+    record = attestation.build_attestation(root=ROOT, gate_exit_code=0)
+    record["gate"]["passed"] = False
+    record["gate"]["log_sha256"] = "not-a-digest"
+    record["gate"]["tests_passed"] = -1
+    record["gate"]["coverage_percent"] = 140
+
+    problems = attestation.verify_attestation(record, root=ROOT)
+    assert any("exit_code" in problem for problem in problems)
+    assert any("log_sha256" in problem for problem in problems)
+    assert any("tests_passed" in problem for problem in problems)
+    assert any("coverage_percent" in problem for problem in problems)
