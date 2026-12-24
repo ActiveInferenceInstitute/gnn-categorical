@@ -134,6 +134,10 @@ entries:
   kind: def
   relation: mirrors
   status: lean-checked-upstream
+  reviewed_source_sha256: 5e56d40d623ac93653c89f0fa9e2502ecd7207f0dfc06a4afe97ed999eea45b2
+  reviewed_statement: |-
+    noncomputable def posterior (prior : FiniteLaw α) (kernel : FiniteKernel α β)
+        (y : β) (hy : 0 < predictive prior kernel y) : FiniteLaw α
   note: Bayes posterior; the Lean positivity hypothesis becomes a MarkovError when the evidence mass is
     zero.
 - id: kernel_comp_assoc
@@ -184,6 +188,13 @@ entries:
   kind: theorem
   relation: instance-checks
   status: lean-checked-upstream
+  reviewed_source_sha256: 5e56d40d623ac93653c89f0fa9e2502ecd7207f0dfc06a4afe97ed999eea45b2
+  reviewed_statement: |-
+    theorem posterior_mul_predictive (prior : FiniteLaw α)
+        (kernel : FiniteKernel α β) (y : β)
+        (hy : 0 < predictive prior kernel y) (x : α) :
+        posterior prior kernel y hy x * predictive prior kernel y =
+          prior x * kernel x y
   note: Posterior mass times evidence compared with the joint mass at one outcome.
 - id: inversion_posterior
   python: categorical_gnn.inversion.rational_posterior

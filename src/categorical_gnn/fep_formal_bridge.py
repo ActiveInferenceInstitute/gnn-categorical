@@ -1,10 +1,10 @@
 """A checked crosswalk between this package and the FEP_Formal Lean sources.
 
 ``fep_formal`` ships its Lean 4 sources as package data. This module reads them as
-text. It does not compile Lean and it does not check any Lean proof: a Lean
-declaration is *lean-checked-upstream* at the pinned revision, and the only thing
-verified here is that the declaration named in ``data/crosswalk.yaml`` is declared in
-the packaged file and that the Python object named beside it exists.
+text. It checks that each named declaration and Python object exists. Selected
+entries also verify a reviewed declaration header and the SHA-256 of its source
+file, so refreshing the hash alone cannot clear statement drift. These
+checks do not compile Lean, run the Python instance checks or check any proof.
 
 Each crosswalk entry records one of three relations. ``mirrors``: the Python object
 re-implements the Lean definition. ``instance-checks``: the Python object compares both
@@ -19,6 +19,7 @@ of ``FEP.GnnDenotation.DiscreteConforms`` that can be read from the model hold.
 
 from __future__ import annotations
 
+import hashlib
 import importlib
 import importlib.metadata
 import importlib.resources
@@ -82,6 +83,8 @@ class CrosswalkEntry:
     status: str
     note: str
     source: str | None = None
+    reviewed_statement: str | None = None
+    reviewed_source_sha256: str | None = None
 
 
 @dataclass(frozen=True)
@@ -149,6 +152,8 @@ def _entry(index: int, item: dict[str, Any]) -> CrosswalkEntry:
         status=str(text("status")),
         note=str(text("note")),
         source=text("source", optional=True),
+        reviewed_statement=text("reviewed_statement", optional=True),
+        reviewed_source_sha256=text("reviewed_source_sha256", optional=True),
     )
 
 
@@ -217,10 +222,13 @@ def lean_declarations(path: Path) -> tuple[LeanDeclaration, ...]:
     name and are skipped. As in Lean, a scope still open at the end of the file is
     closed there, and an ``end`` with nothing open is an error.
     """
-    code = _strip_comments(path.read_text(encoding="utf-8"))
+    return _lean_declarations(_strip_comments(path.read_text(encoding="utf-8")).splitlines(), path)
+
+
+def _lean_declarations(lines: list[str], path: Path) -> tuple[LeanDeclaration, ...]:
     stack: list[tuple[str, str | None]] = []
     found: list[LeanDeclaration] = []
-    for number, line in enumerate(code.splitlines(), start=1):
+    for number, line in enumerate(lines, start=1):
         if scope := _SCOPE.match(line):
             keyword, name = scope["kw"], scope["name"]
             if keyword == "end":
@@ -324,9 +332,12 @@ def verify_crosswalk(crosswalk: Crosswalk | None = None) -> list[str]:
 
     For every entry: the fields are well formed, the Lean file exists in the installed
     package, the declaration is declared there with the stated kind and is not private,
-    and the Python path imports and is a class or callable. Entries with
-    ``no-lean-counterpart`` must name no Lean declaration. The installed version and
-    commit must equal the pin. An empty list means none of this found a fault.
+    and the Python path imports and is a class or callable. If a source fingerprint
+    is recorded, both the file digest and the reviewed declaration header must match.
+    Entries with ``no-lean-counterpart`` must name no Lean declaration. The
+    installed version and any recorded commit must
+    equal the pin. An empty list reports no faults in these checks, not a proof
+    or a successful Python instance check.
     """
     pin = crosswalk or load_crosswalk()
     problems: list[str] = []
@@ -345,7 +356,7 @@ def verify_crosswalk(crosswalk: Crosswalk | None = None) -> list[str]:
         root = formal_root()
     except BridgeError as error:
         return [*problems, str(error)]
-    cache: dict[str, dict[str, LeanDeclaration]] = {}
+    cache: dict[Path, _LeanFile] = {}
     seen: set[str] = set()
     for entry in pin.entries:
         label = f"entry {entry.id}"
@@ -373,37 +384,133 @@ def _check_fields(entry: CrosswalkEntry) -> list[str]:
             issues.append(f"unknown kind {entry.kind!r}")
         if entry.relation not in RELATIONS:
             issues.append(f"unknown relation {entry.relation!r}")
+    statement, digest = entry.reviewed_statement, entry.reviewed_source_sha256
+    if statement is not None or digest is not None:
+        if entry.status != "lean-checked-upstream":
+            issues.append("a source review requires a lean-checked-upstream entry")
+        if not statement or not statement.strip() or digest is None:
+            issues.append(
+                "a source review requires both reviewed_statement and reviewed_source_sha256"
+            )
+        if digest is not None and not re.fullmatch(r"[0-9a-f]{64}", digest):
+            issues.append("reviewed_source_sha256 is not a lowercase SHA-256 digest")
     return issues
 
 
-def _declared(
-    path: Path, cache: dict[str, dict[str, LeanDeclaration]]
-) -> dict[str, LeanDeclaration]:
-    key = str(path)
-    if key not in cache:
-        cache[key] = {d.name: d for d in lean_declarations(path)}
-    return cache[key]
+# The review pilot only supports the simple, explicitly typed headers used by its
+# definitions and theorems. In particular, don't guess where a term with its own
+# assignment (such as an unparenthesized `let`) ends.
+_HEADER_TOKEN = re.compile(r"\w+|[:*/<=>]+|\S")
+_HEADER_PUNCTUATION = frozenset({"(", ")", "[", "]", "{", "}", ":", "*", "/", "<", "="})
+_HEADER_UNSUPPORTED = frozenset({"let", "have", "match", "by", "do", "if", "fun", "show"})
+_HEADER_DELIMITERS = {"(": ")", "[": "]", "{": "}"}
 
 
-def _check_lean(
-    entry: CrosswalkEntry, root: Path, cache: dict[str, dict[str, LeanDeclaration]]
-) -> list[str]:
+def _review_header(
+    lines: list[str], start: int = 0, *, keyword: str | None = None
+) -> list[str] | None:
+    """Read a simple header, stopping at a top-level body marker in source only."""
+    if not lines:
+        return None
+    tokens: list[str] = []
+    closers: list[str] = []
+    type_start: int | None = None
+    indent = len(lines[start]) - len(lines[start].lstrip())
+    for index in range(start, len(lines)):
+        line = lines[index]
+        stripped = line.lstrip()
+        if (
+            keyword is not None
+            and index > start
+            and stripped
+            and len(line) - len(stripped) <= indent
+        ):
+            return None
+        for match in _HEADER_TOKEN.finditer(stripped):
+            token = match[0]
+            if token in {":=", "where"}:
+                if (
+                    keyword is not None
+                    and not closers
+                    and type_start is not None
+                    and len(tokens) > type_start
+                    and (token == ":=" or keyword == "def")
+                ):
+                    return tokens
+                return None
+            if token in _HEADER_UNSUPPORTED:
+                return None
+            if token in _HEADER_PUNCTUATION:
+                if token in _HEADER_DELIMITERS:
+                    closers.append(_HEADER_DELIMITERS[token])
+                elif token in (")", "]", "}"):
+                    if not closers or closers.pop() != token:
+                        return None
+                elif token == ":" and not closers:
+                    if type_start is not None:
+                        return None
+                    type_start = len(tokens) + 1
+            elif not token.isidentifier() and not token.isdecimal():
+                return None
+            tokens.append(token)
+    if keyword is None and not closers and type_start is not None and len(tokens) > type_start:
+        return tokens
+    return None
+
+
+@dataclass
+class _LeanFile:
+    declarations: dict[str, LeanDeclaration | None]
+    lines: list[str]
+    raw: bytes
+    sha256: str | None = None
+
+
+def _check_lean(entry: CrosswalkEntry, root: Path, cache: dict[Path, _LeanFile]) -> list[str]:
     assert entry.lean_file is not None and entry.lean_declaration is not None
     path = (root / entry.lean_file).resolve()
     if root.resolve() not in path.parents or not path.is_file():
         return [f"the Lean file {entry.lean_file} is not in the installed package"]
     try:
-        declared = _declared(path, cache)
-    except BridgeError as error:
+        if path not in cache:
+            raw = path.read_bytes()
+            lines = _strip_comments(raw.decode("utf-8").replace("\r\n", "\n")).splitlines()
+            declarations: dict[str, LeanDeclaration | None] = {}
+            for declaration in _lean_declarations(lines, path):
+                name = declaration.name
+                declarations[name] = None if name in declarations else declaration
+            cache[path] = _LeanFile(declarations, lines, raw)
+        source = cache[path]
+    except (BridgeError, OSError, UnicodeError) as error:
         return [str(error)]
-    found = declared.get(entry.lean_declaration)
+    name = entry.lean_declaration
+    if name not in source.declarations:
+        return [f"{name} is not declared in {entry.lean_file}"]
+    found = source.declarations[name]
     if found is None:
-        return [f"{entry.lean_declaration} is not declared in {entry.lean_file}"]
+        return [f"{name} is ambiguous in {entry.lean_file}"]
     issues = []
     if found.kind != entry.kind:
         issues.append(f"{entry.lean_declaration} is declared as {found.kind}, not {entry.kind}")
     if found.private:
         issues.append(f"{entry.lean_declaration} is private in {entry.lean_file}")
+    expected = entry.reviewed_source_sha256
+    if not issues and expected is not None:
+        review = f"{name} in {entry.lean_file} needs source review"
+        if source.sha256 is None:
+            source.sha256 = hashlib.sha256(source.raw).hexdigest()
+        if source.sha256 != expected:
+            issues.append(f"{review}: SHA-256 {source.sha256} differs from reviewed {expected}")
+        elif entry.reviewed_statement is not None:
+            header = (
+                _review_header(source.lines, found.line - 1, keyword=found.keyword)
+                if found.keyword in {"def", "theorem"}
+                else None
+            )
+            if header is None:
+                issues.append(f"{review}: cannot identify a supported declaration header")
+            elif header != _review_header(entry.reviewed_statement.splitlines()):
+                issues.append(f"{review}: reviewed_statement does not match the declaration header")
     return issues
 
 

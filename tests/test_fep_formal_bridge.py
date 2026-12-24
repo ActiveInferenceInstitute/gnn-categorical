@@ -6,6 +6,7 @@ whichever entry carries it. Nothing here compiles Lean: declarations are read fr
 packaged ``.lean`` sources as text.
 """
 
+import hashlib
 import sys
 import textwrap
 from dataclasses import replace
@@ -30,7 +31,14 @@ from categorical_gnn.fep_formal_bridge import (
     resolve_python,
     verify_crosswalk,
 )
-from categorical_gnn.markov import FiniteLaw, GenerativeModel, predicted_outcome, predicted_state
+from categorical_gnn.markov import (
+    FiniteKernel,
+    FiniteLaw,
+    GenerativeModel,
+    predicted_outcome,
+    predicted_state,
+    predictive,
+)
 
 CROSSWALK = load_crosswalk()
 PIN = "df800b541483e3fc8d9d65564679a32cfa5e8279"
@@ -100,6 +108,90 @@ def test_verify_crosswalk_finds_no_problems():
     assert verify_crosswalk() == []
 
 
+def test_same_name_with_a_stronger_hypothesis_needs_source_review(tmp_path):
+    entries = {entry.id: entry for entry in CROSSWALK.entries}
+    definition = entries["kernel_posterior"]
+    theorem = entries["kernel_posterior_mul_predictive"]
+
+    prior = FiniteLaw.from_tensor(("x0", "x1"), (F(1, 4), F(3, 4)))
+    kernel = FiniteKernel.from_tensor(prior.support, ("y0", "y1"), ((1, 0), (0, 1)))
+    # The instance passes at evidence below the newly required lower bound.
+    assert predictive(prior, kernel)("y0") == F(1, 4)
+    assert resolve_python(theorem.python)(prior, kernel, "y0")
+
+    source = tmp_path / theorem.lean_file
+    original = (formal_root() / theorem.lean_file).read_bytes()
+    source.write_bytes(original)
+    cache = {}
+    for entry in (definition, theorem):
+        assert bridge._check_lean(entry, tmp_path, cache) == []
+
+    binder = b"(hy : 0 < predictive prior kernel y) (x :"
+    stronger = b"(hy : 0 < predictive prior kernel y) (_tight : 1 / 2 < predictive prior kernel y)"
+    changed = original.replace(binder, stronger + b" (x :", 1)
+    assert changed != original
+    source.write_bytes(changed)
+
+    # The unchanged name and kind still resolve, but neither reviewed row accepts the file.
+    cache = {}
+    unreviewed = replace(theorem, reviewed_statement=None, reviewed_source_sha256=None)
+    assert bridge._check_lean(unreviewed, tmp_path, cache) == []
+    for entry in (definition, theorem):
+        assert any(
+            f"{entry.lean_declaration} in {entry.lean_file} needs source review" in problem
+            for problem in bridge._check_lean(entry, tmp_path, cache)
+        )
+
+    # Refreshing both fingerprints is not a review of the stronger hypothesis.
+    digest = hashlib.sha256(changed).hexdigest()
+    cache = {}
+    refreshed_definition = replace(definition, reviewed_source_sha256=digest)
+    assert bridge._check_lean(refreshed_definition, tmp_path, cache) == []
+    refreshed = replace(theorem, reviewed_source_sha256=digest)
+    assert any(
+        "reviewed_statement does not match the declaration header" in problem
+        for problem in bridge._check_lean(refreshed, tmp_path, cache)
+    )
+    assert theorem.reviewed_statement is not None
+    reviewed = " ".join(theorem.reviewed_statement.split()).replace(
+        binder.decode(), (stronger + b" (x :").decode()
+    )
+    assert (
+        bridge._check_lean(replace(refreshed, reviewed_statement=reviewed), tmp_path, cache) == []
+    )
+
+
+def test_source_review_refuses_ambiguous_scoped_declarations(tmp_path):
+    theorem = next(e for e in CROSSWALK.entries if e.id == "kernel_posterior_mul_predictive")
+    assert theorem.reviewed_statement is not None and theorem.lean_file is not None
+    original = (formal_root() / theorem.lean_file).read_bytes()
+    declaration = f"\n{theorem.reviewed_statement} := by assumption\n"
+    other_scope = original + f"\nnamespace Other\n{declaration}\nend Other\n".encode()
+    source = tmp_path / theorem.lean_file
+    source.write_bytes(other_scope)
+    assert (
+        bridge._check_lean(
+            replace(theorem, reviewed_source_sha256=hashlib.sha256(other_scope).hexdigest()),
+            tmp_path,
+            {},
+        )
+        == []
+    )
+    duplicate = (
+        other_scope
+        + (f"\nnamespace FEP.FiniteKernel\n{declaration}\nend FEP.FiniteKernel\n").encode()
+    )
+    source.write_bytes(duplicate)
+    assert any(
+        "is ambiguous" in problem
+        for problem in bridge._check_lean(
+            replace(theorem, reviewed_source_sha256=hashlib.sha256(duplicate).hexdigest()),
+            tmp_path,
+            {},
+        )
+    )
+
+
 # --- generic guards: every entry, mutated, is caught ---------------------------------------
 
 
@@ -158,6 +250,26 @@ def test_field_consistency_is_checked():
         assert verify_crosswalk(single(case)), case
     twice = Crosswalk(CROSSWALK.version, CROSSWALK.revision, (lean, lean))
     assert any("duplicate id" in p for p in verify_crosswalk(twice))
+
+
+def test_source_review_fields_require_a_complete_fingerprint_on_a_lean_entry():
+    reviewed = next(e for e in CROSSWALK.entries if e.reviewed_source_sha256)
+    gap = next(e for e in CROSSWALK.entries if e.status == "no-lean-counterpart")
+    cases = [
+        (replace(reviewed, reviewed_statement=None), "requires both"),
+        (replace(reviewed, reviewed_source_sha256=None), "requires both"),
+        (replace(reviewed, reviewed_source_sha256="0" * 63), "not a lowercase SHA-256 digest"),
+        (
+            replace(
+                gap,
+                reviewed_statement=reviewed.reviewed_statement,
+                reviewed_source_sha256=reviewed.reviewed_source_sha256,
+            ),
+            "requires a lean-checked-upstream entry",
+        ),
+    ]
+    for entry, message in cases:
+        assert any(message in problem for problem in verify_crosswalk(single(entry)))
 
 
 def test_the_pin_is_checked_against_the_installed_package():

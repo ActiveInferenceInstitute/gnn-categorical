@@ -10,11 +10,27 @@ FEP_Formal is a Lean 4 formalization of the Free Energy Principle and Active Inf
 - parses its declarations with their namespaces and requires the named declaration to be present,
 - imports the named Python object.
 
-It returns a list of problems, and the test suite requires the list to be empty. The check is over the whole table.
+It returns a list of problems, and the test suite requires the list to be empty. The lookup check is
+over the whole table.
 
-## What is not checked
+## Source review and proof evidence
 
-Nothing is compiled. A crosswalk entry says that a Lean declaration with that name exists at the pinned revision and that a Python object is its mirror, an instance check of it, or a counterpart at another scope. It does not say that the Python object has been proved equal to the Lean one. The status `lean-checked-upstream` means FEP_Formal's own build is the evidence for the Lean statement.
+The pilot rows are `FEP.FiniteKernel.posterior` and `FEP.FiniteKernel.posterior_mul_predictive`.
+Each records the reviewed statement and the SHA-256 of `finite_probability.lean` at the exact
+`fep_formal_revision` in the crosswalk. The verifier checks the file digest and compares the
+recorded statement with the resolved declaration's header, ignoring whitespace between tokens.
+Refreshing the digest alone does not clear a changed hypothesis. Ambiguous declarations and
+headers outside the pilot's supported syntax are rejected. Comments and unrelated edits in the
+same file still trigger a digest mismatch. This is a textual check, not a comparison of elaborated
+Lean types; it does not detect drift confined to imports or other files.
+
+| Evidence | What it establishes |
+|:--|:--|
+| `verify_crosswalk()` | The named declarations and Python objects resolve, and both the reviewed file digest and the recorded declaration headers match. |
+| `posterior_mul_predictive_holds` | The Bayes reconstruction equality holds on the supplied finite, exact-rational instance. A passing instance cannot certify the general theorem or clear a source-review failure. |
+| An upstream Lean build at the pinned revision | Kernel checking of the upstream statement. The `lean-checked-upstream` label refers to upstream evidence; this verifier does not run Lean or verify a build receipt. |
+
+A crosswalk match does not establish that the Python implementation is equivalent to the Lean one.
 
 ## Entries with no Lean counterpart
 
@@ -47,10 +63,13 @@ For a single product field, such as a prior or a preference vector, the file als
 3. Update `fep_formal_revision` and `fep_formal_version` in the
    [crosswalk](../src/categorical_gnn/data/crosswalk.yaml) against that revision.
 4. From the root, run `uv run --locked pytest tests/test_fep_formal_bridge.py`.
-   A renamed or removed upstream declaration appears as a named problem.
-   Follow the [Lean build instructions](../lean/README.md#build) to fetch the
+   A renamed or removed declaration appears as a named problem. For a changed
+   fingerprint, review the statements, hypotheses and Python mappings before
+   updating the reviewed statements and digests from the packaged sources.
+5. Follow the [Lean build instructions](../lean/README.md#build) to fetch the
    Mathlib cache, then run `lake build` and `lake env lean Audit.lean` from
    `lean/` to check this project's bridge against the refreshed dependency.
+   Keep the build and audit evidence separate from the source and instance checks.
 
 ## Factorized ontology annotations
 
