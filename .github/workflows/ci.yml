@@ -1,0 +1,76 @@
+name: CI
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Prerequisites (documented so the jobs can be reproduced locally):
+# - Python 3.14 (the only supported version in pyproject.toml) provisioned by uv.
+# - uv 0.13.12 with the committed uv.lock (`uv sync --locked`).
+# - Lean toolchain pinned in lean/lean-toolchain (leanprover/lean4:v4.36.0),
+#   installed by elan; Lean's Lake fetches Mathlib and the public FEP_Formal
+#   dependency at the revisions pinned in lean/lake-manifest.json.
+jobs:
+  python:
+    name: python (lint, types, tests, gate)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.12"
+          python-version: "3.14"
+      - name: Install the locked Python 3.14 environment
+        run: uv sync --locked
+      - name: Local qualification gate (ruff, mypy, pytest, instance checks, build)
+        run: bash scripts/gate.sh
+      - name: Generated artifact drift
+        run: |
+          git diff --exit-code
+          test -z "$(git status --porcelain)" || { git status --short; exit 1; }
+
+  lean:
+    name: lean (Mathlib cache, build, audit)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install elan (pinned leanprover/elan@0e36a07b)
+        shell: bash
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/0e36a07b9bbcc5381fa6250df109f9a4f94d7bac/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Install the pinned Lean toolchain
+        working-directory: lean
+        run: elan toolchain install "$(cat lean-toolchain)"
+      - name: Fetch the Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - name: Build the Lean library
+        working-directory: lean
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee "$RUNNER_TEMP/lake-build.txt"
+      - name: Run the audit and compare with the committed output
+        working-directory: lean
+        run: |
+          lake env lean Audit.lean > "$RUNNER_TEMP/audit-output.txt"
+          diff -u audit-output.txt "$RUNNER_TEMP/audit-output.txt"
+      - name: Generated artifact drift
+        run: |
+          git diff --exit-code
+          test -z "$(git status --porcelain)" || { git status --short; exit 1; }
