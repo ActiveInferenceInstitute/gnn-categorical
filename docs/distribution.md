@@ -68,7 +68,7 @@ From a clean checkout of the two public projects, build into the same empty dire
 ```sh
 wheelhouse="$(mktemp -d)"
 git clone https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git "$wheelhouse/core"
-git -C "$wheelhouse/core" checkout --detach 9c8c9a21732c0e705ae64fae0972fb0f836e4676
+git -C "$wheelhouse/core" checkout --detach 5f1c4bff16f1cb36b22dc3f9869732fcd43f6a0a
 git clone https://github.com/ActiveInferenceInstitute/fep_formal.git "$wheelhouse/formal"
 git -C "$wheelhouse/formal" checkout --detach df800b541483e3fc8d9d65564679a32cfa5e8279
 echo 'setuptools==84.2.1' > "$wheelhouse/build-constraints.txt"
