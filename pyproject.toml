@@ -41,7 +41,7 @@ required-environments = [
 ]
 
 [tool.hatch.build.targets.sdist]
-exclude = ["/.aii", "/lean/.lake"]
+exclude = ["/.aii", "/lean/.lake", "/.github/workflows/ci.yml"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/categorical_gnn"]
