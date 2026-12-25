@@ -12,7 +12,7 @@ The docxology/template pipeline places a generated cover and [four graphical abs
 | `05_gnn.md` | writing GNN files, GNN's canonical reading, tying and structural hypotheses |
 | `06_fep_formal.md` | the bridge to FEP_Formal and the Lean library |
 | `07_discussion.md` | what the presentation adds, limits, conclusion |
-| `08_reproducibility.md` | software and how to regenerate everything |
+| `08_reproducibility.md` | software, how to regenerate everything, availability and authorship |
 | `config.yaml` | title, authors and render settings |
 | `preamble.md` | LaTeX preamble |
 | `references.bib` | bibliography; every entry has a DOI resolved at its registry |
