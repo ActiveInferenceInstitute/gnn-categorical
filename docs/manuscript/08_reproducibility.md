@@ -46,4 +46,4 @@ The package, the models, the Lean library and the sources of this paper are in t
 
 ## Authorship and AI assistance {#sec:authorship}
 
-Daniel Ari Friedman is the named author. AI tools, including Claude, assisted with numerical checks, literature search, figures and writing. This is a preprint. The computational checks do not constitute independent peer review.
+Daniel Ari Friedman is the named author. AI tools assisted with numerical checks, literature search, figures and writing. This is a preprint. The computational checks do not constitute independent peer review.
