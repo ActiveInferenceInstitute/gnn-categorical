@@ -163,7 +163,7 @@ The [illustrated reading guide](docs/visual-abstracts.md) traces the generated c
 
 | Source | Pin |
 |:--|:--|
-| Generalized Notation Notation | `9c8c9a21732c0e705ae64fae0972fb0f836e4676` (typed extraction contract, following 6.0.0) |
+| Generalized Notation Notation | `5f1c4bff16f1cb36b22dc3f9869732fcd43f6a0a` (typed extraction contract, following 6.0.0) |
 | FEP_Formal | `df800b541483e3fc8d9d65564679a32cfa5e8279` (version 2.2.0) |
 | Lean toolchain and Mathlib | `leanprover/lean4:v4.36.0`, Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` (the pins of FEP_Formal); `lean/` requires FEP_Formal's Lean package at the same commit as the Python dependency |
 | docxology/template renderer | see `TEMPLATE_REVISION` in `scripts/render_manuscript.py` |
