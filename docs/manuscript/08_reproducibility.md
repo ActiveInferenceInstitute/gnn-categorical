@@ -3,7 +3,7 @@
 The package `categorical_gnn` is a standalone Python distribution. It parses GNN files with the Generalized Notation Notation package at revision `{{GNN_REVISION}}` and reads Lean sources from FEP_Formal {{FEP_FORMAL_VERSION}} at revision `{{FEP_FORMAL_REVISION}}`. Both are pinned by commit in the lock file. This manuscript is rendered by the docxology template pipeline at a pinned revision [@friedman2026template].
 
 | Module | Contents |
-|:--|:--|
+|:-----------------------------|:-------------------------------------------------|
 | `logic` | signatures, coherent formulas, sequents, theories, fragment classification |
 | `structures` | set-valued structures, validity, homomorphisms, exhaustive enumeration |
 | `category`, `schema` | presented categories, instances, natural transformations, schema theories |
@@ -39,3 +39,11 @@ uv run --locked python scripts/build.py --output output/build
 The composition command reproduces Section [-@sec:routedprediction]. Its result appears under `routed_composition` in the full ledger with both exact predictions, the output labels, the full manifest and model digests, and the upstream prediction theorem revision. The `directional_fisher` entry records the chosen prior direction, stage slopes, scores, information and losses.
 
 The last command needs a prepared checkout of the template at the pinned revision, named by the environment variable `TEMPLATE_ROOT`. The repository README gives the commands to prepare it. The build writes the ledger, the manuscript variables, the figures, the PDF and HTML editions and a render report with the digest of every input. The `--slow` flag reruns and commits the package's opt-in slow tier of enumeration checks; the build refuses to proceed if the committed result is missing or stale against the `inversion` module's current source.
+
+## Availability {#sec:availability}
+
+The package, the models, the Lean library and the sources of this paper are in the [public repository](https://github.com/ActiveInferenceInstitute/gnn-categorical). Its tagged releases are archived on Zenodo [@friedman2026categorical]. The repository, including this text and its figures, is available under the Apache License. The notices file names the source and the license of the upstream example models. The public history of FEP_Formal was rewritten after this pin was set. The commit `f46e57790cb2` on its current main branch has the same Git tree as the pinned revision, so the source files are identical.
+
+## Authorship and AI assistance {#sec:authorship}
+
+Daniel Ari Friedman is the named author. AI tools, including Claude, assisted with numerical checks, literature search, figures and writing. This is a preprint. The computational checks do not constitute independent peer review.

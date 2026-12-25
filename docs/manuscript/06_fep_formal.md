@@ -39,7 +39,7 @@ The repository carries a Lean library that proves statements made above, each in
 Table [-@tbl:lean] maps each statement to its Lean declaration and gives the scope in which it is proved. Where the scope is narrower than the statement in the text, the text's proof and the instance checks carry the rest.
 
 | Statement | Lean declaration | Scope proved |
-|:------------|:--------------------------------|:------------------------------|
+|:------------|:----------------------------|:------------------------------------------------------|
 {{LEAN_STATEMENT_ROWS}}
 
 : Statements of this paper proved in the repository's Lean library. {#tbl:lean}

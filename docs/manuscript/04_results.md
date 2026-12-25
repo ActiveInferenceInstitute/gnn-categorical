@@ -7,7 +7,7 @@ All numbers in this section are read from a ledger that the package computes fro
 The repository carries {{MODEL_COUNT}} discrete models copied unchanged from the GNN example collection at the pinned revision `{{GNN_REVISION}}`. Table [-@tbl:models] lists them with the size of their connection schemas. Every schema theory falls in the fragment with sorts and unary operations only, as [@thm:schema] predicts. Figure [-@fig:schema] draws one schema in full and Figure [-@fig:gallery] shows six more.
 
 | Model | File | Variables | Directed | Undirected | Entries | Fragment |
-|:--------------------------|:--------------------------|----------:|---------:|-----------:|--------:|:---------|
+|:----------------------|:---------------------------------|-----------:|----------:|-------------:|--------:|:-----------|
 {{MODEL_TABLE_ROWS}}
 
 : GNN models and their connection schemas. Directed connections become arrows and undirected connections become spans. Entries is the number of tensor entries, the dimension of the architecture. {#tbl:models}
@@ -57,7 +57,7 @@ Figure [-@fig:columns] puts the three sizes of deviation on one axis. Columns th
 Table [-@tbl:prediction] gives the evaluation reduct of each authored model over the rationals: the outcome values $\sum_s A(o,s) D(s)$, with any law sequent of $\mathbb{T}_{\mathrm{law}}$ that the result fails over the rationals and over exact floating point. By [@prop:evaluation] no such failure can occur over the rationals for a model of the stochastic theory. A failure over the rationals therefore marks a model that is not stochastic, and its predicted values inherit the missing or surplus mass of its tensors.
 
 | Model | Predicted outcome values (rationals) | Fails, rationals | Fails, float |
-|:------------------------|:--------------------------------|:----------------|:-------------|
+|:--------------------|:----------------------------------------------------|:--------------|:-----------|
 {{PREDICTION_SUMMARY_ROWS}}
 
 : Evaluation reducts of the authored models. {#tbl:prediction}
@@ -79,7 +79,7 @@ How much of a change in the prior reaches the readout? We perturb the prior in d
 The general statements of Section [-@sec:background] are cited or proved there, and [@prop:inversion] is proved in Section [-@sec:inversion]. The package also checks each one on small finite cases by listing every structure of a signature and filtering. Table [-@tbl:enumeration] gives the scope and the outcome of each check. These are instance checks, and their value is that they exercise the implementation against the statements on cases small enough to exhaust.
 
 | Check | Statement | Observed | Result |
-|:-------------|:------------------------------------|:---------------------------|:------|
+|:------------------------|:-------------------------------------|:------------------------|:--------|
 {{ENUMERATION_ROWS}}
 
 : Exhaustive instance checks. Every count is computed by enumeration. {#tbl:enumeration}

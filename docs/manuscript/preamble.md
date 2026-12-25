@@ -19,5 +19,8 @@ Sections, equations, figures, tables and formal statements use native counters.
 \definecolor{TheoryInk}{HTML}{242424}
 \titleformat{\section}{\Large\sffamily\bfseries\color{TheoryInk}}{\thesection}{1em}{}
 \titleformat{\subsection}{\large\sffamily\bfseries\color{TheoryInk}}{\thesubsection}{1em}{}
-\hypersetup{colorlinks=true,linkcolor=TheoryInk,citecolor=TheoryInk,urlcolor=TheoryInk}
+\hypersetup{colorlinks=true,linkcolor=red,citecolor=red,urlcolor=red}
+\usepackage{etoolbox}
+\AtBeginEnvironment{longtable}{\footnotesize}
+\pretocmd{\section}{\needspace{9\baselineskip}}{}{}
 ```

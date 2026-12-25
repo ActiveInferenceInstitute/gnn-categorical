@@ -387,7 +387,7 @@ entries:
     lean_declaration: CategoricalGnn.ManySorted.Factorized.BoundDesc.FactorizedConforms.model
     lean_file: CategoricalGnn/FactorizedConforms.lean
     python: categorical_gnn.factorized.conformance
-    scope: "A conformance predicate for the description of a bound file, stated in this project with FEP_Formal's document type and lookups and distinct from FEP_Formal's stricter FEP.GnnFactorized.FactorizedConforms: the document is well formed, declares each likelihood, transition tensor and prior and each recorded habit with the dimensions a description gives, and parameterizes them, and the rational tensors are lawful. A conforming document's tensors, read in the layout, are a model of the stochastic theory, and FEP_Formal's joint payload of the tensors cast to the reals meets the likelihood, transition and initial-state payload fields of DiscreteConforms (FactorizedConforms.joint). Under extra hypotheses supplying FEP_Formal's missing shape, a conforming document meets FEP_Formal's own predicate too (FactorizedConforms.upstream, below); the converse is not proved. By issue 11 option C, the predicate requires every tensor it names (A, B, D and any recorded E) to carry a non-empty ActInfOntologyAnnotation entry (hasOntology), while leaving preference tensors unconstrained. Both multi_agent_coordination.md and tmaze_epistemic.md (whose A_rew reads both s_loc and s_ctx) are proved to conform in BoundConforms.lean, and factorized.conformance mirrors declaration dims, parameterization, ontology coverage, well-formedness and lawfulness in Python."
+    scope: "A conformance predicate for the description of a bound file, stated in this project with FEP_Formal's document type and lookups and distinct from FEP_Formal's stricter FEP.GnnFactorized.FactorizedConforms: the document is well formed, declares each likelihood, transition tensor and prior and each recorded habit with the dimensions a description gives, and parameterizes them, and the rational tensors are lawful. A conforming document's tensors, read in the layout, are a model of the stochastic theory, and FEP_Formal's joint payload of the tensors cast to the reals meets the likelihood, transition and initial-state payload fields of DiscreteConforms (FactorizedConforms.joint). Under extra hypotheses supplying FEP_Formal's missing shape, a conforming document meets FEP_Formal's own predicate too (FactorizedConforms.upstream, below); the converse is not proved. The predicate requires every tensor it names (A, B, D and any recorded E) to carry a non-empty ActInfOntologyAnnotation entry (hasOntology), while leaving preference tensors unconstrained. Both multi_agent_coordination.md and tmaze_epistemic.md (whose A_rew reads both s_loc and s_ctx) are proved to conform in BoundConforms.lean, and factorized.conformance mirrors declaration dims, parameterization, ontology coverage, well-formedness and lawfulness in Python."
   - id: factorized_conforms_upstream
     manuscript: sec:factorized
     lean_declaration: CategoricalGnn.ManySorted.Factorized.BoundDesc.FactorizedConforms.upstream
@@ -399,7 +399,7 @@ entries:
     lean_declaration: CategoricalGnn.ManySorted.Factorized.BoundDesc.Binds.toConforms
     lean_file: CategoricalGnn/FactorizedConforms.lean
     python: categorical_gnn.factorized.conformance
-    scope: "Certificate-checking split (issue 10): a decidable BoundDesc.Binds document-to-description certificate combined with WellFormed doc and t.Lawful yields BoundDesc.FactorizedConforms."
+    scope: "A decidable BoundDesc.Binds document-to-description certificate combined with WellFormed doc and t.Lawful yields BoundDesc.FactorizedConforms."
   - id: bound_file_conforms_multifactor
     manuscript: sec:factorized
     lean_declaration: CategoricalGnn.ManySorted.Factorized.BoundConforms.tmazeEpistemicConforms
@@ -411,7 +411,7 @@ entries:
     lean_declaration: CategoricalGnn.ManySorted.Factorized.BoundConforms.multiAgentCoordinationConforms
     lean_file: CategoricalGnn/BoundConforms.lean
     python: categorical_gnn.lean_library.bound_conforms
-    scope: "`multi_agent_coordination.md`, parsed into FEP_Formal's own GnnDocument AST by this project's gnn_document.py independently of the binding, is proved to meet FactorizedConforms for a Naming and a Tensors this file builds: every A, B and D tensor is a hand-written rational-valued Lean function matched on the Fin.mk constructor of its tensor index (plain Nat-literal patterns, since a numeral pattern or term at the bound file's own Fin nM/nF needs an OfNat instance that an opaque field projection does not supply), proved lawful by fin_cases and norm_num/simp. `bound_conforms` renders every well-formed conforming file in models/factorized/ (both multi_agent_coordination.md and multi-factor tmaze_epistemic.md), discharging BoundDesc.Binds (including issue 11 option C ontology coverage) and WellFormed by decide. The document's WellFormed is decided, not assumed; C is left unconstrained and no factor is given a habit, matching the two other example files."
+    scope: "`multi_agent_coordination.md`, parsed into FEP_Formal's own GnnDocument AST by this project's gnn_document.py independently of the binding, is proved to meet FactorizedConforms for a Naming and a Tensors this file builds: every A, B and D tensor is a hand-written rational-valued Lean function matched on the Fin.mk constructor of its tensor index (plain Nat-literal patterns, since a numeral pattern or term at the bound file's own Fin nM/nF needs an OfNat instance that an opaque field projection does not supply), proved lawful by fin_cases and norm_num/simp. `bound_conforms` renders every well-formed conforming file in models/factorized/ (both multi_agent_coordination.md and multi-factor tmaze_epistemic.md), discharging BoundDesc.Binds (including ontology coverage) and WellFormed by decide. The document's WellFormed is decided, not assumed; C is left unconstrained and no factor is given a habit, matching the two other example files."
   - id: coequalizer_models
     manuscript: sec:limits
     lean_declaration: CategoricalGnn.ManySorted.model_insert_eq_iff
@@ -447,13 +447,13 @@ entries:
     lean_declaration: CategoricalGnn.surprisal_le_recognitionFreeEnergy
     lean_file: CategoricalGnn/VariationalBridge.lean
     python: categorical_gnn.markov.variational_free_energy
-    scope: "Issue 26 direction 3: for a rational law D, a rational column-stochastic likelihood A with non-zero evidence at outcome o, and a rational recognition law Q, the outcome surprisal lower-bounds recognitionFreeEnergy (FEP_Formal's finiteKL plus surprisal, with Q, D, A cast to the reals). Does not carry policies or preferences."
+    scope: "For a rational law D, a rational column-stochastic likelihood A with non-zero evidence at outcome o, and a rational recognition law Q, the outcome surprisal lower-bounds recognitionFreeEnergy (FEP_Formal's finiteKL plus surprisal, with Q, D, A cast to the reals). Does not carry policies or preferences."
   - id: variational_free_energy_min_iff
     manuscript: sec:discussion
     lean_declaration: CategoricalGnn.recognitionFreeEnergy_eq_surprisal_iff
     lean_file: CategoricalGnn/VariationalBridge.lean
     python: categorical_gnn.inversion.rational_posterior
-    scope: "Issue 26 direction 3: at a rational law D and rational column-stochastic likelihood A with non-zero evidence at outcome o, recognitionFreeEnergy equals the surprisal lower bound exactly when Q cast to the reals agrees everywhere with the posterior relation's unique value (posterior_div). Minimizing posterior-form variational free energy over rational recognition laws is therefore equivalent to satisfying the posterior relation."
+    scope: "At a rational law D and rational column-stochastic likelihood A with non-zero evidence at outcome o, recognitionFreeEnergy equals the surprisal lower bound exactly when Q cast to the reals agrees everywhere with the posterior relation's unique value (posterior_div). Minimizing posterior-form variational free energy over rational recognition laws is therefore equivalent to satisfying the posterior relation."
   - id: factorized_marginal_inversion_field
     manuscript: sec:discussion
     lean_declaration: CategoricalGnn.ManySorted.Factorized.model_margInvTr_postTheory_field_iff
@@ -471,10 +471,10 @@ entries:
     lean_declaration: CategoricalGnn.ManySorted.Generative.model_indexed_iff_curry
     lean_file: CategoricalGnn/IndexedTransitions.lean
     python: categorical_gnn.indexed.as_single_factor
-    scope: "Issue 23 exogenous regime/phase currying: over Q, currying an exogenous index k : K with u : U into the control sort K x U of the single-factor stochastic theory gives a model iff A, every (k, u) transition slice, D, and E are stochastic."
+    scope: "Exogenous regime or phase currying: over Q, currying an exogenous index k : K with u : U into the control sort K x U of the single-factor stochastic theory gives a model iff A, every (k, u) transition slice, D, and E are stochastic."
   - id: indexed_horizon_rollout
     manuscript: sec:gnn
     lean_declaration: CategoricalGnn.rollout_predict_isLaw
     lean_file: CategoricalGnn/IndexedTransitions.lean
     python: categorical_gnn.indexed.horizon_prediction_interpretation
-    scope: "Issue 23 multi-step non-stationary rollout: over any ordered commutative semiring, pushing a law D through any finite schedule of column-stochastic slices B k u (rollout_isLaw, rollout_eq_push_rolloutKernel) and then through a column-stochastic likelihood A yields an outcome law."
+    scope: "Multi-step non-stationary rollout: over any ordered commutative semiring, pushing a law D through any finite schedule of column-stochastic slices B k u (rollout_isLaw, rollout_eq_push_rolloutKernel) and then through a column-stochastic likelihood A yields an outcome law."
