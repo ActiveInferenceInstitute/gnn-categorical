@@ -10,12 +10,13 @@ The work is connected to FEP_Formal, a Lean formalization of the Free Energy Pri
 
 ## Contributions and their status {#sec:contributions}
 
-Every claim in this paper has one of five statuses.
+Every claim in this paper has one of six statuses.
 
 - **Cited.** A theorem of a cited source, used as stated there.
 - **Instance-checked.** A statement verified here by exhaustive enumeration or exact computation on specific finite cases. An instance check is evidence about those cases. It is not a proof of the general statement.
 - **Lean-checked.** A theorem of the Lean library in this repository, proved against Mathlib with no placeholder and no added axiom, in the scope stated beside it. Where the scope is narrower than the statement in the text, the text says so.
 - **Lean-checked upstream.** A declaration in FEP_Formal at the pinned revision. This project reads the Lean sources and does not rebuild them.
+- **Proposition.** A statement proved by hand in the manuscript, with its proof in the text; instance checks are kept distinct.
 - **Analogy.** A structural correspondence that is argued and not formalized.
 
 With that vocabulary, the contributions are these.

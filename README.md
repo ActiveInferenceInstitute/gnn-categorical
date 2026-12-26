@@ -1,6 +1,6 @@
 # Categorical GNN
 
-**Cite v2026.12.16** · [Version DOI 10.5281/zenodo.25308160](https://doi.org/10.5281/zenodo.25308160) · [All versions](https://doi.org/10.5281/zenodo.25308159) · [Source and Python packages](https://github.com/ActiveInferenceInstitute/gnn-categorical/releases/tag/v2026.12.16)
+**Cite v2026.12.16** · [Version DOI 10.5281/zenodo.25308160](https://doi.org/10.5281/zenodo.25308160) · [Preprint DOI 10.5281/zenodo.25644609](https://doi.org/10.5281/zenodo.25644609) · [All versions](https://doi.org/10.5281/zenodo.25308159) · [Source and Python packages](https://github.com/ActiveInferenceInstitute/gnn-categorical/releases/tag/v2026.12.16)
 
 Generative models written in [Generalized Notation Notation](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation) (GNN), presented as models of coherent theories.
 

@@ -1,5 +1,6 @@
 """Wheel metadata must carry the same source pins as the locked checkout."""
 
+import re
 import subprocess
 import tomllib
 import zipfile
@@ -28,6 +29,20 @@ def test_pyproject_declares_direct_references_for_the_source_pins():
         assert dependency.endswith(sources[name]["rev"])
         assert f"git+{sources[name]['git']}@{sources[name]['rev']}" in dependency
     assert project["tool"]["hatch"]["metadata"]["allow-direct-references"] is True
+
+
+def test_distribution_guide_records_the_same_source_pins():
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    sources = project["tool"]["uv"]["sources"]
+    guide = (ROOT / "docs" / "distribution.md").read_text(encoding="utf-8")
+    recorded = re.findall(r"^Requires-Dist: (\S+) @ (\S+)$", guide, flags=re.MULTILINE)
+    assert len(recorded) == len(SOURCE_DEPENDENCIES)
+    revisions = dict(recorded)
+    pins = (ROOT / "requirements-source-pins.txt").read_text(encoding="utf-8").splitlines()
+    for name in SOURCE_DEPENDENCIES:
+        expected = f"git+{sources[name]['git']}@{sources[name]['rev']}"
+        assert revisions[name] == expected
+        assert f"{name} @ {expected}" in pins
 
 
 def test_wheel_metadata_carries_the_source_pins(tmp_path):

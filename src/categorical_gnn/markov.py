@@ -1,6 +1,6 @@
 """The finite stochastic layer of FEP_Formal, mirrored exactly in Python.
 
-FEP_Formal (``fep_formal`` 2.1.0 at the pinned revision) defines finite probability
+FEP_Formal (``fep_formal`` 2.2.0 at the pinned revision) defines finite probability
 laws, normalized Markov kernels, a category of finite kernels with a predictive
 functor, and a finite active-inference ``GenerativeModel``. This module re-implements
 that layer with the same names and the same orientation conventions, using exact
