@@ -1,5 +1,7 @@
 # Manuscript
 
+**Preprint** · [DOI 10.5281/zenodo.25644609](https://doi.org/10.5281/zenodo.25644609)
+
 The docxology/template pipeline places a generated cover and [four graphical abstracts](../visual-abstracts.md) before the contents and numbered sections. Each opening page has one heading, a caption from the ledger and a generated figure. The configuration declares the page order for PDF and HTML.
 
 | File | Section |

@@ -19,6 +19,16 @@ keywords:
   - coherent logic
   - categorical logic
 references:
+  - type: unpublished
+    title: "Generative Models as Models of Coherent Theories: Generalized Notation Notation, functorial schemas, and the FEP_Formal bridge"
+    authors:
+      - family-names: Friedman
+        given-names: Daniel Ari
+        orcid: "https://orcid.org/0000-0001-6232-9096"
+        affiliation: Active Inference Institute
+    year: 2026
+    doi: "10.5281/zenodo.25644609"
+    notes: Preprint that describes this software.
   - type: article
     title: "Presenting Neural Networks via Coherent Functors"
     authors:
