@@ -33,7 +33,7 @@ from typing import Any
 import yaml
 
 from . import gnn_document
-from .gnn_io import GnnModel, action_outer
+from .gnn_io import GnnModel, action_outer, declared_reading
 from .markov import MarkovError, decimal
 
 KINDS = frozenset({"structure", "def", "theorem", "instance"})
@@ -583,8 +583,9 @@ def ontology_conformance(model: GnnModel) -> OntologyReport:
     ``A[outcome, state]``, ``B[next, previous, policy]``, ``C[outcome]``, ``D[state]``
     and ``E[policy]`` with consistent sizes. ``A`` columns, ``B`` columns over the next
     state, and ``C``, ``D`` and ``E`` must each be non-negative and sum to exactly one
-    over the decimal reading. ``B`` is read in its declared order, as
-    :func:`categorical_gnn.gnn_io.load` keeps it. ``well_formed`` is
+    over the decimal reading. A three-axis ``B`` is read in the order
+    ``ModelParameters`` declares, moved into ``[next][previous][policy]``; when no order
+    is declared it is read as nested. ``well_formed`` is
     :func:`categorical_gnn.gnn_document.is_well_formed` over the file's own sections,
     parsed independently of ``model`` by :func:`categorical_gnn.gnn_document.load_document`.
     """
@@ -592,7 +593,8 @@ def ontology_conformance(model: GnnModel) -> OntologyReport:
     bindings = tuple(
         BindingCheck(v, term, _term(model.ontology.get(v))) for v, term in FIELD_BINDINGS
     )
-    a, b = model.tensors.get("A"), model.tensors.get("B")
+    tensors_in = declared_reading(model).tensors
+    a, b = tensors_in.get("A"), tensors_in.get("B")
     a_dims, b_dims = _dims(a) if a is not None else (), _dims(b) if b is not None else ()
     sizes: dict[str, int] = {}
     if len(a_dims) == 2:
@@ -602,7 +604,7 @@ def ontology_conformance(model: GnnModel) -> OntologyReport:
     for name in ("previous state", "next state"):
         if "state" in sizes:
             sizes[name] = sizes["state"]
-    tensors = tuple(_check_tensor(v, model.tensors.get(v), sizes) for v, _ in FIELD_BINDINGS)
+    tensors = tuple(_check_tensor(v, tensors_in.get(v), sizes) for v, _ in FIELD_BINDINGS)
     return OntologyReport(
         model.name,
         bindings,

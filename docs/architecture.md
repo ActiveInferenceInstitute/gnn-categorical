@@ -56,7 +56,7 @@ flowchart TB
     bridge --> lean --> analysis
 ```
 
-The kernel is `logic`, `structures`, `category`, `schema`, `hardcode`, `morphisms`, `arithmetic` and `generative`. It depends only on the standard library. `gnn_io` and `gnn_canonical` are the only modules that import the GNN package, and `fep_formal_bridge` is the only one that reads FEP_Formal.
+The kernel is `logic`, `structures`, `category`, `schema`, `hardcode`, `morphisms`, `arithmetic` and `generative`. It depends only on the standard library. `gnn_io` and `gnn_canonical` import the GNN package (`gnn_canonical` does so inside functions), `analysis` imports `gnn.model_record.gnn_identity` lazily inside `pin_of`, and `fep_formal_bridge` is the only module that reads FEP_Formal.
 
 ## Design decisions
 
@@ -68,7 +68,7 @@ The kernel is `logic`, `structures`, `category`, `schema`, `hardcode`, `morphism
 
 **`unit` is a predicate of the arithmetic.** Exact and tolerant normalization are two interpretations of one symbol, so one stochastic theory covers both.
 
-**The declared axis order is kept.** `gnn_io.load` keeps a `B` literal in the order GNN declares, `B[next, previous, action]`. `gnn_io.action_outer` gives the other reading. The stochastic theory decides between them; the loader does not guess.
+**The declared axis order is kept.** `gnn_io.load` keeps a `B` literal as nested and records the `b_tensor_order` declaration from `ModelParameters`. `gnn_io.declared_reading` moves a declared literal into GNN's canonical `B[next, previous, action]` order (and treats an undeclared literal as canonical); `gnn_io.action_outer` gives the action-first reading. Analysis and ontology conformance read the declared order, and the stochastic theory decides which reading is a model; the loader does not guess.
 
 **Hard coding of large arithmetics is counted, not written.** For floating point and the rationals the hard-coding axioms are not materialized. The architecture theory records this in `Theory.notes`. For grid and modular arithmetics every axiom is generated.
 
@@ -76,10 +76,10 @@ The kernel is `logic`, `structures`, `category`, `schema`, `hardcode`, `morphism
 
 1. `analysis.build_ledger()` loads each file in `models/`, builds the theories over each arithmetic, decides every sequent, takes evaluation reducts and runs the exhaustive instance checks.
 2. `build.variables()` turns the ledger into manuscript variables and adds crosswalk counts, the Lean library's record, the combined findings (classification, GNN comparison, export, tying), the test count and quoted facts about the exemplar.
-3. `build.check_manuscript()` refuses typed numerals and undefined variables.
+3. `build.check_manuscript()` refuses typed numerals, undefined variables and malformed placeholders.
 4. `build.make_figures()` draws the figures.
 5. `scripts/render_manuscript.py` hydrates the manuscript and calls the pinned template renderer.
-6. `attestation.build_attestation()` (`categorical-gnn attest`) binds the Git commit and tree, environment, gate outcome, Lean receipt verification (separate from any fresh `lake build` record) and corpus digests into a deterministic JSON record.
+6. `attestation.build_attestation()` (`categorical-gnn attest`) binds the Git commit and tree, working-tree status, environment and pins, gate outcome, Lean receipt verification (separate from any fresh `lake build` record), corpus and manuscript digests, and optional artifacts into a deterministic JSON record.
 
 
 ## Reading tensor axes across the package boundary

@@ -1,5 +1,6 @@
 name: CI
 
+# The local commands in AGENTS.md remain the release qualification path.
 permissions:
   contents: read
 
@@ -7,6 +8,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -21,8 +23,10 @@ concurrency:
 jobs:
   python:
     name: python (lint, types, tests, gate)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
+    env:
+      MPLBACKEND: Agg
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,6 +35,7 @@ jobs:
         with:
           version: "0.13.12"
           python-version: "3.14"
+          enable-cache: true
       - name: Install the locked Python 3.14 environment
         run: uv sync --locked
       - name: Local qualification gate (ruff, mypy, pytest, instance checks, build)
@@ -43,11 +48,16 @@ jobs:
   lean:
     name: lean (Mathlib cache, build, audit)
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Cache the elan toolchain
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.elan
+          key: elan-${{ hashFiles('lean/lean-toolchain') }}
       - name: Install elan (pinned leanprover/elan@0e36a07b)
         shell: bash
         run: |
@@ -57,6 +67,14 @@ jobs:
       - name: Install the pinned Lean toolchain
         working-directory: lean
         run: elan toolchain install "$(cat lean-toolchain)"
+      - name: Restore the Lean build cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            lean/.lake/build
+            lean/.lake/packages/FepSketches/.lake/build
+          key: lean-build-${{ hashFiles('lean/lean-toolchain', 'lean/lakefile.lean', 'lean/lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: lean-build-${{ hashFiles('lean/lean-toolchain', 'lean/lakefile.lean', 'lean/lake-manifest.json') }}-
       - name: Fetch the Mathlib cache
         working-directory: lean
         run: lake exe cache get
@@ -74,3 +92,11 @@ jobs:
         run: |
           git diff --exit-code
           test -z "$(git status --porcelain)" || { git status --short; exit 1; }
+      - name: Save the Lean build cache
+        if: github.ref == 'refs/heads/main' && success()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            lean/.lake/build
+            lean/.lake/packages/FepSketches/.lake/build
+          key: lean-build-${{ hashFiles('lean/lean-toolchain', 'lean/lakefile.lean', 'lean/lake-manifest.json') }}-${{ github.sha }}

@@ -38,7 +38,7 @@ The standard gate reuses that file and checks it for staleness during the build.
 ## Rules that hold everywhere
 
 - **Presentations, not categories.** The code builds finite presentations of theories and decides satisfaction in set-valued structures. Never claim that it constructs a syntactic category, a coherent functor or a 2-colimit.
-- **Five claim statuses.** cited, instance-checked, lean-checked, lean-checked-upstream, analogy. An enumeration is never called a theorem or a proof. See `docs/claims.md`.
+- **Six claim statuses.** cited, instance-checked, lean-checked, lean-checked-upstream, proposition, analogy. An enumeration is never called a theorem or a proof. See `docs/claims.md`.
 - **Evaluation, not inference.** The reduct of a model along an interpretation is the evaluation reduct or prediction. The word inference is reserved for inverting a model on data.
 - **The manuscript lives in `docs/manuscript/`.** Its sections, bibliography and render configuration are there, not at the repository root.
 - **No typed numbers in the manuscript.** Every number is a `{{TOKEN}}` from the ledger. `categorical_gnn.ledger.scan_literals` gates the build. Add a value to `analysis.py` or `build.py`, never to the prose.
@@ -57,14 +57,14 @@ The standard gate reuses that file and checks it for staleness during the build.
 | Interpretations, reducts, colimits | `morphisms.py` |
 | The three theories of a generative model | `generative.py` |
 | Results and manuscript variables | `analysis.py`, `ledger.py`, `build.py` |
-| Lean crosswalk | `fep_formal_bridge.py`, `data/crosswalk.yaml` |
-| This repository's Lean library | `lean/`, `lean_library.py`, `data/lean_statements.yaml` |
+| Lean crosswalk | `fep_formal_bridge.py`, `src/categorical_gnn/data/crosswalk.yaml` |
+| This repository's Lean library | `lean/`, `lean_library.py`, `src/categorical_gnn/data/lean_statements.yaml` |
 | Release verification | `docs/distribution.md` |
 - Write American English everywhere: prose, identifiers, file names, commands and labels (`factorized`, `normalize`, `analyze`, `fiber`, `center`). Do not change files copied from the GNN repository, the bibliography, or names that belong to another package, such as GNN's `canonicalise_b_matrix`.
 
 ## What evidence a push to `main` requires
 
-Run `bash scripts/gate.sh` locally at the exact revision and keep its successful log. The Python tests check the Lean receipt and its source digests. When Lake and the built workspace are present, the gate also compares a new audit with the committed output. Release qualification includes the environment, source revision, logs and a verified attestation. See [distribution and qualification](docs/distribution.md).
+Run `bash scripts/gate.sh` locally at the exact revision and keep its successful log. The Python tests check the Lean receipt and its source digests. When Lake and the built workspace are present, the gate also compares a new audit with the committed output. Release qualification includes the environment, source revision, logs and a verified attestation. See [distribution and qualification](docs/distribution.md). `.github/workflows/ci.yml` runs the same Python gate and a fresh Lean build and audit on pushes to `main` and pull requests as hosted checks.
 
 ## Read the Institute readiness results
 

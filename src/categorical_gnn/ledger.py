@@ -19,9 +19,8 @@ from pathlib import Path
 from typing import Any
 
 from .analysis import ARITHMETICS, LEDGER_SCHEMA_VERSION
+from .placeholders import PLACEHOLDER, TOKEN_NAME, syntax_problems
 
-TOKEN_NAME = re.compile(r"[A-Z][A-Z0-9_]*")
-PLACEHOLDER = re.compile(r"\{\{([^{}]*)\}\}")
 UNAVAILABLE = "unavailable"
 LEDGER_KEYS = ("schema_version", "models", "factorized", "enumeration", "slow", "pins", "totals")
 
@@ -338,21 +337,25 @@ def _check_tokens(tokens: dict[str, str], check: Mapping[str, Any]) -> None:
 
 
 def hydrate(text: str, variables: Mapping[str, str]) -> tuple[str, list[str]]:
-    """Replace every ``{{TOKEN}}`` with its value, in a single pass.
+    """Replace every canonical ``{{TOKEN}}`` with its value, in a single pass.
 
-    Whitespace inside the braces is ignored. Returns the new text and the sorted list of
-    distinct tokens used. A value is inserted as is, so a value containing ``{{`` is not
-    expanded again. Raises :class:`HydrationError` naming every unknown token.
+    Syntax is the shared manuscript contract: no whitespace inside the braces, an
+    ``UPPER_SNAKE_CASE`` name, and no malformed or unmatched ``{{`` or ``}}`` delimiters.
+    Returns the new text and the sorted list of distinct tokens used. A value is inserted
+    as is, so a value containing ``{{`` is not expanded again. Raises
+    :class:`HydrationError` for malformed placeholders or every unknown or empty token.
     """
+    if problems := syntax_problems(text):
+        raise HydrationError("; ".join(problems))
     used: set[str] = set()
     unknown: set[str] = set()
 
     def replace(match: re.Match[str]) -> str:
-        name = match.group(1).strip()
-        if name in variables:
+        name = match.group(1)
+        if variables.get(name, "").strip():
             used.add(name)
             return variables[name]
-        unknown.add(name or "(empty)")
+        unknown.add(name)
         return match.group(0)
 
     result = PLACEHOLDER.sub(replace, text)
@@ -422,7 +425,7 @@ def scan_literals(text: str, allow: Iterable[str] = ()) -> list[tuple[int, str]]
 
     Exempt:
 
-    * ``{{TOKEN}}`` placeholders, with any whitespace inside the braces.
+    * canonical ``{{TOKEN}}`` placeholders, with no whitespace inside the braces.
     * Fenced code blocks (backtick or tilde fences) and inline code spans.
     * Math: inline ``$...$`` (a closing dollar sign is not followed by a digit and the
       content does not start or end with a space, so "$5 and $10" is two literals),

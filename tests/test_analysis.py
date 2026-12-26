@@ -93,6 +93,28 @@ def action_outer_fits(tensors):
     return nexts == previous == states and ("E" not in tensors or len(tensors["E"]) == actions)
 
 
+def declared_tensors(model):
+    """The model's tensors with a declared three-axis ``B`` moved to canonical order."""
+    tensors = dict(model.tensors)
+    order = model.declared_b_order
+    b = tensors.get("B")
+    if (
+        order in ("action_next_state_previous_state", "action_previous_state_next_state")
+        and b is not None
+        and isinstance(b[0][0], tuple)
+    ):
+        d0, d1, d2 = dimensions(b)
+        if order == "action_next_state_previous_state":
+            tensors["B"] = tuple(
+                tuple(tuple(b[a][n][p] for a in range(d0)) for p in range(d2)) for n in range(d1)
+            )
+        else:
+            tensors["B"] = tuple(
+                tuple(tuple(b[a][p][n] for a in range(d0)) for p in range(d1)) for n in range(d2)
+            )
+    return tensors
+
+
 @pytest.fixture(scope="module")
 def models() -> dict[str, gnn_io.GnnModel]:
     return {name: gnn_io.load(name) for name in NAMES}
@@ -216,13 +238,13 @@ def _product(dims):
 
 @pytest.mark.parametrize("name", NAMES)
 def test_sequent_counts_agree_with_theories_built_in_the_test(name, models, analyses):
-    model = models[name]
+    tensors = declared_tensors(models[name])
     for key, make in ARITHMETICS:
-        theories = GenerativeTheories(shape_of(model.tensors), make())
+        theories = GenerativeTheories(shape_of(tensors), make())
         result = analyses[name].result(key)
         assert result.architecture_sequents == len(theories.architecture.sequents)
         assert result.stochastic_sequents == len(theories.stochastic.sequents)
-        assert result.fixed_sequents == len(theories.fixed(model.tensors).sequents)
+        assert result.fixed_sequents == len(theories.fixed(tensors).sequents)
         assert result.logic == make().logic and result.name == make().name
     assert [r.key for r in analyses[name].results] == ["float64", "float64_tol", "rationals"]
 
@@ -230,7 +252,7 @@ def test_sequent_counts_agree_with_theories_built_in_the_test(name, models, anal
 @pytest.mark.parametrize("name", NAMES)
 @pytest.mark.parametrize("key", [k for k, _ in ARITHMETICS])
 def test_stochastic_failures_match_the_hand_oracle(name, key, models, analyses):
-    tensors = models[name].tensors
+    tensors = declared_tensors(models[name])
     result = analyses[name].result(key)
     failing, negative = _oracle_failing(tensors, key)
     assert {f.sequent for f in result.failing} == failing
@@ -267,6 +289,15 @@ def test_the_pomdp_exemplar_fails_unit_b_as_declared_and_passes_it_action_outer(
     first = analysis.result("float64").failing[0]
     assert first.sequent == "unit:B" and first.text.startswith("unit:B at i1=")
     assert first.witness[0].startswith("i1=") and first.witness[1].startswith("i2=")
+
+
+def test_two_state_bistable_passes_in_its_declared_action_first_order(models, analyses):
+    model = models["two_state_bistable"]
+    assert model.declared_b_order == "action_next_state_previous_state"
+    result = analyses["two_state_bistable"].result("rationals")
+    assert result.stochastic_model and not result.failing
+    # Reading the stored action-first literal as GNN's canonical nesting would fail.
+    assert not is_stochastic_by_hand(model.tensors, lambda x: Fraction(repr(float(x))), Fraction(1))
 
 
 @pytest.mark.parametrize("name", ["hmm_baseline", "markov_chain"])
@@ -565,7 +596,7 @@ def test_the_ledger_has_the_documented_shape_and_totals():
         assert counts["action_outer_readings"] == sum(
             action_outer_fits(gnn_io.load(name).tensors) for name in NAMES
         )
-    loaded = [gnn_io.load(name).tensors for name in NAMES]
+    loaded = [declared_tensors(gnn_io.load(name)) for name in NAMES]
     exact_floats = sum(is_stochastic_by_hand(t, float, 1.0) for t in loaded)
     exact_rationals = sum(
         is_stochastic_by_hand(t, lambda x: Fraction(repr(float(x))), Fraction(1)) for t in loaded

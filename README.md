@@ -85,7 +85,7 @@ theories.evaluation.reduct(structure).apply("p", ("o0",))   # Fraction(1, 2)
 
 ## Claim statuses
 
-Every statement in the code, the documentation and the manuscript carries one of five statuses.
+Every statement in the code, the documentation and the manuscript carries one of six statuses.
 
 | Status | Meaning |
 |:--|:--|
@@ -93,6 +93,7 @@ Every statement in the code, the documentation and the manuscript carries one of
 | instance-checked | verified here by exhaustive enumeration or exact computation on specific finite cases |
 | lean-checked | a theorem of the Lean library in `lean/`, proved against Mathlib with no `sorry` and no added axiom, in the scope stated beside it |
 | lean-checked-upstream | a declaration of FEP_Formal at the pinned revision; this project reads the Lean sources and does not rebuild them |
+| proposition | a statement proved by hand in the manuscript, with its proof in the text; instance checks are kept distinct |
 | analogy | a structural correspondence that is argued and not formalized |
 
 The package builds finite presentations and decides satisfaction in set-valued structures. It builds two parts of the syntactic category of a schema theory (the term category and the objects given by equations) and does not construct the syntactic category of a coherent theory, coherent functors, or the two-dimensional colimits of coherent categories. Those are cited. See [docs/claims.md](docs/claims.md) and the limits section of the manuscript.

@@ -158,15 +158,31 @@ def _build_parser() -> argparse.ArgumentParser:
         metavar="CODE",
         help="exit code of the gate run being attested (required with --output)",
     )
-    attest.add_argument("--gate-log", metavar="PATH", help="captured gate log to digest")
     attest.add_argument(
-        "--lean-build-log", metavar="PATH", help="captured fresh lake build log to digest"
+        "--gate-log",
+        metavar="PATH",
+        help="captured gate log to digest (--output) or verify (--verify)",
     )
     attest.add_argument(
-        "--lean-audit-output", metavar="PATH", help="captured fresh Audit.lean output to compare"
+        "--lean-build-log",
+        metavar="PATH",
+        help="fresh lake build log to digest (--output) or verify (--verify)",
     )
-    attest.add_argument("--ledger", metavar="PATH", help="build ledger JSON to digest")
-    attest.add_argument("--render-report", metavar="PATH", help="render.json report to digest")
+    attest.add_argument(
+        "--lean-audit-output",
+        metavar="PATH",
+        help="fresh Audit.lean output to compare (--output) or verify (--verify)",
+    )
+    attest.add_argument(
+        "--ledger",
+        metavar="PATH",
+        help="build ledger JSON to digest (--output) or verify (--verify)",
+    )
+    attest.add_argument(
+        "--render-report",
+        metavar="PATH",
+        help="render.json report to digest (--output) or verify (--verify)",
+    )
     attest.add_argument("--tests", type=int, metavar="N", help="number of passing tests")
     attest.add_argument(
         "--coverage", type=float, metavar="PCT", help="measured branch coverage percentage"
@@ -435,7 +451,14 @@ def _factorized(args: argparse.Namespace) -> int:
 def _attest(args: argparse.Namespace) -> int:
     if args.verify:
         data = json.loads(Path(args.verify).read_text(encoding="utf-8"))
-        problems = attestation.verify_attestation(data)
+        problems = attestation.verify_attestation(
+            data,
+            gate_log=Path(args.gate_log) if args.gate_log else None,
+            lean_build_log=Path(args.lean_build_log) if args.lean_build_log else None,
+            lean_audit_output=Path(args.lean_audit_output) if args.lean_audit_output else None,
+            ledger_path=Path(args.ledger) if args.ledger else None,
+            render_report_path=Path(args.render_report) if args.render_report else None,
+        )
         for problem in problems:
             print(problem)
         print(f"attestation verified: {len(problems)} problems")

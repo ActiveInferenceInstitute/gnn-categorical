@@ -24,6 +24,12 @@ def test_classes_partition_the_models(book):
     assert "Active Inference POMDP Agent" in classes["deficit"]
 
 
+def test_the_declared_action_first_model_is_classified_by_its_declared_order(book):
+    classes = findings.classify(book)
+    assert "Two State Bistable POMDP" in classes["stochastic"]
+    assert "Two State Bistable POMDP" not in classes["orientation"]
+
+
 def test_column_sums_match_a_direct_sum_of_one_column():
     records = findings.column_sum_records(1e-6)
     chain = gnn_io.load("markov_chain")

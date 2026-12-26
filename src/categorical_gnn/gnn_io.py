@@ -10,7 +10,7 @@ from __future__ import annotations
 import os
 import re
 from collections.abc import Collection
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal, InvalidOperation
 from hashlib import sha256
 from io import StringIO
@@ -519,25 +519,58 @@ def tying_text(document: str) -> str | None:
     return body
 
 
+def _action_outer_tensor(stored: Any) -> Any:
+    """``stored[a][n][p]`` as ``moved[n][p][a]``."""
+    actions, nexts, previous = len(stored), len(stored[0]), len(stored[0][0])
+    return tuple(
+        tuple(tuple(stored[a][n][p] for a in range(actions)) for p in range(previous))
+        for n in range(nexts)
+    )
+
+
+def declared_reading(model: GnnModel) -> GnnModel:
+    """Return the model whose three-axis ``B`` is nested ``[next][previous][action]``.
+
+    When ``ModelParameters`` declares a ``b_tensor_order``, the stored literal is moved
+    from that order into GNN's canonical order. When no order is declared, the literal
+    is read in GNN's canonical order and the model is returned unchanged. A model without
+    a three-axis ``B`` is unchanged. The result declares no further order
+    (``declared_b_order`` is ``None``), because its ``B`` is already in canonical order.
+    """
+    stored = model.tensors.get("B")
+    order = model.declared_b_order
+    if order is None or stored is None or not isinstance(stored[0][0], tuple):
+        return model
+    if order == "next_state_previous_state_action":
+        moved = stored
+    elif order == "action_next_state_previous_state":
+        moved = _action_outer_tensor(stored)
+    elif order == "action_previous_state_next_state":
+        actions, previous, nexts = len(stored), len(stored[0]), len(stored[0][0])
+        moved = tuple(
+            tuple(tuple(stored[a][p][n] for a in range(actions)) for p in range(previous))
+            for n in range(nexts)
+        )
+    else:
+        raise GnnError(f"{model.name}: declares the unknown B order {order!r}")
+    return replace(model, tensors={**model.tensors, "B": moved}, declared_b_order=None)
+
+
 def action_outer(model: GnnModel) -> GnnModel:
     """Re-read a three-axis ``B`` literal as ``[action][next][previous]``.
 
-    GNN declares ``B[next, previous, action]``, and :func:`load` keeps the literal in
-    that declared order. Some files instead write one transition matrix per action,
-    which puts the action axis first. This returns the model whose ``B`` is that
-    reading moved into the declared order. Nothing chooses between the two readings
-    here: the stochastic theory decides which of them is a model. The moved ``B`` is nested
-    ``[next][previous][action]``, so the result declares no other order
-    (``declared_b_order`` is ``None``).
+    GNN's canonical order is ``B[next, previous, action]``; :func:`load` keeps the literal
+    as nested and records any order ``ModelParameters`` declares. Some files instead write
+    one transition matrix per action, which puts the action axis first. This returns the
+    model whose ``B`` is that reading moved into the canonical order. Nothing chooses
+    between the two readings here: the stochastic theory decides which of them is a model.
+    The moved ``B`` is nested ``[next][previous][action]``, so the result declares no other
+    order (``declared_b_order`` is ``None``).
     """
     stored = model.tensors.get("B")
     if stored is None or not isinstance(stored[0][0], tuple):
         raise GnnError(f"{model.name} has no three-axis B tensor")
-    actions, nexts, previous = len(stored), len(stored[0]), len(stored[0][0])
-    moved = tuple(
-        tuple(tuple(stored[a][n][p] for a in range(actions)) for p in range(previous))
-        for n in range(nexts)
-    )
+    moved = _action_outer_tensor(stored)
     return GnnModel(
         name=model.name,
         section=model.section,
