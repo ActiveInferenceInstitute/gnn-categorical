@@ -1,10 +1,13 @@
 """The delivered bundle must resolve resources from its own files."""
 
+import re
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
 import pytest
 from PIL import Image
+
+from categorical_gnn import build
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts/render_manuscript.py"
 spec = spec_from_file_location("render_manuscript", SCRIPT)
@@ -191,3 +194,40 @@ def test_authored_figure_needs_both_pages_and_its_target(tmp_path):
                 copy()
         html.write_text(linked)
     copy()
+
+
+def test_real_manuscript_cross_references_and_citations_hold():
+    inputs = build.manuscript_sections()
+    assert inputs == sorted(module.MANUSCRIPT.glob("atlas_*.md")) + sorted(
+        module.MANUSCRIPT.glob("[0-9][0-9]_*.md")
+    )
+    labels = module.cross_reference_labels(inputs, module.MANUSCRIPT / "references.bib")
+    assert {"sec:introduction", "prop:hardcode", "eq:law"} <= labels
+
+
+def test_cross_reference_gate_accepts_a_labelled_equation_and_citation(tmp_path):
+    section = tmp_path / "01_section.md"
+    section.write_text("# A {#sec:a}\n\n$$\nx\n$$ {#eq:x}\n\nSee [@used].\n", encoding="utf-8")
+    bibliography = tmp_path / "references.bib"
+    bibliography.write_text("@misc{used,\n  title = {Used}\n}\n", encoding="utf-8")
+    assert module.cross_reference_labels([section], bibliography) == {"sec:a", "eq:x"}
+
+
+@pytest.mark.parametrize(
+    ("section_text", "message"),
+    [
+        ("# A {#sec:a}\n\n# B {#sec:a}\n", "duplicate cross-reference labels: sec:a"),
+        ("# A {#sec:a}\n\nSee @sec:missing.\n", "unknown manuscript references: sec:missing"),
+        ("# A {#sec:a}\n\nSee [@ghost2020].\n", "unknown citations: ghost2020"),
+        ("# A {#eq:orphan}\n", "every equation label must belong to a numbered display"),
+        ("# A {#sec:a}\n\n$$\nx\n$$\n", "every displayed equation needs a closing label"),
+        ("# A {#sec:a}\n", "uncited bibliography entries: used"),
+    ],
+)
+def test_cross_reference_gate_rejects_broken_manuscript_metadata(tmp_path, section_text, message):
+    section = tmp_path / "01_section.md"
+    section.write_text(section_text, encoding="utf-8")
+    bibliography = tmp_path / "references.bib"
+    bibliography.write_text("@misc{used,\n  title = {Used}\n}\n", encoding="utf-8")
+    with pytest.raises(ValueError, match=re.escape(message)):
+        module.cross_reference_labels([section], bibliography)

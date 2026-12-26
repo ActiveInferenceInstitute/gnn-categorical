@@ -15,7 +15,8 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from categorical_gnn import gnn_io
+from categorical_gnn import gnn_io, markov
+from categorical_gnn.fep_formal_bridge import load_crosswalk
 from categorical_gnn.markov import (
     FiniteKernel,
     FiniteLaw,
@@ -700,6 +701,10 @@ def test_string_labels_are_not_read_as_pairs():
     triples = FiniteLaw.uniform(((0, 0, 0), (0, 0, 1)))
     with pytest.raises(MarkovError, match="pairs"):
         triples.fst_marginal()
+
+
+def test_module_docstring_records_the_pinned_fep_formal_version():
+    assert f"``fep_formal`` {load_crosswalk().version}" in (markov.__doc__ or "")
 
 
 def test_ragged_transition_tensors_are_refused_with_markov_error():

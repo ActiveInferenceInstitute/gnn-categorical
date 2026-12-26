@@ -259,6 +259,58 @@ def test_claim_register_statuses_and_propositions_match_the_ledger():
     assert ledger_labels == register_propositions
 
 
+def manuscript_status_definitions():
+    """The status bullets of the manuscript introduction, keyed by documented status name."""
+    intro = (build.MANUSCRIPT / "01_introduction.md").read_text(encoding="utf-8")
+    bullets = re.findall(r"^- \*\*([^*]+)\.\*\* (.+)$", intro, flags=re.MULTILINE)
+    return {name.strip().lower().replace(" ", "-"): text.strip() for name, text in bullets}
+
+
+def test_manuscript_status_declaration_matches_the_documented_statuses():
+    statuses = documented_claim_statuses(ROOT / "docs" / "claims.md")
+    assert statuses == {
+        "cited",
+        "instance-checked",
+        "lean-checked",
+        "lean-checked-upstream",
+        "proposition",
+        "analogy",
+    }
+    definitions = manuscript_status_definitions()
+    assert set(definitions) == statuses
+    assert all(definition for definition in definitions.values())
+    proposition = definitions["proposition"].lower()
+    assert "statement proved by hand in the manuscript" in proposition
+    assert "proof in the text" in proposition
+    assert "instance checks are kept distinct" in proposition
+    intro = (build.MANUSCRIPT / "01_introduction.md").read_text(encoding="utf-8")
+    abstract = (build.MANUSCRIPT / "00_abstract.md").read_text(encoding="utf-8")
+    assert "Every claim in this paper has one of six statuses." in intro
+    assert "one of six statuses" in abstract and "proposition" in abstract
+    for path in sorted(build.MANUSCRIPT.glob("*.md")):
+        assert "five statuses" not in path.read_text(encoding="utf-8").lower(), path.name
+
+
+def test_manuscript_proposition_labels_match_the_claim_ledger():
+    claims = yaml.safe_load((ROOT / "data" / "claim_ledger.yaml").read_text())["claims"]
+    expected = {}
+    for claim in claims:
+        if claim["status"] != "proposition":
+            continue
+        labels = re.findall(r"prop:[a-z][a-z0-9_]*", claim["source"])
+        assert len(labels) == 1, claim
+        expected[labels[0]] = Path(claim["source"].split(",")[0].strip()).name
+    sections = {path.name: path.read_text(encoding="utf-8") for path in build.manuscript_sections()}
+    text = "\n".join(sections.values())
+    blocks = re.findall(r"^::: \{\.proposition #(prop:[a-z][a-z0-9_]*)\b", text, flags=re.MULTILINE)
+    assert blocks and len(blocks) == len(set(blocks))
+    assert set(blocks) == set(expected)
+    assert len(re.findall(r"^::: \{\.proposition\b", text, flags=re.MULTILINE)) == len(blocks)
+    assert set(re.findall(r"#(prop:[a-z][a-z0-9_]*)", text)) == set(blocks)
+    for label, filename in expected.items():
+        assert f"#{label}" in sections[filename]
+
+
 def test_experiment_plan_matches_the_manuscript():
     plan = yaml.safe_load((ROOT / "experiment_plan.yaml").read_text())
     text = "\n".join(path.read_text(encoding="utf-8") for path in build.manuscript_sections())

@@ -4,6 +4,7 @@
 
 - Wheel metadata now carries the pinned Git revisions for `fep-formal` and `generalized-notation-notation` as PEP 508 direct references, synchronizing the candidate release line's packaging fix; the manuscript gate rejects malformed placeholders.
 - Claim-status documentation records the sixth `proposition` status, and hosted Python/Lean CI runs on pushes to `main` and pull requests.
+- The manuscript claim-status declaration names all six statuses, including `proposition`, and a focused gate checks manuscript cross-reference metadata and the pinned dependency revisions in the distribution guide.
 
 ## 2026.12.16
 
