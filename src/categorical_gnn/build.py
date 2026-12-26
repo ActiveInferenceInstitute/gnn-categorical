@@ -66,6 +66,28 @@ def crosswalk_variables() -> dict[str, str]:
     }
 
 
+def corpus_variables(models_dir: Path | None = None) -> dict[str, str]:
+    """The source snapshot revision recorded in ``models/sources.json``."""
+    directory = gnn_io.MODELS if models_dir is None else Path(models_dir)
+    manifest = directory / "sources.json"
+    try:
+        raw = manifest.read_text(encoding="utf-8")
+    except OSError as error:
+        raise BuildError(
+            f"cannot read the corpus manifest {manifest}: {error.strerror or error}"
+        ) from error
+    try:
+        record = json.loads(raw)
+    except json.JSONDecodeError as error:
+        raise BuildError(f"the corpus manifest {manifest} is not valid JSON: {error}") from error
+    revision = record.get("revision") if isinstance(record, dict) else None
+    if not isinstance(revision, str) or re.fullmatch(r"[0-9a-f]{40}", revision) is None:
+        raise BuildError(
+            f"the corpus manifest {manifest} has no valid 40-character source revision"
+        )
+    return {"SAMPLE_CORPUS_REVISION": revision[:12]}
+
+
 def exemplar_variables(name: str = "actinf_pomdp_agent") -> dict[str, str]:
     """Facts about the POMDP exemplar that the prose quotes directly."""
     model = gnn_io.load(name)
@@ -409,6 +431,7 @@ def variables(book: Mapping[str, Any]) -> dict[str, str]:
     merged = dict(ledger.manuscript_variables(book))
     for extra in (
         crosswalk_variables(),
+        corpus_variables(),
         exemplar_variables(),
         coin_variables(),
         lean_library.variables(),
