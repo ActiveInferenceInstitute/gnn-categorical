@@ -13,8 +13,10 @@ authors = [{ name = "Daniel Ari Friedman", email = "daniel@activeinference.insti
 requires-python = ">=3.14,<3.15"
 dependencies = [
     "discopy>=1.2",
-    "fep-formal",
-    "generalized-notation-notation",
+    # Direct references so the wheel metadata carries the pins; tool.uv.sources
+    # keeps the same revisions for the locked source checkout.
+    "fep-formal @ git+https://github.com/ActiveInferenceInstitute/fep_formal.git@df800b541483e3fc8d9d65564679a32cfa5e8279",
+    "generalized-notation-notation @ git+https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git@5f1c4bff16f1cb36b22dc3f9869732fcd43f6a0a",
     "matplotlib>=3.10",
     "networkx>=3.6",
     "numpy>=2.2",
@@ -49,6 +51,9 @@ packages = ["src/categorical_gnn"]
 [tool.hatch.build.targets.wheel.force-include]
 "requirements-source-pins.txt" = "categorical_gnn/data/requirements-source-pins.txt"
 "requirements-dependency-wheels.txt" = "categorical_gnn/data/requirements-dependency-wheels.txt"
+
+[tool.hatch.metadata]
+allow-direct-references = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

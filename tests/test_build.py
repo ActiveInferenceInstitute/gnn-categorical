@@ -74,6 +74,49 @@ def test_the_gate_reports_typed_numerals_and_unknown_variables(tmp_path):
     assert any("undefined variable NO_SUCH_VARIABLE" in problem for problem in problems)
 
 
+@pytest.mark.parametrize(
+    "placeholder",
+    ["{{model_count}}", "{{ MODEL_COUNT }}", "{{}}", "{{ A B }}"],
+)
+def test_the_gate_rejects_a_placeholder_the_renderer_cannot_hydrate(tmp_path, placeholder):
+    section = tmp_path / "01_section.md"
+    section.write_text(f"There are {placeholder} models.\n", encoding="utf-8")
+    problems = build.check_manuscript({"MODEL_COUNT": "5"}, tmp_path)
+    assert any("malformed variable " + placeholder in problem for problem in problems)
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("% {{NO_SUCH_TOKEN}}\n", "undefined variable NO_SUCH_TOKEN"),
+        ("% {{model_count}}\n", "malformed variable {{model_count}}"),
+        ("% {{MODEL_COUNT\n", "unmatched delimiter {{"),
+    ],
+)
+def test_the_gate_checks_every_hydrated_input_including_preamble(tmp_path, text, expected):
+    section = tmp_path / "01_section.md"
+    section.write_text("Prose only.\n", encoding="utf-8")
+    (tmp_path / "preamble.md").write_text(text, encoding="utf-8")
+    problems = build.check_manuscript({"MODEL_COUNT": "5"}, tmp_path)
+    assert any(problem.startswith("preamble.md:") and expected in problem for problem in problems)
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("There are {{MODEL_COUNT models.\n", "unmatched delimiter {{"),
+        ("There are {{MODEL_COUNT} models.\n", "unmatched delimiter {{"),
+        ("There are MODEL_COUNT}} models.\n", "unmatched delimiter"),
+        ("There are {{MODEL_COUNT}}} models.\n", "unmatched delimiter }}"),
+    ],
+)
+def test_the_gate_rejects_unmatched_placeholder_delimiters(tmp_path, text, expected):
+    section = tmp_path / "01_section.md"
+    section.write_text(text, encoding="utf-8")
+    problems = build.check_manuscript({"MODEL_COUNT": "5"}, tmp_path)
+    assert any(expected in problem for problem in problems)
+
+
 def test_bundle_is_complete_and_deterministic(tmp_path):
     first = build.build_bundle(tmp_path / "a")
     second = build.build_bundle(tmp_path / "b")
@@ -137,17 +180,46 @@ def test_no_figure_byte_depends_on_the_callers_matplotlib_settings(
             ), ours.with_suffix(suffix).name
 
 
+def documented_claim_statuses(path):
+    """Status names in the claim-status table of a guide."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    start = next(index for index, line in enumerate(lines) if line.startswith("| Status |"))
+    statuses = set()
+    for line in lines[start + 2 :]:
+        if not line.startswith("|"):
+            break
+        statuses.add(line.split("|")[1].strip())
+    return statuses
+
+
+def claim_register_rows():
+    """Rows of the main claim register, with their header cells as keys."""
+    lines = (ROOT / "docs" / "claims.md").read_text(encoding="utf-8").splitlines()
+    start = next(index for index, line in enumerate(lines) if line.startswith("## Register"))
+    header = None
+    rows = []
+    for line in lines[start + 1 :]:
+        if line.startswith("## "):
+            break
+        if not line.startswith("|") or line.startswith("|:"):
+            continue
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if cells[0] == "Statement":
+            header = cells
+            assert header == ["Statement", "Status", "Scope", "Where"]
+            continue
+        assert header is not None and len(cells) == len(header), line
+        rows.append(dict(zip(header, cells, strict=True)))
+    assert rows
+    return rows
+
+
 def test_claim_ledger_points_at_real_evidence(book):
-    """Every claim names a known status, existing files and an existing instance check."""
+    """Every claim names a documented status, existing files and an existing instance check."""
     claims = yaml.safe_load((ROOT / "data" / "claim_ledger.yaml").read_text())["claims"]
-    statuses = {
-        "cited",
-        "instance-checked",
-        "lean-checked",
-        "lean-checked-upstream",
-        "analogy",
-        "proposition",
-    }
+    statuses = documented_claim_statuses(ROOT / "docs" / "claims.md")
+    assert statuses == documented_claim_statuses(ROOT / "README.md")
+    assert "proposition" in statuses
     checks = {check["id"] for check in book["enumeration"]}
     assert len({claim["claim_id"] for claim in claims}) == len(claims) > 0
     for claim in claims:
@@ -155,6 +227,36 @@ def test_claim_ledger_points_at_real_evidence(book):
         assert all((ROOT / path).is_file() for path in claim["evidence"])
         if "instance_check" in claim:
             assert claim["instance_check"] in checks
+
+
+def test_claim_register_statuses_and_propositions_match_the_ledger():
+    statuses = documented_claim_statuses(ROOT / "docs" / "claims.md")
+    claims = yaml.safe_load((ROOT / "data" / "claim_ledger.yaml").read_text())["claims"]
+    register_propositions = set()
+    for row in claim_register_rows():
+        labels = [label.strip() for label in row["Status"].split(";")]
+        assert labels and all(label in statuses for label in labels), row
+        if "proposition" in labels:
+            found = re.findall(r"prop:[a-z][a-z0-9_]*", row["Scope"])
+            assert len(found) == 1, row
+            register_propositions.add(found[0])
+    assert register_propositions == {
+        "prop:hardcode",
+        "prop:tying",
+        "prop:termdefined",
+        "prop:inversion",
+        "prop:evaluation",
+    }
+    ledger_propositions = {
+        claim["claim_id"]: claim for claim in claims if claim["status"] == "proposition"
+    }
+    assert len(ledger_propositions) == len(register_propositions)
+    ledger_labels = set()
+    for claim in ledger_propositions.values():
+        found = re.findall(r"prop:[a-z][a-z0-9_]*", claim["source"])
+        assert len(found) == 1, claim
+        ledger_labels.add(found[0])
+    assert ledger_labels == register_propositions
 
 
 def test_experiment_plan_matches_the_manuscript():

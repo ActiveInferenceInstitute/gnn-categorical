@@ -162,3 +162,31 @@ claims:
     evidence: [src/categorical_gnn/inversion.py, tests/test_inversion.py, src/categorical_gnn/analysis.py, lean/CategoricalGnn/Inversion.lean, lean/CategoricalGnn/PosteriorTheory.lean, lean/build-receipt.json]
     instance_check: inversion
     note: "Lean-checked on any carriers with the hard coding included (model_invTr_posterior_iff), for structures isomorphic to that of a tensor assignment, which are the models of the hard-coded architecture theory; the ordered-field statement (model_invTr_postTheory_field_iff) is over the stated arithmetic."
+  - claim_id: tying-counting
+    kind: statement
+    status: proposition
+    statement: "Let A be a finite arithmetic with n elements, and let T be built from the architecture theory by ties and fixes, with no class fixed to two different elements. Then T has exactly n ** dimension models over A, where dimension is the number of classes of entries under the ties that contain no fixed entry."
+    source: "docs/manuscript/05_gnn.md, prop:tying"
+    evidence: [docs/manuscript/05_gnn.md, src/categorical_gnn/tying.py, tests/test_tying.py]
+  - claim_id: term-defined-morphism
+    kind: statement
+    status: proposition
+    statement: "For a schema whose category is finite, every coherent formula provably functional between objects of equations, in contexts of any number of variables, is equivalent under the source's equations to a formula given by a term; this fails for objects given by disjunctions."
+    source: "docs/manuscript/02_background.md, prop:termdefined"
+    evidence: [docs/manuscript/02_background.md, src/categorical_gnn/coherent.py, src/categorical_gnn/cartesian.py, tests/test_coherent.py, tests/test_cartesian.py]
+    instance_check: coherent_formulas
+  - claim_id: evaluation-preserves-laws-manuscript
+    kind: statement
+    status: proposition
+    statement: "Over a commutative semiring in which unit holds exactly of one, zero is non-negative and non-negative elements are closed under sums and products, every model of the stochastic theory satisfies the translations of the law sequents along the evaluation translation: over the stated arithmetic, and on any carriers when the semiring is finite and hard coded."
+    source: "docs/manuscript/03_generative.md, prop:evaluation; lean/CategoricalGnn/EvaluationTranslation.lean"
+    evidence: [docs/manuscript/03_generative.md, lean/CategoricalGnn/EvaluationTranslation.lean, lean/build-receipt.json, src/categorical_gnn/generative.py, tests/test_generative.py, tests/test_lean_library.py]
+    instance_check: eval_fiber
+  - claim_id: inversion-translation-manuscript
+    kind: statement
+    status: proposition
+    statement: "Over a finite commutative ring in which every element is non-negative and unit holds exactly of one, the inversion translation sends the sequents of the posterior theory (its hard coding and the four posterior sequents: single-valued, total, non-negative, unit sum) to sequents that hold in a model of the stochastic theory exactly when the evidence is invertible."
+    source: "docs/manuscript/03_generative.md, prop:inversion"
+    evidence: [docs/manuscript/03_generative.md, src/categorical_gnn/inversion.py, tests/test_inversion.py, src/categorical_gnn/analysis.py, lean/CategoricalGnn/Inversion.lean, lean/CategoricalGnn/PosteriorTheory.lean, lean/build-receipt.json]
+    instance_check: inversion
+    note: "Proved in the manuscript; Lean-checked on any carriers with the hard coding included (model_invTr_posterior_iff), for structures isomorphic to that of a tensor assignment, which are the models of the hard-coded architecture theory; the ordered-field statement (model_invTr_postTheory_field_iff) is over the stated arithmetic."

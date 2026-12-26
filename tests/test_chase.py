@@ -41,6 +41,7 @@ from categorical_gnn.logic import (
     Var,
 )
 from categorical_gnn.schema import schema_theory
+from categorical_gnn.structures import table_structure
 
 INVOLUTION = Presentation(
     "Involution", ("X",), (Arrow("t", "X", "X"),), ((Path("X", ("t", "t")), Path("X")),)
@@ -88,8 +89,8 @@ def test_assert_atom_builds_a_predicate_fact_and_rejects_a_non_atomic_formula():
     theory = schema_theory(INVOLUTION)
     state = ProofState()
     a, b = state.fresh("X"), state.fresh("X")
-    _assert_atom(theory, state, Pred("R", (X, Y)), {"x": a, "y": b})
-    assert satisfies(state, Pred("R", (X, Y)), {"x": a, "y": b})
+    _assert_atom(theory, state, Pred("R", (X, Y)), {X: a, Y: b})
+    assert satisfies(state, Pred("R", (X, Y)), {X: a, Y: b})
     with pytest.raises(ChaseError):
         _assert_atom(theory, state, TOP, {})
 
@@ -99,8 +100,8 @@ def test_satisfies_checks_existentials_and_disjunctions_over_existing_elements_o
     a = state.fresh("X")
     b = state.fresh("X")
     state.union(state.apply_op("t", (a,), "X"), b)
-    assignment = {"x": a, "y": b}
-    assert satisfies(state, Exists(Y, Eq(t(X), Y)), {"x": a})
+    assignment = {X: a, Y: b}
+    assert satisfies(state, Exists(Y, Eq(t(X), Y)), {X: a})
     assert not satisfies(state, Eq(t(X), X), assignment)
     assert satisfies(state, Or((Eq(t(X), X), Eq(t(X), Y))), assignment)
     assert satisfies(state, And((TOP, Eq(t(X), Y))), assignment)
@@ -131,7 +132,7 @@ def test_build_term_creates_results_lookup_term_does_not():
     theory = schema_theory(INVOLUTION)
     state = ProofState()
     a = state.fresh("X")
-    assignment = {"x": a}
+    assignment = {X: a}
     assert lookup_term(state, t(X), assignment) is None
     built = build_term(state, t(X), theory, assignment)
     assert lookup_term(state, t(X), assignment) == built
@@ -146,8 +147,8 @@ def test_chase_saturates_the_involution_into_the_two_class_swap_or_fixed_structu
     result = chase(theory, branches, max_rounds=10, max_elements=16)
     assert result.status == "saturated"
     (final,) = result.branches
-    a = final.payload["x"]
-    assert satisfies(final, Eq(t(t(X)), X), {"x": a})  # t is a genuine involution throughout
+    a = final.payload[X]
+    assert satisfies(final, Eq(t(t(X)), X), {X: a})  # t is a genuine involution throughout
 
 
 def test_chase_fires_at_most_one_rule_per_branch_per_round_and_the_proof_records_it():
@@ -248,8 +249,64 @@ def test_firing_an_existential_conclusion_creates_a_fresh_witness_element():
     assert result.status == "saturated"
     (branch,) = result.branches
     assert branch.elements_of("Y") and len(branch.elements_of("X")) == 1
-    a = branch.payload["x"]
-    assert satisfies(branch, Exists(tag, Pred("R", (X, tag))), {"x": a})
+    a = branch.payload[X]
+    assert satisfies(branch, Exists(tag, Pred("R", (X, tag))), {X: a})
+
+
+def test_disjuncts_keeps_shadowing_binders_apart_and_sorted():
+    outer = Var("x", "X")
+    inner_same = Exists(Var("x", "X"), Pred("R", (Var("x", "X"),)))
+    same_sort = Exists(outer, And((Pred("P", (outer,)), inner_same)))
+    branches = disjuncts(same_sort)
+    assert len(branches) == 1
+    fresh, atoms = branches[0]
+    assert len(fresh) == 2 and fresh[0] != fresh[1]
+    assert [v.sort for v in fresh] == ["X", "X"]
+    assert atoms == (Pred("P", (fresh[0],)), Pred("R", (fresh[1],)))
+    inner_other = Exists(Var("x", "Y"), Pred("Q", (Var("x", "Y"),)))
+    other_sort = Exists(outer, And((Pred("P", (outer,)), inner_other)))
+    branches_other = disjuncts(other_sort)
+    assert len(branches_other) == 1
+    fresh_other, atoms_other = branches_other[0]
+    assert [v.sort for v in fresh_other] == ["X", "Y"]
+    assert atoms_other == (Pred("P", (fresh_other[0],)), Pred("Q", (fresh_other[1],)))
+
+
+def test_satisfies_matches_a_structure_on_shadowed_and_same_name_variables():
+    signature = Signature(
+        ("X", "Y"),
+        predicates=(
+            Predicate("P", ("X",)),
+            Predicate("R", ("X",)),
+            Predicate("Q", ("Y",)),
+        ),
+    )
+    structure = table_structure(
+        signature,
+        {"X": (0, 1), "Y": (2, 3)},
+        predicates={"P": {(0,)}, "R": {(1,)}, "Q": {(2,)}},
+    )
+    state = ProofState()
+    x0, x1 = state.fresh("X"), state.fresh("X")
+    y2, y3 = state.fresh("Y"), state.fresh("Y")
+    state.add_fact("P", (x0,))
+    state.add_fact("R", (x1,))
+    state.add_fact("Q", (y2,))
+    assert (x0, x1, y2, y3) == (0, 1, 2, 3)
+    outer = Var("x", "X")
+    inner_x = Var("x", "X")
+    inner_y = Var("x", "Y")
+    formulas = [
+        Exists(outer, And((Pred("P", (outer,)), Exists(inner_x, Pred("R", (inner_x,)))))),
+        Exists(outer, And((Pred("P", (outer,)), Exists(inner_y, Pred("Q", (inner_y,)))))),
+        Exists(outer, And((Pred("P", (outer,)), Pred("R", (outer,))))),
+    ]
+    for formula in formulas:
+        assert satisfies(state, formula, {}) == structure.satisfies_formula(formula, {})
+    shared_name = And((Pred("P", (Var("x", "X"),)), Pred("Q", (Var("x", "Y"),))))
+    assignment = {Var("x", "X"): x0, Var("x", "Y"): y2}
+    assert satisfies(state, shared_name, assignment)
+    assert structure.satisfies_formula(shared_name, assignment)
 
 
 # A regression against coherent.entails's decisions on schema theories ----------------
@@ -266,6 +323,24 @@ def test_chase_entails_agrees_with_coherent_entails_on_an_existential_and_an_equ
         ((X,), TOP, Eq(t(X), X)),
         ((), TOP, Exists(X, TOP)),
         ((X,), Eq(t(X), X), Eq(t(t(X)), X)),
+    ]
+    for context, premise, conclusion in cases:
+        decided = coherent.entails(cart, context, premise, conclusion)
+        chased = entails(theory, context, premise, conclusion)
+        assert chased is not None
+        assert chased == decided
+
+
+def test_chase_entails_agrees_with_coherent_on_shadowed_variables():
+    cart = Cartesian(INVOLUTION)
+    theory = schema_theory(INVOLUTION)
+    outer = Var("x", "X")
+    nested = Exists(outer, Eq(outer, outer))
+    shadowed_t = Exists(outer, And((Eq(outer, Y), Exists(outer, Eq(t(outer), Y)))))
+    cases = [
+        ((X,), TOP, Exists(outer, And((Eq(outer, outer), nested)))),
+        ((Y,), TOP, shadowed_t),
+        ((X,), TOP, Exists(Y, And((Eq(X, Y), Exists(outer, Eq(t(outer), Y)))))),
     ]
     for context, premise, conclusion in cases:
         decided = coherent.entails(cart, context, premise, conclusion)

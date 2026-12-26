@@ -87,6 +87,27 @@ def test_unavailable_script_in_section_is_an_error(tmp_path, resource):
         module.copy_web_bundle(src, bundle, set(), {"index.html": set()})
 
 
+def test_renderer_uses_the_shared_placeholder_contract():
+    from categorical_gnn import ledger
+
+    assert module.TOKEN.pattern == ledger.PLACEHOLDER.pattern
+    assert module.hydrate("{{MODEL_COUNT}}", {"MODEL_COUNT": "5"}, "section.md") == (
+        "5",
+        ["MODEL_COUNT"],
+    )
+    for bad in (
+        "{{ MODEL_COUNT }}",
+        "{{model_count}}",
+        "{{MODEL_COUNT",
+        "MODEL_COUNT}}",
+        "{{}}",
+    ):
+        with pytest.raises(ValueError):
+            module.hydrate(bad, {"MODEL_COUNT": "5"}, "section.md")
+        with pytest.raises(ValueError):
+            ledger.hydrate(bad, {"MODEL_COUNT": "5"})
+
+
 def test_mathjax_component_paths_resolve_against_the_page():
     literal = 'dynamicPrefix: "assets/mathjax-4.0.0/newcm/chtml/dynamic"'
     config = "<script data-template-mathjax-config>" + literal + "</script>"

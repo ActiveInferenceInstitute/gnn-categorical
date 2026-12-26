@@ -155,10 +155,12 @@ class ShapeInfo:
 class ModelAnalysis:
     """Everything the manuscript reports about one GNN model.
 
-    ``results`` reads the tensors in the order GNN declares. ``action_outer`` repeats the
-    stochastic check with a three-axis ``B`` read as ``[action][next][previous]``, and is
-    ``None`` for a model without one. ``action_outer_error`` explains a reading that does
-    not fit the shape.
+    ``results`` reads a three-axis ``B`` in the order its ``ModelParameters`` declares,
+    moved into GNN's canonical ``[next][previous][action]`` order, or in that canonical
+    order when none is declared. ``action_outer`` repeats the stochastic check with the
+    stored literal read as ``[action][next][previous]``, and is ``None`` for a model
+    without a three-axis ``B``. ``action_outer_error`` explains a reading that does not
+    fit the shape.
     """
 
     name: str
@@ -250,11 +252,16 @@ def _evaluation(theories: GenerativeTheories, authored: Structure) -> Evaluation
 
 
 def check_arithmetic(key: str, arithmetic: Arithmetic, model: gnn_io.GnnModel) -> ArithmeticResult:
-    """Check the authored tensors of a model against the three theories over an arithmetic."""
-    shape = shape_of(model.tensors)
+    """Check the authored tensors of a model against the three theories over an arithmetic.
+
+    A three-axis ``B`` is read in the order ``ModelParameters`` declares, moved into the
+    canonical ``[next][previous][action]`` order the theories use.
+    """
+    tensors = gnn_io.declared_reading(model).tensors
+    shape = shape_of(tensors)
     theories = GenerativeTheories(shape, arithmetic)
-    authored = theories.model(model.tensors)
-    fixed = theories.fixed(model.tensors)
+    authored = theories.model(tensors)
+    fixed = theories.fixed(tensors)
     fixed_failures = authored.violations(fixed)
     return ArithmeticResult(
         key=key,
@@ -286,7 +293,8 @@ def _display_path(path: Path, root: Path) -> str:
 
 def analyze_model(model: gnn_io.GnnModel, *, root: Path | None = None) -> ModelAnalysis:
     """Analyze one parsed GNN model. ``root`` is the base of the reported relative path."""
-    shape = shape_of(model.tensors)
+    declared = gnn_io.declared_reading(model)
+    shape = shape_of(declared.tensors)
     schema = schema_theory(gnn_io.connection_schema(model))
     outer: tuple[ArithmeticResult, ...] | None = None
     outer_error: str | None = None
@@ -317,7 +325,7 @@ def analyze_model(model: gnn_io.GnnModel, *, root: Path | None = None) -> ModelA
             axes={p.name: p.axes for p in shape.parameters},
             entry_count=shape.entry_count,
         ),
-        results=_results(model),
+        results=_results(declared),
         action_outer=outer,
         action_outer_error=outer_error,
         dropped_tensors=model.dropped_tensors,

@@ -286,17 +286,35 @@ def test_slugs():
 
 def test_hydrate_replaces_every_placeholder_and_lists_the_tokens_used():
     values = {"A": "1", "B_2": "two", "C": "{{A}}"}
-    text, used = hydrate("x {{A}} y {{ B_2 }} z {{A}} {{C}}", values)
+    text, used = hydrate("x {{A}} y {{B_2}} z {{A}} {{C}}", values)
     assert text == "x 1 y two z 1 {{A}}" and used == ["A", "B_2", "C"]
     assert hydrate("no placeholders", values) == ("no placeholders", [])
     assert hydrate("{single} {{A}}\n{{A}}", values)[0] == "{single} 1\n1"
 
 
-def test_hydrate_names_every_unknown_token():
+def test_hydrate_names_every_unknown_or_empty_token():
     with pytest.raises(HydrationError) as caught:
-        hydrate("{{A}} {{MISSING}} {{ALSO MISSING}} {{}} {{MISSING}}", {"A": "1"})
+        hydrate(
+            "{{A}} {{MISSING}} {{ALSO_MISSING}} {{EMPTY}} {{MISSING}}",
+            {"A": "1", "EMPTY": " "},
+        )
     message = str(caught.value)
-    assert message == "unknown tokens: (empty), ALSO MISSING, MISSING"
+    assert message == "unknown tokens: ALSO_MISSING, EMPTY, MISSING"
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        ("{{ MODEL_COUNT }}", "malformed variable {{ MODEL_COUNT }}"),
+        ("{{model_count}}", "malformed variable {{model_count}}"),
+        ("{{}}", "malformed variable {{}}"),
+        ("{{MODEL_COUNT", "unmatched delimiter {{"),
+        ("MODEL_COUNT}}", "unmatched delimiter MODEL_COUNT}}"),
+    ],
+)
+def test_hydrate_refuses_malformed_and_unmatched_placeholders(text, message):
+    with pytest.raises(HydrationError, match=re.escape(message)):
+        hydrate(text, {"MODEL_COUNT": "5"})
 
 
 def test_hydrate_with_the_real_variables(variables):
@@ -346,7 +364,7 @@ def test_digit_runs_in_prose_are_literals(text, expected):
 @pytest.mark.parametrize(
     "text",
     [
-        "{{MODEL_COUNT}} models and {{ ENUM_A1 }} checks",
+        "{{MODEL_COUNT}} models and {{ENUM_A1}} checks",
         "inline `x = 3` and ``a ` 4 `` code",
         "```python\nx = 5\n```\nplain",
         "~~~\nx = 5\n~~~",
@@ -410,6 +428,10 @@ def test_exempt_contexts_are_not_reported(text):
 )
 def test_contexts_that_must_still_be_reported(text, expected):
     assert scan_literals(text) == expected
+
+
+def test_non_canonical_placeholder_whitespace_is_not_exempt():
+    assert scan_literals("{{ 7 }}") == [(1, "7")]
 
 
 def test_the_allow_list_is_exact_text():

@@ -17,15 +17,30 @@ from argparse import SUPPRESS, ArgumentParser
 from dataclasses import replace
 from hashlib import sha256
 from html.parser import HTMLParser
+from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import ModuleType
 from urllib.parse import unquote, urlsplit
 
 TEMPLATE_REVISION = "c8f4a979978f103d7ab4631b6fc8a38dee36a34f"
 PROJECT = "categorical-gnn"
 MANUSCRIPT = Path(__file__).resolve().parents[1] / "docs" / "manuscript"
+
+
+def _placeholder_rules() -> ModuleType:
+    source = Path(__file__).resolve().parents[1] / "src" / "categorical_gnn" / "placeholders.py"
+    spec = spec_from_file_location("_manuscript_placeholders", source)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load the manuscript placeholder rules from {source}")
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+PLACEHOLDERS = _placeholder_rules()
+TOKEN = PLACEHOLDERS.PLACEHOLDER
 CROSSREF = r"(?:sec|eq|fig|tbl|def|prop|thm|lem|cor|rem|axiom|claim|ex):[a-z][a-z0-9_]*"
-TOKEN = re.compile(r"\{\{([A-Z][A-Z0-9_]*)\}\}")
 DISPLAY_END = re.compile(r"\$\$\s+\{#(eq:[a-z][a-z0-9_]*)\}")
 FIGURE = re.compile(r"\]\(\.\./figures/([^)\s]+\.png)\)")
 
@@ -82,7 +97,9 @@ def figure_pages(inputs: list[Path]) -> dict[str, set[str]]:
 
 
 def hydrate(text: str, variables: dict[str, str], name: str) -> tuple[str, list[str]]:
-    """Replace every token, refusing unknown or empty ones."""
+    """Replace every canonical token, refusing malformed, unknown and empty ones."""
+    if problems := PLACEHOLDERS.syntax_problems(text):
+        raise ValueError(f"malformed manuscript placeholders in {name}: {'; '.join(problems)}")
     keys = sorted(set(TOKEN.findall(text)))
     missing = [key for key in keys if not variables.get(key, "").strip()]
     if missing:

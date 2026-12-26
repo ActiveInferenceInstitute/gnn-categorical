@@ -57,7 +57,7 @@ class ProofState:
     parent: dict[Element, Element] = field(default_factory=dict)
     table: dict[tuple[str, tuple[Element, ...]], Element] = field(default_factory=dict)
     facts: set[tuple[str, tuple[Element, ...]]] = field(default_factory=set)
-    payload: Mapping[str, Element] = field(default_factory=dict)
+    payload: Mapping[Var, Element] = field(default_factory=dict)
     _next: int = 0
 
     def fresh(self, sort: str) -> Element:
@@ -136,7 +136,7 @@ class Step:
     """One fired sequent: its name, the assignment used, and which branch it fired on."""
 
     sequent: str
-    assignment: Mapping[str, Element]
+    assignment: Mapping[Var, Element]
     branch: tuple[int, ...]
     index: int | None = None
 
@@ -171,14 +171,14 @@ class Derivation:
     replayed: bool
 
 
-def lookup_term(state: ProofState, term: Term, assignment: Mapping[str, Element]) -> Element | None:
+def lookup_term(state: ProofState, term: Term, assignment: Mapping[Var, Element]) -> Element | None:
     """The element a term denotes using only operation applications already in the table.
 
     Returns ``None`` rather than creating anything, so checking whether a formula already
     holds never has the side effect of extending the state.
     """
     if isinstance(term, Var):
-        return assignment.get(term.name)
+        return assignment.get(term)
     args: list[Element] = []
     for arg in term.args:
         value = lookup_term(state, arg, assignment)
@@ -192,17 +192,17 @@ def lookup_term(state: ProofState, term: Term, assignment: Mapping[str, Element]
 
 
 def build_term(
-    state: ProofState, term: Term, theory: Theory, assignment: Mapping[str, Element]
+    state: ProofState, term: Term, theory: Theory, assignment: Mapping[Var, Element]
 ) -> Element:
     """The element a term denotes, applying operations (and creating results) as needed."""
     if isinstance(term, Var):
-        return assignment[term.name]
+        return assignment[term]
     args = tuple(build_term(state, arg, theory, assignment) for arg in term.args)
     op = theory.signature.operation(term.op)
     return state.apply_op(term.op, args, op.result)
 
 
-def satisfies(state: ProofState, formula: Formula, assignment: Mapping[str, Element]) -> bool:
+def satisfies(state: ProofState, formula: Formula, assignment: Mapping[Var, Element]) -> bool:
     """Whether a ground coherent formula holds in this state, searching existing elements only.
 
     Existential and disjunctive subformulas are checked against the elements the state
@@ -226,7 +226,7 @@ def satisfies(state: ProofState, formula: Formula, assignment: Mapping[str, Elem
         return any(satisfies(state, part, assignment) for part in formula.parts)
     if isinstance(formula, Exists):
         return any(
-            satisfies(state, formula.body, {**assignment, formula.var.name: element})
+            satisfies(state, formula.body, {**assignment, formula.var: element})
             for element in state.elements_of(formula.var.sort)
         )
     return False  # Bottom
@@ -235,14 +235,14 @@ def satisfies(state: ProofState, formula: Formula, assignment: Mapping[str, Elem
 _fresh_names = count()
 
 
-def _rename_term(term: Term, old: str, new: Var) -> Term:
+def _rename_term(term: Term, old: Var, new: Var) -> Term:
     if isinstance(term, Var):
-        return new if term.name == old else term
+        return new if term == old else term
     return term.__class__(term.op, tuple(_rename_term(arg, old, new) for arg in term.args))
 
 
-def _rename(formula: Formula, old: str, new: Var) -> Formula:
-    """Replace a free variable by name with a fresh one; the body never binds that name again."""
+def _rename(formula: Formula, old: Var, new: Var) -> Formula:
+    """Replace free occurrences of ``old`` with ``new``, respecting shadowing and sorts."""
     if isinstance(formula, Eq):
         return Eq(_rename_term(formula.left, old, new), _rename_term(formula.right, old, new))
     if isinstance(formula, Pred):
@@ -252,6 +252,8 @@ def _rename(formula: Formula, old: str, new: Var) -> Formula:
     if isinstance(formula, Or):
         return Or(tuple(_rename(part, old, new) for part in formula.parts))
     if isinstance(formula, Exists):
+        if formula.var == old:
+            return formula
         return Exists(formula.var, _rename(formula.body, old, new))
     return formula  # Top or Bottom
 
@@ -280,7 +282,7 @@ def disjuncts(formula: Formula) -> list[tuple[tuple[Var, ...], tuple[Formula, ..
         return [branch for part in formula.parts for branch in disjuncts(part)]
     if isinstance(formula, Exists):
         fresh = Var(f"_chase{next(_fresh_names)}", formula.var.sort)
-        body = _rename(formula.body, formula.var.name, fresh)
+        body = _rename(formula.body, formula.var, fresh)
         return [((fresh, *rest), atoms) for rest, atoms in disjuncts(body)]
     return []  # Bottom
 
@@ -316,7 +318,7 @@ def _sequent_tier(sequent: Sequent) -> tuple[int, int]:
 
 
 def _assert_atom(
-    theory: Theory, state: ProofState, atom: Formula, assignment: Mapping[str, Element]
+    theory: Theory, state: ProofState, atom: Formula, assignment: Mapping[Var, Element]
 ) -> None:
     if isinstance(atom, Eq):
         state.union(
@@ -331,7 +333,7 @@ def _assert_atom(
 
 
 def _fire(
-    theory: Theory, state: ProofState, conclusion: Formula, assignment: Mapping[str, Element]
+    theory: Theory, state: ProofState, conclusion: Formula, assignment: Mapping[Var, Element]
 ) -> list[ProofState]:
     """Branch on the conclusion's disjuncts, asserting each branch's fresh witnesses and atoms."""
     children = []
@@ -340,22 +342,21 @@ def _fire(
         child.branch = (*state.branch, index)
         witness = dict(assignment)
         for var in fresh_vars:
-            witness[var.name] = child.fresh(var.sort)
+            witness[var] = child.fresh(var.sort)
         for atom in atoms:
             _assert_atom(theory, child, atom, witness)
         children.append(child)
     return children
 
 
-def _assignments(state: ProofState, context: Sequence[Var]) -> list[dict[str, Element]]:
+def _assignments(state: ProofState, context: Sequence[Var]) -> list[dict[Var, Element]]:
     domains = [state.elements_of(var.sort) for var in context]
-    names = [var.name for var in context]
-    return [dict(zip(names, combo, strict=True)) for combo in product(*domains)]
+    return [dict(zip(context, combo, strict=True)) for combo in product(*domains)]
 
 
 def _fire_one(
     theory: Theory, state: ProofState, ordered: Sequence[tuple[int, Sequent]]
-) -> tuple[int, str, dict[str, Element], list[ProofState]] | None:
+) -> tuple[int, str, dict[Var, Element], list[ProofState]] | None:
     """Fire the highest-priority sequent whose premise holds and conclusion does not."""
     for index, sequent in ordered:
         for assignment in _assignments(state, sequent.context):
@@ -377,9 +378,9 @@ def initial_branches(theory: Theory, context: Sequence[Var], premise: Formula) -
     branches = []
     for index, (fresh_vars, atoms) in enumerate(disjuncts(premise)):
         state = ProofState(branch=(index,))
-        assignment = {var.name: state.fresh(var.sort) for var in context}
+        assignment = {var: state.fresh(var.sort) for var in context}
         for var in fresh_vars:
-            assignment[var.name] = state.fresh(var.sort)
+            assignment[var] = state.fresh(var.sort)
         for atom in atoms:
             _assert_atom(theory, state, atom, assignment)
         state.payload = assignment

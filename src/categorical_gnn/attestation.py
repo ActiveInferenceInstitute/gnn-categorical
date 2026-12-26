@@ -6,13 +6,18 @@ Lake; a fresh Lean build (``lake build`` + ``lake env lean Audit.lean``) is reco
 separately. This module emits and verifies a deterministic JSON attestation binding:
 
 * the exact Git commit SHA, tree SHA, branch and working-tree cleanliness;
-* the Python, platform and package versions;
+* the Python, platform and package versions and pinned dependency revisions;
 * the local gate outcome (command, tier, exit code, optional log digest, test count,
   coverage percentage and enumeration summary);
 * the Lean library verification and receipt digest, plus optional fresh-build evidence
   kept distinct from the fast-gate retained-receipt check;
-* SHA-256 digests of the repository model corpora and committed slow-tier checks, and
-  optionally a build ledger and manuscript render report.
+* SHA-256 digests of the repository model corpora, manuscript sources and committed
+  slow-tier checks, and optionally a build ledger and manuscript render report.
+
+Verification compares the recorded worktree status, runtime environment and pins, corpus
+and manuscript digests with the repository at ``root``. External log and artifact digests
+are verified when their paths are supplied; a claimed digest with no verification path is
+reported as a problem rather than assumed to match.
 
 For a built workspace, ``scripts/gate.sh`` re-runs ``lake env lean Audit.lean`` and
 diffs against ``lean/audit-output.txt`` whenever ``lake`` and ``lean/.lake/build`` are
@@ -123,14 +128,16 @@ def environment_info() -> dict[str, Any]:
 
 
 def corpus_digests(root: Path = ROOT) -> dict[str, Any]:
-    """SHA-256 digests of the model corpora and persisted slow-tier enumeration checks."""
+    """SHA-256 digests of the model corpora, manuscript sources and slow-tier checks."""
     models = root / "models"
+    manuscript = root / "docs" / "manuscript"
     slow_path = root / "src" / "categorical_gnn" / "data" / "slow-checks.json"
     return {
         "models": directory_digests(models, ignore_names=_CORPUS_IGNORED),
         "factorized": directory_digests(models / "factorized", ignore_names=_CORPUS_IGNORED),
         "indexed": directory_digests(models / "indexed", ignore_names=_CORPUS_IGNORED),
         "tied": directory_digests(models / "tied", ignore_names=_CORPUS_IGNORED),
+        "manuscript": directory_digests(manuscript, ignore_names=_CORPUS_IGNORED),
         "slow_checks_sha256": file_sha256(slow_path),
     }
 
@@ -249,8 +256,46 @@ def write_attestation(record: Mapping[str, Any], path: str | Path) -> Path:
     return target
 
 
-def verify_attestation(record: Mapping[str, Any], *, root: Path = ROOT) -> list[str]:
-    """Return every discrepancy between ``record`` and the repository at ``root``."""
+def _verify_digest(
+    problems: list[str],
+    label: str,
+    recorded: Any,
+    path: Path | None,
+    path_name: str,
+) -> None:
+    if recorded is None:
+        if path is not None:
+            problems.append(f"{path_name} supplied but the attestation records no {label}")
+        return
+    if not _is_sha256(recorded):
+        problems.append(f"{label} is not a sha256 digest")
+        return
+    if path is None:
+        problems.append(f"{label} requires {path_name} to verify")
+        return
+    if not path.is_file():
+        problems.append(f"{label}: no file at {path}")
+        return
+    if file_sha256(path) != recorded:
+        problems.append(f"{label} differs from attested digest")
+
+
+def verify_attestation(
+    record: Mapping[str, Any],
+    *,
+    root: Path = ROOT,
+    gate_log: Path | None = None,
+    lean_build_log: Path | None = None,
+    lean_audit_output: Path | None = None,
+    ledger_path: Path | None = None,
+    render_report_path: Path | None = None,
+) -> list[str]:
+    """Return every discrepancy between ``record`` and the repository at ``root``.
+
+    External digest-only evidence is verified only against an explicit path: ``gate_log``,
+    ``lean_build_log``, ``lean_audit_output``, ``ledger_path`` and ``render_report_path``.
+    A digest claimed by the record without its path is reported as a problem.
+    """
     problems: list[str] = []
     if record.get("schema_version") != ATTESTATION_SCHEMA_VERSION:
         problems.append(
@@ -269,6 +314,39 @@ def verify_attestation(record: Mapping[str, Any], *, root: Path = ROOT) -> list[
             f"tree mismatch: attested {recorded_git.get('tree')!r}, "
             f"HEAD tree is {current_git['tree']!r}"
         )
+    recorded_clean = recorded_git.get("clean")
+    recorded_status = recorded_git.get("status_lines")
+    if type(recorded_clean) is not bool:
+        problems.append("git.clean is not a boolean")
+    if not isinstance(recorded_status, list) or not all(
+        isinstance(line, str) for line in recorded_status
+    ):
+        problems.append("git.status_lines is not a list of strings")
+    else:
+        if type(recorded_clean) is bool and recorded_clean != (not recorded_status):
+            problems.append("git.clean disagrees with git.status_lines")
+        if recorded_status != current_git["status_lines"]:
+            problems.append("worktree status differs from attested record")
+    if type(recorded_clean) is bool and recorded_clean != current_git["clean"]:
+        problems.append("worktree cleanliness differs from attested record")
+    current_environment = environment_info()
+    recorded_environment = record.get("environment")
+    if not isinstance(recorded_environment, Mapping):
+        problems.append("environment is missing or not a mapping")
+    else:
+        if recorded_environment.get("pins") != current_environment["pins"]:
+            problems.append("environment pins differ from current runtime pins")
+        for key in (
+            "package_version",
+            "python_version",
+            "python_implementation",
+            "platform",
+            "system",
+            "machine",
+            "executable_version_info",
+        ):
+            if recorded_environment.get(key) != current_environment[key]:
+                problems.append(f"environment {key} mismatch")
     gate = record.get("gate", {})
     if gate.get("exit_code") != 0 or not gate.get("passed"):
         problems.append(f"gate did not pass (exit_code={gate.get('exit_code')!r})")
@@ -276,8 +354,7 @@ def verify_attestation(record: Mapping[str, Any], *, root: Path = ROOT) -> list[
         problems.append("gate.exit_code is not an integer")
     elif gate.get("passed") is not (gate.get("exit_code") == 0):
         problems.append("gate.passed does not agree with gate.exit_code")
-    if "log_sha256" in gate and not _is_sha256(gate["log_sha256"]):
-        problems.append("gate.log_sha256 is not a sha256 digest")
+    _verify_digest(problems, "gate.log_sha256", gate.get("log_sha256"), gate_log, "gate_log")
     if "tests_passed" in gate and (
         type(gate["tests_passed"]) is not int or gate["tests_passed"] < 0
     ):
@@ -303,7 +380,35 @@ def verify_attestation(record: Mapping[str, Any], *, root: Path = ROOT) -> list[
             problems.append("fresh Lean build did not complete cleanly without warnings")
         if fresh.get("audit_matches_committed") is False:
             problems.append("fresh Lean audit output differs from committed lean/audit-output.txt")
+    _verify_digest(
+        problems,
+        "lean.fresh_lean_build.build_log_sha256",
+        fresh.get("build_log_sha256"),
+        lean_build_log,
+        "lean_build_log",
+    )
+    _verify_digest(
+        problems,
+        "lean.fresh_lean_build.audit_output_sha256",
+        fresh.get("audit_output_sha256"),
+        lean_audit_output,
+        "lean_audit_output",
+    )
+    artifacts = record.get("artifacts", {})
+    if not isinstance(artifacts, Mapping):
+        problems.append("artifacts is not a mapping")
+    else:
+        verified_keys = {"ledger_sha256", "render_report_sha256"}
+        for key, path, path_name in (
+            ("ledger_sha256", ledger_path, "ledger_path"),
+            ("render_report_sha256", render_report_path, "render_report_path"),
+        ):
+            _verify_digest(problems, f"artifacts.{key}", artifacts.get(key), path, path_name)
+        for key in sorted(set(artifacts) - verified_keys):
+            problems.append(f"artifacts.{key} has no verification path")
     current_corpus = corpus_digests(root)
     if record.get("corpus") != current_corpus:
-        problems.append("model corpus or slow-checks digests differ from attested record")
+        problems.append(
+            "model corpus, slow-checks or manuscript digests differ from attested record"
+        )
     return problems

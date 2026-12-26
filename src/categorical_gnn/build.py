@@ -22,10 +22,10 @@ from . import analysis, atlas, diagrams, figures, findings, gnn_io, lean_library
 from .arithmetic import grid, modular
 from .fep_formal_bridge import load_crosswalk, ontology_conformance, verify_crosswalk
 from .generative import GenerativeTheories, exact, shape_of
+from .placeholders import syntax_problems, tokens
 
 ROOT = Path(__file__).resolve().parents[2]
 MANUSCRIPT = ROOT / "docs" / "manuscript"
-TOKEN = re.compile(r"\{\{([A-Z][A-Z0-9_]*)\}\}")
 RELATION_MEANING = {
     "mirrors": "the Python object restates the Lean definition",
     "instance-checks": "tests check a Lean theorem on finite cases",
@@ -573,15 +573,27 @@ def manuscript_sections(directory: Path = MANUSCRIPT) -> list[Path]:
     return sorted(directory.glob("atlas_*.md")) + sorted(directory.glob("[0-9][0-9]_*.md"))
 
 
+def manuscript_inputs(directory: Path = MANUSCRIPT) -> list[Path]:
+    """Every manuscript source the renderer hydrates, in editorial order."""
+    inputs = manuscript_sections(directory)
+    preamble = directory / "preamble.md"
+    if preamble.is_file():
+        inputs.append(preamble)
+    return inputs
+
+
 def check_manuscript(names: Mapping[str, str], directory: Path = MANUSCRIPT) -> list[str]:
-    """Problems that must stop a build: typed numerals and undefined variables."""
+    """Problems that must stop a build: typed numerals, malformed and undefined variables."""
     problems = []
-    for path in manuscript_sections(directory):
+    for path in manuscript_inputs(directory):
         text = path.read_text(encoding="utf-8")
         for line, literal in ledger.scan_literals(text):
             problems.append(f"{path.name}:{line}: typed numeral {literal}")
-        for token in sorted(set(TOKEN.findall(text)) - set(names)):
-            problems.append(f"{path.name}: undefined variable {token}")
+        for problem in syntax_problems(text):
+            problems.append(f"{path.name}: {problem}")
+        for token in tokens(text):
+            if token not in names:
+                problems.append(f"{path.name}: undefined variable {token}")
     return problems
 
 

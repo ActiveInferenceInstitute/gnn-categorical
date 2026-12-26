@@ -2,10 +2,13 @@
 
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import tarfile
 from pathlib import Path, PurePosixPath
+
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -94,3 +97,40 @@ def test_source_distribution_carries_the_release_sources(tmp_path):
         for source in manifest["files"]:
             file = archive.extractfile(members[source["path"]])
             assert file is not None and hashlib.sha256(file.read()).hexdigest() == source["sha256"]
+
+
+def test_hosted_ci_lean_cache_includes_fepsketches_build():
+    workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"))
+    steps = workflow["jobs"]["lean"]["steps"]
+    caches = [
+        step
+        for step in steps
+        if step.get("uses", "").startswith(("actions/cache/restore", "actions/cache/save"))
+    ]
+    assert len(caches) == 2
+    required = {
+        "lean/.lake/build",
+        "lean/.lake/packages/FepSketches/.lake/build",
+    }
+    for step in caches:
+        paths = {line.strip() for line in step["with"]["path"].splitlines() if line.strip()}
+        assert required <= paths
+
+
+def test_hosted_ci_covers_python_and_lean_with_pinned_actions():
+    workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"))
+    triggers = workflow.get("on") or workflow.get(True)
+    assert "push" in triggers and "pull_request" in triggers
+    jobs = workflow["jobs"]
+    assert {"python", "lean"} <= set(jobs)
+    actions = [
+        step["uses"] for job in jobs.values() for step in job.get("steps", []) if "uses" in step
+    ]
+    assert actions
+    for action in actions:
+        assert re.fullmatch(r"[0-9a-f]{40}", action.rsplit("@", 1)[1]), action
+    python_steps = " ".join(str(step.get("run", "")) for step in jobs["python"]["steps"])
+    lean_steps = " ".join(str(step.get("run", "")) for step in jobs["lean"]["steps"])
+    assert "uv sync --locked" in python_steps and "scripts/gate.sh" in python_steps
+    assert "lake exe cache get" in lean_steps and "lake build" in lean_steps
+    assert "Audit.lean" in lean_steps

@@ -44,9 +44,23 @@ def test_build_and_verify_attestation_binds_git_lean_and_corpus(tmp_path):
     assert len(record["corpus"]["models"]) >= 5
     assert len(record["corpus"]["factorized"]) == 3
     assert set(record["corpus"]["indexed"]) == {"lamp_modes.md", "sensor_warmup.md"}
+    assert {"00_abstract.md", "config.yaml", "references.bib"} <= set(
+        record["corpus"]["manuscript"]
+    )
     assert "ledger_sha256" in record["artifacts"]
     assert "render_report_sha256" in record["artifacts"]
-    assert attestation.verify_attestation(record, root=ROOT) == []
+    assert (
+        attestation.verify_attestation(
+            record,
+            root=ROOT,
+            gate_log=gate_log,
+            lean_build_log=lake_log,
+            lean_audit_output=ROOT / "lean" / "audit-output.txt",
+            ledger_path=ledger,
+            render_report_path=render,
+        )
+        == []
+    )
 
     out = attestation.write_attestation(record, tmp_path / "att.json")
     loaded = json.loads(out.read_text(encoding="utf-8"))
@@ -92,6 +106,85 @@ def test_verify_attestation_catches_every_kind_of_mismatch(tmp_path):
         assert any(fragment in problem for problem in problems), fragment
 
 
+def test_verify_attestation_requires_paths_for_claimed_digests(tmp_path):
+    gate_log = tmp_path / "gate.log"
+    gate_log.write_text("Gate passed.\n", encoding="utf-8")
+    ledger = tmp_path / "ledger.json"
+    ledger.write_text("{}\n", encoding="utf-8")
+    render = tmp_path / "render.json"
+    render.write_text("{}\n", encoding="utf-8")
+    record = attestation.build_attestation(
+        root=ROOT,
+        gate_exit_code=0,
+        gate_log=gate_log,
+        ledger_path=ledger,
+        render_report_path=render,
+    )
+    problems = attestation.verify_attestation(record, root=ROOT)
+    assert any("gate.log_sha256" in p and "gate_log" in p for p in problems)
+    assert any("artifacts.ledger_sha256" in p and "ledger_path" in p for p in problems)
+    changed = tmp_path / "changed.json"
+    changed.write_text('{"changed": true}\n', encoding="utf-8")
+    problems = attestation.verify_attestation(
+        record,
+        root=ROOT,
+        gate_log=gate_log,
+        ledger_path=changed,
+        render_report_path=render,
+    )
+    assert any("artifacts.ledger_sha256 differs from attested digest" in p for p in problems)
+
+
+def test_verify_attestation_catches_worktree_and_environment_mismatch():
+    record = attestation.build_attestation(root=ROOT, gate_exit_code=0)
+    assert attestation.verify_attestation(record, root=ROOT) == []
+    dirty = json.loads(json.dumps(record))
+    dirty["git"]["status_lines"] = [*record["git"]["status_lines"], " M unexpected.md"]
+    dirty["git"]["clean"] = True
+    problems = attestation.verify_attestation(dirty, root=ROOT)
+    assert any("git.clean disagrees with git.status_lines" in p for p in problems)
+    assert any("worktree status differs from attested record" in p for p in problems)
+    wrong_env = json.loads(json.dumps(record))
+    wrong_env["environment"]["pins"]["gnn"]["commit"] = "0" * 40
+    wrong_env["environment"]["python_version"] = "0.0.0"
+    problems = attestation.verify_attestation(wrong_env, root=ROOT)
+    assert any("environment pins differ from current runtime pins" in p for p in problems)
+    assert any("environment python_version mismatch" in p for p in problems)
+
+
+def test_verify_attestation_catches_manuscript_and_artifact_digest_mismatch(tmp_path):
+    ledger = tmp_path / "ledger.json"
+    ledger.write_text("{}\n", encoding="utf-8")
+    render = tmp_path / "render.json"
+    render.write_text("{}\n", encoding="utf-8")
+    record = attestation.build_attestation(
+        root=ROOT,
+        gate_exit_code=0,
+        ledger_path=ledger,
+        render_report_path=render,
+    )
+    record["corpus"]["manuscript"]["00_abstract.md"] = "0" * 64
+    problems = attestation.verify_attestation(
+        record, root=ROOT, ledger_path=ledger, render_report_path=render
+    )
+    assert any("manuscript" in problem for problem in problems)
+    record = attestation.build_attestation(
+        root=ROOT,
+        gate_exit_code=0,
+        ledger_path=ledger,
+        render_report_path=render,
+    )
+    changed = tmp_path / "changed.json"
+    changed.write_text('{"changed": true}\n', encoding="utf-8")
+    problems = attestation.verify_attestation(
+        record,
+        root=ROOT,
+        ledger_path=changed,
+        render_report_path=render,
+    )
+    assert any("artifacts.ledger_sha256 differs from attested digest" in p for p in problems)
+
+
 def test_attestation_errors_for_missing_inputs_and_non_git_root(tmp_path):
     with pytest.raises(attestation.AttestationError, match="no file"):
         attestation.file_sha256(tmp_path / "missing.txt")
@@ -135,6 +228,31 @@ def test_cli_attest_writes_and_verifies_an_attestation(tmp_path, capsys):
     code = main(["attest", "--verify", str(target)])
     out = capsys.readouterr().out
     assert code == 1 and "gate did not pass" in out
+
+
+def test_cli_attest_verifies_claimed_artifact_paths(tmp_path, capsys):
+    ledger = tmp_path / "ledger.json"
+    ledger.write_text("{}\n", encoding="utf-8")
+    target = tmp_path / "attestation.json"
+    code = main(
+        [
+            "attest",
+            "--output",
+            str(target),
+            "--gate-exit-code",
+            "0",
+            "--ledger",
+            str(ledger),
+        ]
+    )
+    assert code == 0
+    capsys.readouterr()
+    code = main(["attest", "--verify", str(target)])
+    out = capsys.readouterr().out
+    assert code == 1 and "requires ledger_path" in out
+    code = main(["attest", "--verify", str(target), "--ledger", str(ledger)])
+    out = capsys.readouterr().out
+    assert code == 0 and "0 problems" in out
 
 
 def test_cli_attest_requires_the_gate_exit_code(tmp_path, capsys):

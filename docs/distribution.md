@@ -6,7 +6,7 @@ local qualification separates the fast Python gate from a fresh Lean build.
 
 ## Package artifacts and license boundary
 
-The wheel contains the Python package, packaged data, the console script, LICENSE and NOTICE. The source distribution also contains the model corpus, Lean sources, manuscript, scripts and tests. Build products and local dependency caches under `lean/.lake/` are excluded. The package, including the distributed examples, is licensed under Apache-2.0. The [model source manifest](../models/sources.json) records the exact source revision, upstream path and SHA-256 of the eighteen imported examples. Both indexed examples and the tied example were authored for this package.
+The wheel contains the Python package, packaged data, the console script, LICENSE and NOTICE. The source distribution also contains the model corpus, Lean sources, manuscript, scripts and tests. Its `[tool.hatch.build.targets.sdist]` exclusion list omits three repository-only paths: the local `.aii/` directory, `.github/workflows/ci.yml` (the adjacent `.github/workflows/README.md` and `.github/workflows/AGENTS.md` guides remain), and the Lean build workspace and local dependency caches under `lean/.lake/`. The package, including the distributed examples, is licensed under Apache-2.0. The [model source manifest](../models/sources.json) records the exact source revision, upstream path and SHA-256 of the eighteen imported examples. Both indexed examples and the tied example were authored for this package.
 
 The rendered PDF and offline HTML each carry their [third-party asset notices](manuscript/RENDERED-ASSET-NOTICES.txt). Distribute the notice alongside the edition. The HTML bundle includes the MathJax asset manifest, software license and font files.
 
@@ -25,19 +25,29 @@ The rendered PDF and offline HTML each carry their [third-party asset notices](m
 
 ## Installing outside a checkout with exact dependency revisions
 
-Standard PEP 517 wheel metadata (`METADATA`) records `Requires-Dist: fep-formal` and
-`Requires-Dist: generalized-notation-notation`, because `[tool.uv.sources]` Git pins do
-not travel in wheel metadata. When installing a wheel or sdist-rebuilt wheel outside a
-checkout with `uv pip install` or `pip install`, supply the exact pinned Git revisions
-from `pyproject.toml`:
+PEP 517 wheel metadata (`METADATA`) records the two research dependencies as PEP 508
+direct references carrying the Git revisions pinned in `pyproject.toml`:
+
+```text
+Requires-Dist: fep-formal @ git+https://github.com/ActiveInferenceInstitute/fep_formal.git@df800b541483e3fc8d9d65564679a32cfa5e8279
+Requires-Dist: generalized-notation-notation @ git+https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git@9c8c9a21732c0e705ae64fae0972fb0f836e4676
+```
+
+`[tool.uv.sources]` keeps the same revisions for the locked checkout, and
+`[tool.hatch.metadata] allow-direct-references = true` permits the direct references in
+wheel metadata. Installing a wheel or sdist-rebuilt wheel outside a checkout with
+`uv pip install` or `pip install` resolves both dependencies from those revisions
+without a separate requirements file:
 
 ```sh
 uv venv /tmp/cgnn-smoke --python 3.14
-uv pip install --python /tmp/cgnn-smoke/bin/python \
-  -r requirements-source-pins.txt /path/to/categorical_gnn-*.whl
+uv pip install --python /tmp/cgnn-smoke/bin/python /path/to/categorical_gnn-*.whl
 ```
 
-Use the [source-pin requirements](../requirements-source-pins.txt) from the same candidate as the wheel, or extract its bundled copy with `unzip -p /path/to/categorical_gnn-*.whl categorical_gnn/data/requirements-source-pins.txt > requirements-source-pins.txt`. The requirements specify the two Git dependencies; the checkout's `uv.lock` locks the complete Python environment.
+The [source-pin requirements](../requirements-source-pins.txt) remain available for
+offline or no-dependency installs that supply the same pins explicitly; the bundled copy
+is `categorical_gnn/data/requirements-source-pins.txt`. The checkout's `uv.lock` locks
+the complete Python environment.
 
 Verify first-use behavior from outside the repository directory:
 
@@ -122,15 +132,44 @@ Run qualification locally on Linux (`uv sync --locked && bash scripts/gate.sh`):
    cd .. && uv run --locked categorical-gnn lean --write-receipt "$TMPDIR/lake-build.txt"
    ```
 3. **Local attestation (`categorical-gnn attest`).** Writes a deterministic JSON record
-   binding the exact Git commit and tree, runtime environment, gate outcome, Lean receipt
-   verification, optional fresh Lean build/audit digests, and model corpus SHA-256 digests:
+   binding the exact Git commit and tree, working-tree status, runtime environment and
+   pinned dependency revisions, gate outcome, Lean receipt verification, optional fresh Lean
+   build/audit digests, model corpus, manuscript source and slow-check digests, and optional
+   ledger and manuscript render-report digests. Verification compares worktree status,
+   environment and pins, committed Lean files, and corpus/manuscript/slow-check digests; pass
+   the matching path for every external digest the record claims:
    ```sh
    uv run --locked categorical-gnn attest --output /path/to/attestation.json \
+     --gate-exit-code 0 \
      --gate-log /path/to/gate.log \
      --lean-build-log /path/to/new-evidence-directory/lake-build.txt \
-     --lean-audit-output /path/to/new-evidence-directory/audit-output.txt
-   uv run --locked categorical-gnn attest --verify /path/to/attestation.json
+     --lean-audit-output /path/to/new-evidence-directory/audit-output.txt \
+     --ledger output/build/ledger.json \
+     --render-report output/build/render.json
+   uv run --locked categorical-gnn attest --verify /path/to/attestation.json \
+     --gate-log /path/to/gate.log \
+     --lean-build-log /path/to/new-evidence-directory/lake-build.txt \
+     --lean-audit-output /path/to/new-evidence-directory/audit-output.txt \
+     --ledger output/build/ledger.json \
+     --render-report output/build/render.json
    ```
+
+## Hosted CI
+
+`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests, and can be
+started by hand. Both jobs run on `ubuntu-24.04` and pin every third-party action by
+commit:
+
+- **Python 3.14.** Installs Python 3.14 and uv, runs `uv sync --locked`, then
+  `bash scripts/gate.sh` (format, lint, mypy, pytest with the coverage floor, exhaustive
+  checks and the `--no-render` build).
+- **Lean 4.** Installs the toolchain from `lean/lean-toolchain` through pinned Elan,
+  restores `lean/.lake/build` and the pinned FepSketches dependency build under
+  `lean/.lake/packages/FepSketches/.lake/build`, runs `lake exe cache get`, `lake build`,
+  and compares `lake env lean Audit.lean` with the committed `lean/audit-output.txt`.
+
+The local commands in [Local qualification](#local-qualification-fast-gate-vs-fresh-lean-build)
+remain the release qualification path.
 
 ## Comparing qualification runs
 
