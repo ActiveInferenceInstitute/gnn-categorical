@@ -8,7 +8,7 @@ import pytest
 import yaml
 from matplotlib import rc_context, style
 
-from categorical_gnn import analysis, build
+from categorical_gnn import analysis, build, ledger
 from categorical_gnn.fep_formal_bridge import load_crosswalk
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,6 +27,23 @@ def test_crosswalk_counts_add_up():
     assert int(values["CROSSWALK_NO_LEAN"]) == sum(e.lean_declaration is None for e in entries)
     rows = values["CROSSWALK_RELATION_ROWS"].splitlines()
     assert sum(int(row.split("|")[2]) for row in rows) == len(entries)
+
+
+def test_corpus_revision_binds_the_manifest_and_hydrates_the_results():
+    manifest = json.loads((ROOT / "models" / "sources.json").read_text(encoding="utf-8"))
+    revision = manifest["revision"][:12]
+    values = build.corpus_variables()
+    assert values["SAMPLE_CORPUS_REVISION"] == revision and len(revision) == 12
+    results = (build.MANUSCRIPT / "04_results.md").read_text(encoding="utf-8")
+    opening = next(line for line in results.splitlines() if "{{SAMPLE_CORPUS_REVISION}}" in line)
+    hydrated, used = ledger.hydrate(opening, {"MODEL_COUNT": "18", **values})
+    assert f"recorded source snapshot `{revision}`" in hydrated
+    assert "SAMPLE_CORPUS_REVISION" in used
+
+
+def test_missing_corpus_manifest_is_a_build_error(tmp_path):
+    with pytest.raises(build.BuildError, match="corpus manifest"):
+        build.corpus_variables(tmp_path)
 
 
 def test_exemplar_facts_come_from_the_file():

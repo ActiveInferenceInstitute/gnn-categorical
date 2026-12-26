@@ -17,7 +17,7 @@ authors:
     email: "daniel@activeinference.institute"
     corresponding: true
 publication:
-  doi: "10.5281/zenodo.25644609"
+  doi: "10.5281/zenodo.25662293"
   release_status: "published"
   intended_version: "2026.12.16"
   github_repository: "ActiveInferenceInstitute/gnn-categorical"

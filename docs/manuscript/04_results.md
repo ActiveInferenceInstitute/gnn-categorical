@@ -4,7 +4,7 @@ All numbers in this section are read from a ledger that the package computes fro
 
 ## Models and their schemas {#sec:models}
 
-The repository carries {{MODEL_COUNT}} discrete models copied unchanged from the GNN example collection at the pinned revision `{{GNN_REVISION}}`. Table [-@tbl:models] lists them with the size of their connection schemas. Every schema theory falls in the fragment with sorts and unary operations only, as [@thm:schema] predicts. Figure [-@fig:schema] draws one schema in full and Figure [-@fig:gallery] shows six more.
+The repository carries {{MODEL_COUNT}} discrete models copied unchanged from the GNN example collection at the recorded source snapshot `{{SAMPLE_CORPUS_REVISION}}`. Table [-@tbl:models] lists them with the size of their connection schemas. Every schema theory falls in the fragment with sorts and unary operations only, as [@thm:schema] predicts. Figure [-@fig:schema] draws one schema in full and Figure [-@fig:gallery] shows six more.
 
 | Model | File | Variables | Directed | Undirected | Entries | Fragment |
 |:----------------------|:---------------------------------|-----------:|----------:|-------------:|--------:|:-----------|
