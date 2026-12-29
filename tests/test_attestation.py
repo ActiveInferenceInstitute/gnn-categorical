@@ -68,6 +68,34 @@ def test_build_and_verify_attestation_binds_git_lean_and_corpus(tmp_path):
     assert attestation.serialize_attestation(record) == out.read_text(encoding="utf-8")
 
 
+@pytest.mark.parametrize("value", [None, False, 0, "invalid", []])
+def test_verify_attestation_requires_an_object(value):
+    assert attestation.verify_attestation(value) == ["attestation is not a mapping"]
+
+
+def test_verify_attestation_reports_each_malformed_section():
+    record = attestation.build_attestation(root=ROOT, gate_exit_code=0)
+    record.update(git="invalid", gate=[], lean=None)
+    problems = attestation.verify_attestation(record, root=ROOT)
+    for section in ("git", "gate", "lean"):
+        assert f"{section} is not a mapping" in problems
+
+
+def test_verify_attestation_rejects_malformed_fresh_build():
+    record = attestation.build_attestation(root=ROOT, gate_exit_code=0)
+    record["lean"]["fresh_lean_build"] = False
+    assert attestation.verify_attestation(record, root=ROOT) == [
+        "lean.fresh_lean_build is not a mapping"
+    ]
+
+
+def test_cli_attest_rejects_non_object_json(tmp_path, capsys):
+    target = tmp_path / "attestation.json"
+    target.write_text("[]", encoding="utf-8")
+    assert main(["attest", "--verify", str(target)]) == 1
+    assert "attestation is not a mapping" in capsys.readouterr().out
+
+
 def test_verify_attestation_catches_every_kind_of_mismatch(tmp_path):
     lake_log = tmp_path / "lake-warn.log"
     lake_log.write_text(
@@ -275,3 +303,34 @@ def test_verify_rejects_inconsistent_gate_metadata():
     assert any("log_sha256" in problem for problem in problems)
     assert any("tests_passed" in problem for problem in problems)
     assert any("coverage_percent" in problem for problem in problems)
+
+
+def test_recorded_fresh_lean_requires_evidence():
+    record = attestation.build_attestation(root=ROOT, gate_exit_code=0)
+    record["lean"]["fresh_lean_build"] = {"recorded": True}
+    assert any("recorded disagrees" in p for p in attestation.verify_attestation(record, root=ROOT))
+
+
+@pytest.mark.parametrize("kind", ["audit", "build"])
+def test_partial_fresh_evidence_is_allowed_but_must_be_consistent(tmp_path, kind):
+    if kind == "audit":
+        evidence = {"lean_audit_output": ROOT / "lean" / "audit-output.txt"}
+    else:
+        path = tmp_path / "build.log"
+        path.write_text("Build completed successfully.\n", encoding="utf-8")
+        evidence = {"lean_build_log": path}
+    record = attestation.build_attestation(root=ROOT, gate_exit_code=0, **evidence)
+    assert not attestation.verify_attestation(record, root=ROOT, **evidence)
+    fresh = record["lean"]["fresh_lean_build"]
+    orphan = "build_completed" if kind == "audit" else "audit_matches_committed"
+    fresh[orphan] = False
+    assert any(
+        "status has no" in problem
+        for problem in attestation.verify_attestation(record, root=ROOT, **evidence)
+    )
+    del fresh[orphan]
+    del fresh["audit_matches_committed" if kind == "audit" else "build_completed"]
+    assert any(
+        "fresh Lean" in problem
+        for problem in attestation.verify_attestation(record, root=ROOT, **evidence)
+    )

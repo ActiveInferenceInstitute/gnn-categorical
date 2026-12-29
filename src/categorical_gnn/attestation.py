@@ -280,8 +280,15 @@ def _verify_digest(
         problems.append(f"{label} differs from attested digest")
 
 
+def _section(value: object, name: str, problems: list[str]) -> Mapping[str, Any]:
+    if isinstance(value, Mapping):
+        return value
+    problems.append(f"{name} is not a mapping")
+    return {}
+
+
 def verify_attestation(
-    record: Mapping[str, Any],
+    record: object,
     *,
     root: Path = ROOT,
     gate_log: Path | None = None,
@@ -296,6 +303,8 @@ def verify_attestation(
     ``lean_build_log``, ``lean_audit_output``, ``ledger_path`` and ``render_report_path``.
     A digest claimed by the record without its path is reported as a problem.
     """
+    if not isinstance(record, Mapping):
+        return ["attestation is not a mapping"]
     problems: list[str] = []
     if record.get("schema_version") != ATTESTATION_SCHEMA_VERSION:
         problems.append(
@@ -303,7 +312,7 @@ def verify_attestation(
             f"expected {ATTESTATION_SCHEMA_VERSION}"
         )
     current_git = git_state(root)
-    recorded_git = record.get("git", {})
+    recorded_git = _section(record.get("git"), "git", problems)
     if recorded_git.get("commit") != current_git["commit"]:
         problems.append(
             f"commit mismatch: attested {recorded_git.get('commit')!r}, "
@@ -347,7 +356,7 @@ def verify_attestation(
         ):
             if recorded_environment.get(key) != current_environment[key]:
                 problems.append(f"environment {key} mismatch")
-    gate = record.get("gate", {})
+    gate = _section(record.get("gate"), "gate", problems)
     if gate.get("exit_code") != 0 or not gate.get("passed"):
         problems.append(f"gate did not pass (exit_code={gate.get('exit_code')!r})")
     if type(gate.get("exit_code")) is not int:
@@ -364,7 +373,7 @@ def verify_attestation(
         or not 0 <= gate["coverage_percent"] <= 100
     ):
         problems.append("gate.coverage_percent is not a percentage")
-    lean = record.get("lean", {})
+    lean = _section(record.get("lean"), "lean", problems)
     current_lean = lean_evidence(root)
     if not lean.get("fast_gate_receipt_verified") or not current_lean["fast_gate_receipt_verified"]:
         problems.append("Lean receipt verification failed")
@@ -374,12 +383,26 @@ def verify_attestation(
         problems.append("lean/audit-output.txt digest differs from attested record")
     if lean.get("forbidden_token_total") != 0 or lean.get("build_had_warnings"):
         problems.append("Lean record reports forbidden tokens or build warnings")
-    fresh = lean.get("fresh_lean_build", {})
-    if fresh.get("recorded"):
-        if fresh.get("build_completed") is False or fresh.get("build_had_warnings") is True:
-            problems.append("fresh Lean build did not complete cleanly without warnings")
-        if fresh.get("audit_matches_committed") is False:
-            problems.append("fresh Lean audit output differs from committed lean/audit-output.txt")
+    fresh = _section(lean.get("fresh_lean_build", {}), "lean.fresh_lean_build", problems)
+    has_build = fresh.get("build_log_sha256") is not None
+    has_audit = fresh.get("audit_output_sha256") is not None
+    if fresh and fresh.get("recorded") is not (has_build or has_audit):
+        problems.append("lean.fresh_lean_build.recorded disagrees with supplied evidence")
+    if not has_build and any(
+        field in fresh for field in ("build_completed", "build_had_warnings", "build_final_lines")
+    ):
+        problems.append("fresh Lean build status has no build log digest")
+    if not has_audit and "audit_matches_committed" in fresh:
+        problems.append("fresh Lean audit status has no audit output digest")
+    if has_build and (
+        fresh.get("build_completed") is not True or fresh.get("build_had_warnings") is not False
+    ):
+        problems.append("fresh Lean build did not complete cleanly without warnings")
+    if has_audit and (
+        fresh.get("audit_matches_committed") is not True
+        or fresh.get("audit_output_sha256") != current_lean["audit_output_sha256"]
+    ):
+        problems.append("fresh Lean audit output differs from committed lean/audit-output.txt")
     _verify_digest(
         problems,
         "lean.fresh_lean_build.build_log_sha256",
