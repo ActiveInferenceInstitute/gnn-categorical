@@ -142,6 +142,16 @@ def corpus_digests(root: Path = ROOT) -> dict[str, Any]:
     }
 
 
+def _build_status(log: bytes) -> dict[str, Any]:
+    """Read the build status from the same bytes as the evidence digest."""
+    lines = log.decode("utf-8").splitlines()
+    return {
+        "build_completed": any("Build completed successfully" in line for line in lines),
+        "build_had_warnings": any("warning" in line.lower() for line in lines),
+        "build_final_lines": lines[-2:],
+    }
+
+
 def lean_evidence(
     root: Path = ROOT,
     *,
@@ -163,12 +173,9 @@ def lean_evidence(
     if fresh_build_log is not None or fresh_audit_output is not None:
         fresh = {"recorded": True}
         if fresh_build_log is not None:
-            log_text = fresh_build_log.read_text(encoding="utf-8")
-            lines = log_text.splitlines()
-            fresh["build_log_sha256"] = file_sha256(fresh_build_log)
-            fresh["build_completed"] = any("Build completed successfully" in line for line in lines)
-            fresh["build_had_warnings"] = any("warning" in line.lower() for line in lines)
-            fresh["build_final_lines"] = lines[-2:]
+            log = fresh_build_log.read_bytes()
+            fresh["build_log_sha256"] = sha256(log).hexdigest()
+            fresh.update(_build_status(log))
         if fresh_audit_output is not None:
             fresh_digest = file_sha256(fresh_audit_output)
             fresh["audit_output_sha256"] = fresh_digest
@@ -262,22 +269,50 @@ def _verify_digest(
     recorded: Any,
     path: Path | None,
     path_name: str,
-) -> None:
+) -> bytes | None:
+    """Return the verified bytes so follow-up checks cannot read a different file."""
     if recorded is None:
         if path is not None:
             problems.append(f"{path_name} supplied but the attestation records no {label}")
-        return
+        return None
     if not _is_sha256(recorded):
         problems.append(f"{label} is not a sha256 digest")
-        return
+        return None
     if path is None:
         problems.append(f"{label} requires {path_name} to verify")
-        return
+        return None
     if not path.is_file():
         problems.append(f"{label}: no file at {path}")
-        return
-    if file_sha256(path) != recorded:
+        return None
+    try:
+        data = path.read_bytes()
+    except OSError as exc:
+        problems.append(f"{label}: cannot read {path}: {exc}")
+        return None
+    if sha256(data).hexdigest() != recorded:
         problems.append(f"{label} differs from attested digest")
+        return None
+    return data
+
+
+def _verify_build_log(problems: list[str], fresh: Mapping[str, Any], path: Path | None) -> None:
+    log = _verify_digest(
+        problems,
+        "lean.fresh_lean_build.build_log_sha256",
+        fresh.get("build_log_sha256"),
+        path,
+        "lean_build_log",
+    )
+    if log is None:
+        return
+    try:
+        status = _build_status(log)
+    except UnicodeDecodeError:
+        problems.append("fresh Lean build log is not valid UTF-8")
+        return
+    for key, actual in status.items():
+        if fresh.get(key) != actual:
+            problems.append(f"lean.fresh_lean_build.{key} differs from the supplied build log")
 
 
 def _section(value: object, name: str, problems: list[str]) -> Mapping[str, Any]:
@@ -403,13 +438,7 @@ def verify_attestation(
         or fresh.get("audit_output_sha256") != current_lean["audit_output_sha256"]
     ):
         problems.append("fresh Lean audit output differs from committed lean/audit-output.txt")
-    _verify_digest(
-        problems,
-        "lean.fresh_lean_build.build_log_sha256",
-        fresh.get("build_log_sha256"),
-        lean_build_log,
-        "lean_build_log",
-    )
+    _verify_build_log(problems, fresh, lean_build_log)
     _verify_digest(
         problems,
         "lean.fresh_lean_build.audit_output_sha256",

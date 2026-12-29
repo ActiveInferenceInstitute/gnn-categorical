@@ -1,6 +1,7 @@
 """Reproducible local attestation records: generation, serialization and verification."""
 
 import json
+from hashlib import sha256
 from pathlib import Path
 
 import pytest
@@ -303,6 +304,39 @@ def test_verify_rejects_inconsistent_gate_metadata():
     assert any("log_sha256" in problem for problem in problems)
     assert any("tests_passed" in problem for problem in problems)
     assert any("coverage_percent" in problem for problem in problems)
+
+
+@pytest.mark.parametrize(
+    ("log", "field", "forged"),
+    [
+        ("error: build failed\n", "build_completed", True),
+        (
+            "WARNING: unused variable\nCompiling\nBuild completed successfully.\n",
+            "build_had_warnings",
+            False,
+        ),
+        ("Build completed successfully.\n", "build_final_lines", ["different output"]),
+    ],
+)
+def test_fresh_build_claims_must_match_the_supplied_log(tmp_path, log, field, forged):
+    path = tmp_path / "lake-build.log"
+    path.write_text(log, encoding="utf-8")
+    record = attestation.build_attestation(root=ROOT, gate_exit_code=0, lean_build_log=path)
+    fresh = record["lean"]["fresh_lean_build"]
+    assert fresh[field] != forged
+    fresh[field] = forged
+    problems = attestation.verify_attestation(record, root=ROOT, lean_build_log=path)
+    assert any(f"{field} differs from the supplied build log" in problem for problem in problems)
+
+
+def test_digest_bound_build_log_must_be_readable_as_text(tmp_path):
+    path = tmp_path / "lake-build.log"
+    path.write_text("Build completed successfully.\n", encoding="utf-8")
+    record = attestation.build_attestation(root=ROOT, gate_exit_code=0, lean_build_log=path)
+    path.write_bytes(b"\xff")
+    record["lean"]["fresh_lean_build"]["build_log_sha256"] = sha256(b"\xff").hexdigest()
+    problems = attestation.verify_attestation(record, root=ROOT, lean_build_log=path)
+    assert "fresh Lean build log is not valid UTF-8" in problems
 
 
 def test_recorded_fresh_lean_requires_evidence():
