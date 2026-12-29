@@ -310,6 +310,10 @@ def test_verify_rejects_inconsistent_gate_metadata():
     ("log", "field", "forged"),
     [
         ("error: build failed\n", "build_completed", True),
+        ("Build completed successfully.\nerror: build failed\n", "build_completed", True),
+        ("error: build failed\nBuild completed successfully.\n", "build_completed", True),
+        ("Build completed successfully.\nCompiling\n", "build_completed", True),
+        ("not Build completed successfully.\n", "build_completed", True),
         (
             "WARNING: unused variable\nCompiling\nBuild completed successfully.\n",
             "build_had_warnings",

@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import json
 import platform
+import re
 import subprocess
 import sys
 from collections.abc import Mapping
@@ -145,8 +146,15 @@ def corpus_digests(root: Path = ROOT) -> dict[str, Any]:
 def _build_status(log: bytes) -> dict[str, Any]:
     """Read the build status from the same bytes as the evidence digest."""
     lines = log.decode("utf-8").splitlines()
+    output = [line.strip() for line in lines if line.strip()]
+    success = r"Build completed successfully(?: \(\d+ jobs?\))?\."
+    failure = re.compile(
+        r"^(?:error:|failure:|build failed\b|some required targets logged failures)", re.I
+    )
     return {
-        "build_completed": any("Build completed successfully" in line for line in lines),
+        "build_completed": bool(output)
+        and re.fullmatch(success, output[-1]) is not None
+        and not any(failure.match(line) for line in output),
         "build_had_warnings": any("warning" in line.lower() for line in lines),
         "build_final_lines": lines[-2:],
     }
