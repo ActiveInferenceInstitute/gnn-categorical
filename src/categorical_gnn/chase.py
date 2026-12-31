@@ -33,19 +33,39 @@ with every proof re-verified by :func:`replay`.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from itertools import count, product
 
 from .arithmetic import Arithmetic
 from .generative import GenerativeTheories, Shape
-from .logic import And, Bottom, Eq, Exists, Formula, Or, Pred, Sequent, Term, Theory, Top, Var
+from .logic import (
+    And,
+    Bottom,
+    Eq,
+    Exists,
+    Formula,
+    Operation,
+    Or,
+    Pred,
+    Sequent,
+    Term,
+    Theory,
+    Top,
+    Var,
+)
 
 type Element = int
+type _Application = tuple[str, tuple[Element, ...]]
+type _Ensure = Callable[[str, tuple[Element, ...]], Element]
 
 
 class ChaseError(Exception):
     """A recorded proof step is not actually licensed by the theory, or is not live."""
+
+
+class _BoundReached(Exception):
+    """Internal signal that materializing an application would exceed ``max_elements``."""
 
 
 @dataclass
@@ -55,7 +75,7 @@ class ProofState:
     branch: tuple[int, ...] = ()
     sorts: dict[Element, str] = field(default_factory=dict)
     parent: dict[Element, Element] = field(default_factory=dict)
-    table: dict[tuple[str, tuple[Element, ...]], Element] = field(default_factory=dict)
+    table: dict[_Application, Element] = field(default_factory=dict)
     facts: set[tuple[str, tuple[Element, ...]]] = field(default_factory=set)
     payload: Mapping[Var, Element] = field(default_factory=dict)
     _next: int = 0
@@ -93,15 +113,17 @@ class ProofState:
         changed = True
         while changed:
             changed = False
-            canon: dict[tuple[str, tuple[Element, ...]], Element] = {}
+            canon: dict[_Application, Element] = {}
             for (op, args), value in self.table.items():
                 key = (op, tuple(self.find(a) for a in args))
                 value = self.find(value)
-                if key in canon and canon[key] != value:
-                    ra, rb = canon[key], value
-                    lo, hi = (ra, rb) if ra < rb else (rb, ra)
-                    self.parent[hi] = lo
-                    changed = True
+                if key in canon:
+                    current = self.find(canon[key])
+                    if current != value:
+                        lo, hi = (current, value) if current < value else (value, current)
+                        self.parent[hi] = lo
+                        changed = True
+                    canon[key] = self.find(current)
                 else:
                     canon[key] = value
             self.table = canon
@@ -143,9 +165,10 @@ class Step:
 
 @dataclass(frozen=True)
 class Proof:
-    """The ordered steps a chase run fired, each independently re-checkable by :func:`replay`."""
+    """Fired sequents and the total operations requested on each live branch."""
 
     steps: tuple[Step, ...]
+    applications: Mapping[tuple[int, ...], tuple[_Application, ...]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -355,14 +378,20 @@ def _assignments(state: ProofState, context: Sequence[Var]) -> list[dict[Var, El
 
 
 def _fire_one(
-    theory: Theory, state: ProofState, ordered: Sequence[tuple[int, Sequent]]
+    theory: Theory,
+    state: ProofState,
+    ordered: Sequence[tuple[int, Sequent]],
+    premise_holds: Callable[[Formula, Mapping[Var, Element]], bool] | None = None,
 ) -> tuple[int, str, dict[Var, Element], list[ProofState]] | None:
     """Fire the highest-priority sequent whose premise holds and conclusion does not."""
     for index, sequent in ordered:
         for assignment in _assignments(state, sequent.context):
-            if satisfies(state, sequent.premise, assignment) and not satisfies(
-                state, sequent.conclusion, assignment
-            ):
+            premise = (
+                satisfies(state, sequent.premise, assignment)
+                if premise_holds is None
+                else premise_holds(sequent.premise, assignment)
+            )
+            if premise and not satisfies(state, sequent.conclusion, assignment):
                 children = _fire(theory, state, sequent.conclusion, assignment)
                 return index, sequent.name, assignment, children
     return None
@@ -388,47 +417,405 @@ def initial_branches(theory: Theory, context: Sequence[Var], premise: Formula) -
     return branches
 
 
+def _term_requests(
+    state: ProofState, term: Term, assignment: Mapping[Var, Element]
+) -> Iterator[_Application]:
+    """Request missing applications from the inside out, skipping unbound arguments."""
+    if isinstance(term, Var):
+        return
+    args: list[Element] = []
+    for arg in term.args:
+        yield from _term_requests(state, arg, assignment)
+        value = lookup_term(state, arg, assignment)
+        if value is not None:
+            args.append(state.find(value))
+    key = (term.op, tuple(args))
+    if len(args) == len(term.args) and key not in state.table:
+        yield key
+
+
+def _witness_requests(theory: Theory, state: ProofState, sort: str) -> Iterator[_Application]:
+    """Find one way to inhabit a missing sort using an iterative dependency traversal."""
+    known = set(state.sorts.values())
+    if sort in known:
+        return
+    operations = theory.signature.operations
+    constructors: dict[str, Operation] = {}
+    missing: dict[int, set[str]] = {}
+    waiting: dict[str, list[int]] = {}
+    ready: list[int] = []
+    for index, op in enumerate(operations):
+        gaps = {arg for arg in op.args if arg not in known}
+        if gaps:
+            missing[index] = gaps
+            for arg in gaps:
+                waiting.setdefault(arg, []).append(index)
+        elif op.result not in known:
+            ready.append(index)
+    position = 0
+    constructed = 0
+    limit = len(operations) + len(theory.signature.sorts) + 1
+    while position < len(ready) and sort not in known and constructed <= limit:
+        op = operations[ready[position]]
+        position += 1
+        if op.result in known:
+            continue
+        known.add(op.result)
+        constructors[op.result] = op
+        constructed += 1
+        for dependent in waiting.pop(op.result, []):
+            dependent_gaps = missing.get(dependent)
+            if dependent_gaps is None:
+                continue
+            dependent_gaps.discard(op.result)
+            if not dependent_gaps:
+                del missing[dependent]
+                ready.append(dependent)
+    if sort not in constructors:
+        return
+    stack: list[tuple[str, bool]] = [(sort, False)]
+    while stack:
+        current, expanded = stack.pop()
+        if state.elements_of(current):
+            continue
+        constructor = constructors.get(current)
+        if constructor is None:
+            continue
+        if expanded:
+            yield constructor.name, tuple(state.elements_of(arg)[0] for arg in constructor.args)
+            continue
+        stack.append((current, True))
+        for arg in reversed(constructor.args):
+            if not state.elements_of(arg):
+                stack.append((arg, False))
+
+
+def _goal_requests(
+    theory: Theory, state: ProofState, goal: Formula, assignment: Mapping[Var, Element]
+) -> Iterator[_Application]:
+    """Yield one wave of applications. Install each result before resuming the iterator."""
+    if isinstance(goal, Eq):
+        yield from _term_requests(state, goal.left, assignment)
+        yield from _term_requests(state, goal.right, assignment)
+    elif isinstance(goal, Pred):
+        for arg in goal.args:
+            yield from _term_requests(state, arg, assignment)
+    elif isinstance(goal, And | Or):
+        for part in goal.parts:
+            yield from _goal_requests(theory, state, part, assignment)
+    elif isinstance(goal, Exists):
+        witnesses = state.elements_of(goal.var.sort)
+        if not witnesses:
+            # A context term under the binder may itself supply the first witness.
+            scope = dict(assignment)
+            scope.pop(goal.var, None)
+            yield from _goal_requests(theory, state, goal.body, scope)
+            yield from _witness_requests(theory, state, goal.var.sort)
+            witnesses = state.elements_of(goal.var.sort)
+        if satisfies(state, goal, assignment):
+            return
+        for witness in witnesses:
+            before = len(state.sorts)
+            yield from _goal_requests(theory, state, goal.body, {**assignment, goal.var: witness})
+            if len(state.sorts) > before and satisfies(state, goal, assignment):
+                return
+
+
+def _materialize_term(
+    state: ProofState, term: Term, assignment: Mapping[Var, Element], ensure: _Ensure
+) -> Element | None:
+    """Materialize a term's missing operation values and return its element, if bound."""
+    if isinstance(term, Var):
+        value = assignment.get(term)
+        return None if value is None else state.find(value)
+    args: list[Element] = []
+    missing = False
+    for arg in term.args:
+        value = _materialize_term(state, arg, assignment, ensure)
+        if value is None:
+            missing = True
+        else:
+            args.append(state.find(value))
+    if missing:
+        return None
+    key = (term.op, tuple(args))
+    if key not in state.table:
+        ensure(term.op, tuple(args))
+    value = state.table.get(key)
+    return None if value is None else state.find(value)
+
+
+def _materialize_formula_terms(
+    state: ProofState, formula: Formula, assignment: Mapping[Var, Element], ensure: _Ensure
+) -> None:
+    """Materialize every bound operation term in a formula, ignoring unbound variables."""
+    if isinstance(formula, Eq):
+        _materialize_term(state, formula.left, assignment, ensure)
+        _materialize_term(state, formula.right, assignment, ensure)
+    elif isinstance(formula, Pred):
+        for arg in formula.args:
+            _materialize_term(state, arg, assignment, ensure)
+    elif isinstance(formula, And | Or):
+        for part in formula.parts:
+            _materialize_formula_terms(state, part, assignment, ensure)
+    elif isinstance(formula, Exists):
+        scope = {key: value for key, value in assignment.items() if key != formula.var}
+        _materialize_formula_terms(state, formula.body, scope, ensure)
+
+
+def _holds_materialized(
+    theory: Theory,
+    state: ProofState,
+    formula: Formula,
+    assignment: Mapping[Var, Element],
+    ensure: _Ensure,
+) -> bool:
+    """Whether a premise holds after materializing the operation values it needs."""
+    if isinstance(formula, Top):
+        return True
+    if isinstance(formula, Eq):
+        left = _materialize_term(state, formula.left, assignment, ensure)
+        right = _materialize_term(state, formula.right, assignment, ensure)
+        return left is not None and right is not None and state.find(left) == state.find(right)
+    if isinstance(formula, Pred):
+        args: list[Element] = []
+        missing = False
+        for arg in formula.args:
+            value = _materialize_term(state, arg, assignment, ensure)
+            if value is None:
+                missing = True
+            else:
+                args.append(state.find(value))
+        return (
+            not missing
+            and len(args) == len(formula.args)
+            and state.holds_fact(formula.name, tuple(args))
+        )
+    if isinstance(formula, And):
+        for part in formula.parts:
+            if not _holds_materialized(theory, state, part, assignment, ensure):
+                return False
+        return True
+    if isinstance(formula, Or):
+        for part in formula.parts:
+            if _holds_materialized(theory, state, part, assignment, ensure):
+                return True
+        return False
+    if isinstance(formula, Exists):
+        sort = formula.var.sort
+        if not state.elements_of(sort):
+            scope = {key: value for key, value in assignment.items() if key != formula.var}
+            _materialize_formula_terms(state, formula.body, scope, ensure)
+            if not state.elements_of(sort):
+                for witness_op, witness_args in _witness_requests(theory, state, sort):
+                    ensure(witness_op, witness_args)
+                    if state.elements_of(sort):
+                        break
+        for element in state.elements_of(sort):
+            if _holds_materialized(
+                theory, state, formula.body, {**assignment, formula.var: element}, ensure
+            ):
+                return True
+        return False
+    return False  # Bottom
+
+
+def _bind_ensure(
+    apply: Callable[[ProofState, tuple[int, ...], str, tuple[Element, ...]], Element],
+    branch: ProofState,
+    path: tuple[int, ...],
+) -> _Ensure:
+    """Bind a branch-local application installer to one branch path."""
+
+    def ensure(op: str, args: tuple[Element, ...]) -> Element:
+        return apply(branch, path, op, args)
+
+    return ensure
+
+
+def _bind_premise_holds(
+    theory: Theory, branch: ProofState, ensure: _Ensure
+) -> Callable[[Formula, Mapping[Var, Element]], bool]:
+    """Bind premise materialization to one branch and its application installer."""
+
+    def premise_holds(formula: Formula, assignment: Mapping[Var, Element]) -> bool:
+        return _holds_materialized(theory, branch, formula, assignment, ensure)
+
+    return premise_holds
+
+
 def chase(
-    theory: Theory, initial: Sequence[ProofState], *, max_rounds: int, max_elements: int
+    theory: Theory,
+    initial: Sequence[ProofState],
+    *,
+    max_rounds: int,
+    max_elements: int,
+    goal: Formula | None = None,
 ) -> ChaseResult:
     """Fire applicable sequents, one per live branch per round, until no branch has one.
+
+    For a ``goal``, build the applications it needs on copies of the input branches.
+    Premise checks may also materialize missing operation values; these are recorded and
+    replayed like goal applications. Only fired sequents may assert equations or facts.
+    New terms can enable further rules and witness assignments, so check both before
+    declaring saturation.
 
     Stops and reports ``"bound-exhausted"`` once a branch exceeds ``max_elements`` or
     ``max_rounds`` elapses with some branch still changing; never claims those branches are
     saturated, and never reports a conclusion absent there as a refutation.
     """
     ordered = sorted(enumerate(theory.sequents), key=lambda pair: (_sequent_tier(pair[1]), pair[0]))
-    branches: dict[tuple[int, ...], ProofState] = {b.branch: b for b in initial}
+    branches = {b.branch: b.copy() for b in initial}
     steps: list[Step] = []
-    for _ in range(max_rounds):
-        changed = False
-        for path in list(branches):
-            branch = branches.get(path)
-            if branch is None or len(branch.sorts) > max_elements:
-                continue
-            fired = _fire_one(theory, branch, ordered)
-            if fired is None:
-                continue
-            index, name, assignment, children = fired
-            del branches[path]
-            for child in children:
-                branches[child.branch] = child
-            steps.append(Step(name, assignment, path, index=index))
-            changed = True
-        if any(len(b.sorts) > max_elements for b in branches.values()):
-            return ChaseResult("bound-exhausted", tuple(branches.values()), Proof(tuple(steps)))
-        if not changed:
-            return ChaseResult("saturated", tuple(branches.values()), Proof(tuple(steps)))
-    return ChaseResult("bound-exhausted", tuple(branches.values()), Proof(tuple(steps)))
+    applications: dict[tuple[int, ...], list[_Application]] = {}
+
+    def finish(status: str) -> ChaseResult:
+        proof = Proof(tuple(steps), {path: tuple(ops) for path, ops in applications.items()})
+        return ChaseResult(status, tuple(branches.values()), proof)
+
+    def ensure_application(
+        branch: ProofState, path: tuple[int, ...], op: str, args: tuple[Element, ...]
+    ) -> Element:
+        canonical = tuple(branch.find(arg) for arg in args)
+        key = (op, canonical)
+        if key in branch.table:
+            return branch.find(branch.table[key])
+        if len(branch.sorts) >= max_elements:
+            raise _BoundReached
+        value = branch.apply_op(op, canonical, theory.signature.operation(op).result)
+        applications.setdefault(path, []).append((op, canonical))
+        return value
+
+    try:
+        for _ in range(max_rounds):
+            changed = False
+            for path in list(branches):
+                branch = branches.get(path)
+                if branch is None or len(branch.sorts) > max_elements:
+                    continue
+                before_round = len(branch.sorts)
+                if goal is not None and not satisfies(branch, goal, branch.payload):
+                    for op, args in _goal_requests(theory, branch, goal, branch.payload):
+                        ensure_application(branch, path, op, args)
+                        if satisfies(branch, goal, branch.payload):
+                            break
+                before_fire = len(branch.sorts)
+                ensure = _bind_ensure(ensure_application, branch, path)
+                premise_holds = _bind_premise_holds(theory, branch, ensure)
+                fired = _fire_one(theory, branch, ordered, premise_holds)
+                if fired is None:
+                    if len(branch.sorts) > before_fire or (
+                        goal is not None
+                        and len(branch.sorts) > before_round
+                        and not satisfies(branch, goal, branch.payload)
+                        and next(_goal_requests(theory, branch, goal, branch.payload), None)
+                        is not None
+                    ):
+                        changed = True
+                    continue
+                index, name, assignment, children = fired
+                del branches[path]
+                for child in children:
+                    branches[child.branch] = child
+                steps.append(Step(name, assignment, path, index=index))
+                changed = True
+            if any(len(b.sorts) > max_elements for b in branches.values()):
+                return finish("bound-exhausted")
+            if not changed:
+                return finish("saturated")
+        return finish("bound-exhausted")
+    except _BoundReached:
+        return finish("bound-exhausted")
+
+
+def _validate_assignment(
+    state: ProofState, sequent: Sequent, assignment: Mapping[Var, Element]
+) -> None:
+    """Reject a recorded assignment with wrong keys, dead elements, or wrong element sorts."""
+    if set(assignment) != set(sequent.context):
+        raise ChaseError(f"replay: invalid assignment keys for {sequent.name!r}")
+    for var in sequent.context:
+        element = assignment[var]
+        if (
+            isinstance(element, bool)
+            or not isinstance(element, int)
+            or element not in state.sorts
+            or element not in state.parent
+        ):
+            raise ChaseError(f"replay: dead element in assignment for {sequent.name!r}")
+        root = state.find(element)
+        if state.sorts.get(root) != var.sort:
+            raise ChaseError(
+                f"replay: assignment sort mismatch for {sequent.name!r}: expected {var.sort!r}"
+            )
+
+
+def _state_snapshot(state: ProofState) -> tuple[object, ...]:
+    """A representation of a branch independent of dictionary insertion order and pointer chains."""
+    classes = tuple(sorted({(state.find(e), state.sorts[state.find(e)]) for e in state.sorts}))
+    members = tuple(sorted((e, state.find(e)) for e in state.sorts))
+    table = tuple(
+        sorted(
+            (op, tuple(state.find(arg) for arg in args), state.find(value))
+            for (op, args), value in state.table.items()
+        )
+    )
+    facts = tuple(
+        sorted((name, tuple(state.find(arg) for arg in args)) for name, args in state.facts)
+    )
+    payload = tuple(
+        sorted(
+            ((var.name, var.sort), state.find(element)) for var, element in state.payload.items()
+        )
+    )
+    return (state.branch, state._next, classes, members, table, facts, payload)
+
+
+def _same_branches(left: Sequence[ProofState], right: Sequence[ProofState]) -> bool:
+    """Whether two collections of branches reconstruct the same carriers, tables and payloads."""
+    left_by_path = {branch.branch: branch for branch in left}
+    right_by_path = {branch.branch: branch for branch in right}
+    if set(left_by_path) != set(right_by_path):
+        return False
+    return all(
+        _state_snapshot(left_by_path[path]) == _state_snapshot(right_by_path[path])
+        for path in left_by_path
+    )
 
 
 def replay(theory: Theory, initial: Sequence[ProofState], proof: Proof) -> tuple[ProofState, ...]:
     """Independently re-fire exactly the recorded steps from the same initial branches.
 
-    Raises :class:`ChaseError` if a step's branch is not live, its premise does not hold
-    there, or its conclusion already held, instead of trusting the search that found it.
+    Raises :class:`ChaseError` if a step's branch is not live, its assignment has invalid
+    keys, sorts or dead elements, its premise does not hold there, or its conclusion already
+    held. Rebuild requested applications from their argument IDs, checking the branch and
+    argument sorts before using them.
     """
-    branches = {b.branch: b.copy() for b in initial}
+    applications = dict(proof.applications)
+
+    def prepare(branch: ProofState) -> ProofState:
+        # A branch path ends at its first firing. All requests on it precede that step.
+        for op, args in applications.pop(branch.branch, ()):
+            symbol = theory.signature.operation_table.get(op)
+            if symbol is None or len(args) != len(symbol.args):
+                raise ChaseError(f"replay: invalid application of {op!r} on {branch.branch}")
+            canonical: list[Element] = []
+            for arg, expected in zip(args, symbol.args, strict=True):
+                if (
+                    isinstance(arg, bool)
+                    or not isinstance(arg, int)
+                    or arg not in branch.sorts
+                    or arg not in branch.parent
+                ):
+                    raise ChaseError(f"replay: invalid application of {op!r} on {branch.branch}")
+                root = branch.find(arg)
+                if branch.sorts.get(root) != expected:
+                    raise ChaseError(f"replay: invalid application of {op!r} on {branch.branch}")
+                canonical.append(root)
+            branch.apply_op(op, tuple(canonical), symbol.result)
+        return branch
+
+    branches = {b.branch: prepare(b.copy()) for b in initial}
     by_name = {s.name: s for s in theory.sequents}
     for step in proof.steps:
         branch = branches.pop(step.branch, None)
@@ -445,12 +832,15 @@ def replay(theory: Theory, initial: Sequence[ProofState], proof: Proof) -> tuple
                 )
         else:
             sequent = by_name[step.sequent]
+        _validate_assignment(branch, sequent, step.assignment)
         if not satisfies(branch, sequent.premise, step.assignment):
             raise ChaseError(f"replay: the premise of {step.sequent!r} does not hold")
         if satisfies(branch, sequent.conclusion, step.assignment):
             raise ChaseError(f"replay: the conclusion of {step.sequent!r} already held")
         for child in _fire(theory, branch, sequent.conclusion, step.assignment):
-            branches[child.branch] = child
+            branches[child.branch] = prepare(child)
+    if applications:
+        raise ChaseError("replay: operation requested on a branch that was never live")
     return tuple(branches.values())
 
 
@@ -465,13 +855,14 @@ def entails(
 ) -> bool | None:
     """Whether the premise entails the conclusion, decided by a bounded chase.
 
-    ``True`` or ``False`` once every branch the premise opens saturates within the bound;
-    ``None`` ("not found within the bound") if some branch is still open, which this
-    function never reports as a refutation.
+    Return ``True`` or ``False`` once all branches saturate. Conclusion terms, premise
+    applications, and witness instances share the chase bounds. Return ``None`` if a
+    branch still needs applications or rule firings when a bound is reached.
     """
     result = chase(
         theory,
         initial_branches(theory, context, premise),
+        goal=conclusion,
         max_rounds=max_rounds,
         max_elements=max_elements,
     )
@@ -485,7 +876,9 @@ def derive_sequent(
 ) -> Derivation:
     """Derive ``sequent`` from ``theory`` within the bound and re-verify via :func:`replay`."""
     initial = initial_branches(theory, sequent.context, sequent.premise)
-    result = chase(theory, initial, max_rounds=max_rounds, max_elements=max_elements)
+    result = chase(
+        theory, initial, goal=sequent.conclusion, max_rounds=max_rounds, max_elements=max_elements
+    )
     if result.status != "saturated":
         return Derivation(
             sequent.name,
@@ -500,7 +893,7 @@ def derive_sequent(
     proved = all(
         satisfies(branch, sequent.conclusion, branch.payload) for branch in result.branches
     )
-    replayed_ok = (
+    replayed_ok = _same_branches(result.branches, replayed) and (
         all(satisfies(branch, sequent.conclusion, branch.payload) for branch in replayed) == proved
     )
     return Derivation(

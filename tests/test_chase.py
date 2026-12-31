@@ -1,5 +1,7 @@
 """The bounded chase: congruence closure, firing, replay, and derivations."""
 
+from itertools import permutations
+
 import pytest
 
 from categorical_gnn import cartesian, coherent
@@ -13,6 +15,7 @@ from categorical_gnn.chase import (
     Step,
     _assert_atom,
     _has_bottom,
+    _same_branches,
     build_term,
     chase,
     derive_evaluation_laws,
@@ -41,7 +44,7 @@ from categorical_gnn.logic import (
     Var,
 )
 from categorical_gnn.schema import schema_theory
-from categorical_gnn.structures import table_structure
+from categorical_gnn.structures import enumerate_structures, table_structure
 
 INVOLUTION = Presentation(
     "Involution", ("X",), (Arrow("t", "X", "X"),), ((Path("X", ("t", "t")), Path("X")),)
@@ -224,6 +227,288 @@ def test_a_tight_bound_is_reported_as_not_found_and_never_as_a_refutation():
         theory, Sequent((X,), TOP, Eq(t(t(X)), X), "inv"), max_rounds=10, max_elements=1
     )
     assert derived.status == "bound-exhausted" and not derived.proved and not derived.replayed
+
+
+def _check_query(theory, query, expected, **bounds):
+    answer = entails(theory, query.context, query.premise, query.conclusion, **bounds)
+    assert answer is expected
+    derived = derive_sequent(theory, query, **bounds)
+    if expected is None:
+        assert derived.status == "bound-exhausted" and not derived.proved and not derived.replayed
+    else:
+        assert derived.status == "saturated" and derived.proved is expected and derived.replayed
+        initial = initial_branches(theory, query.context, query.premise)
+        checked = replay(theory, initial, derived.proof)
+        assert all(satisfies(b, query.conclusion, b.payload) for b in checked) is expected
+    return derived
+
+
+def test_unmentioned_applications_agree_with_all_unary_tables_on_a_two_element_carrier():
+    theory = Theory("Free", Signature(("X",), (Operation("t", ("X",), "X"),)))
+    tables = list(enumerate_structures(theory.signature, {"X": (0, 1)}))
+    assert tables
+    for query in (
+        Sequent((X,), TOP, Eq(t(X), t(X)), "reflexivity"),
+        Sequent((X, Y), Eq(X, Y), Eq(t(X), t(Y)), "congruence"),
+        Sequent((X, Y), Eq(X, Y), Eq(t(t(X)), t(t(Y))), "nested"),
+        Sequent((X,), TOP, Exists(Y, Eq(t(Y), t(Y))), "witness"),
+        Sequent((X,), TOP, Eq(t(X), X), "a swap has no fixed point"),
+        Sequent((X, Y), TOP, Eq(t(X), t(Y)), "the identity separates x and y"),
+    ):
+        expected = all(table.satisfies(query) for table in tables)
+        derived = _check_query(theory, query, expected)
+        assert not derived.proof.steps  # the theory has no rules
+
+
+def test_goal_construction_is_branch_local_and_does_not_assert_queried_atoms():
+    signature = Signature(("X",), (Operation("t", ("X",), "X"),), (Predicate("P", ("X",)),))
+    theory = Theory("Free", signature)
+    premise = Or((Eq(X, Y), Pred("P", (X,))))
+    goal = Or((Eq(t(X), t(Y)), Pred("P", (t(X),))))
+    initial = initial_branches(theory, (X, Y), premise)
+    before = [branch.copy() for branch in initial]
+    assert not any(satisfies(b, goal, b.payload) for b in initial)
+    result = chase(theory, initial, goal=goal, max_rounds=1, max_elements=4)
+    assert initial == before and result.status == "saturated"
+    assert [satisfies(b, goal, b.payload) for b in result.branches] == [True, False]
+    assert replay(theory, initial, result.proof) == result.branches
+    assert initial == before
+    _check_query(theory, Sequent((X, Y), premise, goal), False)
+
+
+def test_a_constant_in_a_predicate_enables_a_rule_and_requires_saturation():
+    signature = Signature(("X",), (Operation("a", (), "X"),), (Predicate("P", ("X",)),))
+    rule = Sequent((X,), TOP, Pred("P", (X,)), "mark")
+    query = Sequent((), TOP, Pred("P", (App("a"),)))
+    _check_query(Theory("Free", signature), query, False)
+    theory = Theory("Marked", signature, (rule,))
+    _check_query(theory, query, None, max_rounds=1)
+    # Even a reflexive goal cannot bypass a rule activated by its new constant.
+    reflexive = Sequent((), TOP, Eq(App("a"), App("a")))
+    _check_query(theory, reflexive, None, max_rounds=1)
+    derived = _check_query(theory, query, True, max_rounds=2)
+    assert [step.sequent for step in derived.proof.steps] == ["mark"]
+
+
+def test_context_terms_under_a_binder_can_supply_the_first_witness_of_a_sort():
+    tag = Var("y", "Tag")
+    signature = Signature(
+        ("X", "Tag"), (Operation("tag", ("X",), "Tag"), Operation("read", ("Tag",), "X"))
+    )
+    theory = Theory("Tags", signature)
+    read = App("read", (tag,))
+    goal = Exists(tag, And((Eq(tag, App("tag", (X,))), Eq(read, read))))
+    query = Sequent((X,), TOP, goal)
+    # The initial x, its tag, and the value read from that tag occupy three slots.
+    _check_query(theory, query, None, max_elements=2)
+    _check_query(theory, query, True, max_elements=3)
+
+
+def test_a_total_operation_chain_can_inhabit_a_sort_but_a_cycle_alone_cannot():
+    tag = Var("y", "Tag")
+    read = App("read", (tag,))
+    query = Sequent((), TOP, Exists(tag, Eq(read, read)))
+    signature = Signature(
+        ("Seed", "Tag"),
+        (Operation("read", ("Tag",), "Tag"), Operation("tag", ("Seed",), "Tag")),
+    )
+    empty = Theory("Possibly empty", signature)
+    _check_query(empty, query, False)
+    pointed = empty.extend("Pointed", operations=(Operation("seed", (), "Seed"),))
+    # seed, tag(seed), and read(tag(seed)) are needed, in that order.
+    _check_query(pointed, query, None, max_elements=2)
+    _check_query(pointed, query, True, max_elements=3)
+
+
+def test_a_witness_introduced_by_a_rule_can_trigger_a_second_rule_during_replay():
+    tag = Var("y", "Tag")
+    signature = Signature(
+        ("X", "Tag"),
+        (Operation("read", ("Tag",), "X"),),
+        (Predicate("Tag", ("Tag",)), Predicate("P", ("X",))),
+    )
+    tagged = Pred("Tag", (tag,))
+    read = App("read", (tag,))
+    marked = Pred("P", (read,))
+    create = Sequent((), TOP, Exists(tag, tagged), "create")
+    mark = Sequent((tag,), Eq(read, read), marked, "mark")
+    theory = Theory("Tags", signature, (create, mark))
+    query = Sequent((), TOP, Exists(tag, And((tagged, marked))))
+    derived = _check_query(theory, query, True)
+    assert [step.sequent for step in derived.proof.steps] == ["create", "mark"]
+    with pytest.raises(ChaseError, match="premise"):
+        replay(theory, initial_branches(theory, (), TOP), Proof(derived.proof.steps))
+
+
+def test_goal_bounds_cover_new_applications_and_unresolved_witnesses():
+    theory = Theory("Free", Signature(("X",), (Operation("t", ("X",), "X"),)))
+    reflexive = Sequent((X,), TOP, Eq(t(X), t(X)))
+    # x and t(x) need two slots, even though t(x) occurs twice.
+    _check_query(theory, reflexive, None, max_elements=1)
+    _check_query(theory, reflexive, True, max_elements=2, max_rounds=1)
+    # The first wave supplies y = t(x). The next wave can build t(y) for that y.
+    later = Sequent((X,), TOP, Exists(Y, And((Eq(Y, t(X)), Eq(t(Y), t(Y))))))
+    _check_query(theory, later, None, max_rounds=1)
+    _check_query(theory, later, True, max_rounds=2)
+    # Each unsuccessful candidate y supplies a new candidate t(y).
+    inverse = Sequent((X,), TOP, Exists(Y, Eq(t(Y), X)))
+    _check_query(theory, inverse, None, max_rounds=2)
+    _check_query(theory, inverse, None, max_elements=3)
+
+
+def test_replay_rejects_invalid_or_unreachable_operation_requests():
+    theory = Theory("Free", Signature(("X",), (Operation("t", ("X",), "X"),)))
+    initial = initial_branches(theory, (X,), TOP)
+    with pytest.raises(ChaseError, match="invalid application"):
+        replay(theory, initial, Proof((), {(0,): (("t", (99,)),)}))
+    with pytest.raises(ChaseError, match="never live"):
+        replay(theory, initial, Proof((), {(99,): (("t", (0,)),)}))
+
+
+def test_rule_premise_application_is_materialized_bounded_and_replayed():
+    x = Var("x", "X")
+    signature = Signature(
+        ("X", "Y", "Z"),
+        (
+            Operation("a", ("X",), "Y"),
+            Operation("b", ("X",), "Y"),
+            Operation("g", ("X",), "Z"),
+        ),
+    )
+    gx = App("g", (x,))
+    ax, bx = App("a", (x,)), App("b", (x,))
+    rule = Sequent((x,), Eq(gx, gx), Eq(ax, bx), "premise-term")
+    theory = Theory("Premise terms", signature, (rule,))
+    conclusion = Eq(ax, bx)
+    query = Sequent((x,), TOP, conclusion, "conclusion")
+    assert entails(theory, (x,), TOP, conclusion) is True
+    derived = derive_sequent(theory, query)
+    assert derived.status == "saturated" and derived.proved and derived.replayed
+    assert [step.sequent for step in derived.proof.steps] == ["premise-term"]
+    assert derived.proof.applications[(0,)] == (("a", (0,)), ("b", (0,)), ("g", (0,)))
+    # The three elements x, a(x), b(x) leave no room for the premise's g(x).
+    assert entails(theory, (x,), TOP, conclusion, max_elements=3) is None
+    tight = derive_sequent(theory, query, max_elements=3)
+    assert tight.status == "bound-exhausted" and not tight.proved and not tight.replayed
+    assert entails(theory, (x,), TOP, conclusion, max_rounds=1) is None
+    initial = initial_branches(theory, (x,), TOP)
+    result = chase(theory, initial, goal=conclusion, max_rounds=4, max_elements=8)
+    assert result.status == "saturated"
+    assert _same_branches(result.branches, replay(theory, initial, result.proof))
+    with pytest.raises(ChaseError, match="premise"):
+        replay(theory, initial, Proof(derived.proof.steps))
+
+
+def test_congruence_closure_keeps_all_three_colliding_results_in_every_order():
+    keys = (("f", (0, 0)), ("f", (0, 1)), ("f", (1, 0)))
+    for order in permutations(keys):
+        state = ProofState()
+        x0, y1, u2, v3 = (state.fresh("X") for _ in range(4))
+        first = state.apply_op("f", (x0, x0), "X")
+        second = state.apply_op("f", (x0, y1), "X")
+        state.union(second, u2)
+        third = state.apply_op("f", (y1, x0), "X")
+        state.union(third, v3)
+        assert (x0, y1, u2, v3, first) == (0, 1, 2, 3, 4)
+        by_key = dict(state.table)
+        assert sorted(by_key.values()) == [2, 3, 4]
+        state.table = {key: by_key[key] for key in order}
+        state.union(x0, y1)
+        assert state.find(u2) == state.find(v3) == state.find(first)
+        canonical_key = ("f", (state.find(x0), state.find(x0)))
+        assert state.table == {canonical_key: state.find(u2)}
+        assert all(state.find(value) == value for value in state.table.values())
+
+
+def test_three_colliding_results_keep_u_equal_to_v_and_g_congruent():
+    x, y, u, v = (Var(name, "X") for name in ("x", "y", "u", "v"))
+
+    def f(left, right):
+        return App("f", (left, right))
+
+    def g(term):
+        return App("g", (term,))
+
+    signature = Signature(
+        ("X",),
+        (Operation("f", ("X", "X"), "X"), Operation("g", ("X",), "X")),
+    )
+    premise = And((Eq(f(x, x), f(x, x)), Eq(f(x, y), u), Eq(f(y, x), v)))
+    theory = Theory("Collisions", signature, (Sequent((x, y), TOP, Eq(x, y), "all-X-equal"),))
+    for conclusion in (Eq(u, v), Eq(g(u), g(v))):
+        query = Sequent((x, y, u, v), premise, conclusion, "collision")
+        assert entails(theory, query.context, query.premise, query.conclusion) is True
+        derived = derive_sequent(theory, query)
+        assert derived.status == "saturated" and derived.proved and derived.replayed
+        initial = initial_branches(theory, query.context, query.premise)
+        result = chase(theory, initial, goal=conclusion, max_rounds=16, max_elements=32)
+        replayed = replay(theory, initial, result.proof)
+        assert result.status == "saturated"
+        assert _same_branches(result.branches, replayed)
+        assert all(satisfies(branch, conclusion, branch.payload) for branch in replayed)
+
+
+def test_replay_rejects_invalid_assignment_keys_sorts_and_dead_elements():
+    x, y = Var("x", "X"), Var("y", "Y")
+    theory = Theory(
+        "False from true",
+        Signature(("X", "Y")),
+        (Sequent((y,), TOP, BOTTOM, "ex-falso"),),
+    )
+    initial = initial_branches(theory, (x, y), TOP)
+    result = chase(theory, initial, max_rounds=2, max_elements=8)
+    assert result.status == "saturated" and not result.branches
+    assert len(result.proof.steps) == 1
+    step = result.proof.steps[0]
+    assert step.assignment == {y: 1}
+    assert replay(theory, initial, result.proof) == ()
+    invalid = (
+        {},
+        {x: 0},
+        {x: 0, y: 1},
+        {Var("y", "X"): 1},
+        {y: 0},
+        {y: 99},
+        {y: 1, x: 0},
+    )
+    for assignment in invalid:
+        with pytest.raises(ChaseError, match="assignment"):
+            replay(
+                theory,
+                initial,
+                Proof((Step("ex-falso", assignment, step.branch, index=0),)),
+            )
+
+
+def test_replay_comparison_checks_reconstructed_branches_not_only_truth():
+    theory = Theory("Free", Signature(("X",), (Operation("t", ("X",), "X"),)))
+    query = Sequent((X,), TOP, Eq(t(X), t(X)), "reflexive")
+    derived = derive_sequent(theory, query)
+    assert derived.status == "saturated" and derived.proved and derived.replayed
+    initial = initial_branches(theory, query.context, query.premise)
+    result = chase(theory, initial, goal=query.conclusion, max_rounds=2, max_elements=4)
+    replayed = replay(theory, initial, result.proof)
+    assert _same_branches(result.branches, replayed)
+    altered = result.branches[0].copy()
+    altered.fresh("X")
+    assert satisfies(result.branches[0], query.conclusion, result.branches[0].payload)
+    assert satisfies(altered, query.conclusion, altered.payload)
+    assert not _same_branches(result.branches, (altered,))
+
+
+def test_long_constructor_chain_uses_iterative_dependency_traversal():
+    sorts = tuple(f"S{i}" for i in range(1501))
+    operations = tuple(Operation(f"c{i}", (f"S{i - 1}",), f"S{i}") for i in range(1500, 0, -1))
+    theory = Theory("Long chain", Signature(sorts, operations))
+    x = Var("x", "S0")
+    y = Var("y", "S1500")
+    goal = Exists(y, Eq(y, y))
+    assert entails(theory, (x,), TOP, goal, max_rounds=2, max_elements=1) is None
+    derived = derive_sequent(
+        theory, Sequent((x,), TOP, goal, "long-chain"), max_rounds=2, max_elements=1
+    )
+    assert derived.status == "bound-exhausted" and not derived.proved and not derived.replayed
+    assert entails(theory, (x,), TOP, goal, max_rounds=1, max_elements=1501) is True
 
 
 def test_disjunctive_premises_open_one_branch_per_disjunct_that_must_all_be_closed():

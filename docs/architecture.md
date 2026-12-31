@@ -62,6 +62,17 @@ The kernel is `logic`, `structures`, `category`, `schema`, `hardcode`, `morphism
 
 **Symbolic theories, concrete models, and a scoped bounded chase.** A `Theory` is a signature and a tuple of sequents. A `Structure` is a table of carriers, functions and predicates. Validity of a sequent is decided by enumerating its context. `chase.py` adds a scoped bounded forward-saturation prover with congruence closure and an independent `replay` verifier over finite theories (regressing against `coherent.entails` on schema theories and deriving the evaluation-translated law sequents on a 2x2 shape over `Z/2` and `Z/3`, while refuting `grid(2)`). Past caller-set bounds it reports "not found," never a refutation.
 
+A query builds missing operation values for its conclusion on each branch, including
+values needed by existential witnesses, and premise checks materialize the operation
+values they need before firing. These values can enable further rules. Replay recreates
+them before checking the recorded firings, rejects assignments with invalid keys, sorts
+or dead elements, and `derive_sequent` compares reconstructed branches as well as truth.
+Congruence closure keeps every colliding table value merged and stores a current
+representative. The constructor search for an uninhabited witness sort is iterative and
+deterministic. If the round or element limit leaves applications unresolved, `entails`
+returns `None` and `derive_sequent` reports `bound-exhausted`. The lookup used by
+`satisfies` never creates elements.
+
 **Carriers may be intensional.** The IEEE doubles and the rationals are carriers with a membership test and no listing. A sequent can only quantify over a finite carrier, so a sequent with a variable of sort `R` over floating point raises instead of returning a wrong answer. The law sequents quantify over index sorts only.
 
 **The order of a sum is part of the theory.** Floating point addition is not associative. Sums are left folds in index order (`generative.fold_add`), and the tests show a case where the fold order changes the result.
