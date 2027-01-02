@@ -7,7 +7,7 @@ Every mathematical statement this project makes has exactly one status. The stat
 | cited | the cited source | the citation, with a locator |
 | instance-checked | nobody, for the general statement | a test or ledger entry that exhausts stated finite cases |
 | lean-checked | the Lean library in `lean/` | a declaration listed in `src/categorical_gnn/data/lean_statements.yaml`, with its scope; the build receipt matches the sources |
-| lean-checked-upstream | FEP_Formal at the pinned revision | the declaration name exists in the packaged Lean sources; nothing is rebuilt here |
+| lean-checked-upstream | FEP_Formal at the pinned revision | The named declaration resolves in the packaged Lean sources. The [posterior checks](fep_formal_bridge.md#source-review-and-proof-evidence) also compare the file digest and declaration header. This check does not rebuild Lean. |
 | proposition | this project, by hand in the manuscript | a proof in the manuscript; instance checks cover the listed cases and are kept distinct |
 | analogy | nobody | a written argument |
 
